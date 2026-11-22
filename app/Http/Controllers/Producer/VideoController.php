@@ -55,7 +55,7 @@ class VideoController extends Controller
 
                 $query = Video::where('producer_id', $producer['id'])
                     ->where('type_id', $type['id'])
-                    ->select(['id', 'type_id', 'video_type', 'name', 'thumbnail', 'landscape', 'storage_type', 'is_premium', 'is_rent', 'avg_rating', 'total_review', 'total_view', 'status', 'video_upload_type', 'video_320', 'video_storage_type', 'release_date']);
+                    ->select(['id', 'type_id', 'video_type', 'name', 'thumbnail', 'landscape', 'storage_type', 'is_premium', 'is_rent', 'avg_rating', 'total_review', 'total_view', 'status', 'approval', 'video_upload_type', 'video_320', 'video_storage_type', 'release_date']);
 
                 if ($request->input_search) {
                     $query->where('name', 'LIKE', "%{$request->input_search}%");
@@ -100,7 +100,13 @@ class VideoController extends Controller
                         return '<div class="vi-stat-row"><i class="fa-solid fa-eye fa-md"></i> ' . $views . '</div>'
                             . '<div class="vi-stat-row vi-stat-rating"><i class="fa-solid fa-star fa-md"></i> ' . $rating . ' <span class="vi-stat-count">(' . $count . ')</span></div>';
                     })
+                    ->addColumn('approval', function ($row) {
+                        return view('admin.video.approval_badge', ['approval' => $row->approval])->render();
+                    })
                     ->addColumn('status', function ($row) {
+                        if ((int) $row->approval !== \App\Models\Video::APPROVAL_APPROVED) {
+                            return "<div class='d-flex flex-column align-items-center' style='gap:4px;'><small class='font-weight-bold text-muted'>" . __('label.approval_required') . "</small></div>";
+                        }
                         $state = $row->status == 1 ? 'status-on' : 'status-off';
                         $label = $row->status == 1 ? __('label.show') : __('label.hide');
                         $cls   = $row->status == 1 ? 'text-success' : 'text-danger';
@@ -126,7 +132,7 @@ class VideoController extends Controller
                         $btn .= '</div>';
                         return $btn;
                     })
-                    ->rawColumns(['thumbnail_img', 'name_col', 'type_badge', 'stats', 'status', 'action'])
+                    ->rawColumns(['thumbnail_img', 'name_col', 'type_badge', 'stats', 'approval', 'status', 'action'])
                     ->make(true);
             }
 
@@ -321,7 +327,8 @@ class VideoController extends Controller
             $insert['total_review'] = 0;
             $insert['total_view'] = 0;
             $insert['total_like'] = 0;
-            $insert['status'] = 1;
+            $insert['status'] = 0;
+            $insert['approval'] = Video::APPROVAL_PENDING;
 
             if ($insert->save()) {
 
@@ -787,6 +794,10 @@ class VideoController extends Controller
 
             $data = Video::where('id', $request->id)->first();
             if ($data) {
+
+                if ((int) $data['approval'] !== Video::APPROVAL_APPROVED) {
+                    return response()->json(['status' => 400, 'errors' => __('label.approval_required')]);
+                }
 
                 $data['status'] = $data['status'] === 1 ? 0 : 1;
                 $data->save();

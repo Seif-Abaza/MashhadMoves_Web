@@ -67,6 +67,7 @@
                                     <th>{{__('label.name')}}</th>
                                     <th>{{__('label.type')}}</th>
                                     <th>{{__('label.views')}} / {{__('label.rating')}}</th>
+                                    <th>{{__('label.approval')}}</th>
                                     <th>{{__('label.status')}}</th>
                                     <th>{{__('label.action')}}</th>
                                 </tr>
@@ -171,6 +172,7 @@
                     { data: 'name_col', name: 'name_col', orderable: false, searchable: false },
                     { data: 'type_badge', name: 'type_badge', orderable: false, searchable: false },
                     { data: 'stats', name: 'stats', orderable: false, searchable: false },
+                    { data: 'approval', name: 'approval', orderable: false, searchable: false },
                     { data: 'status', name: 'status', orderable: false, searchable: false },
                     { data: 'action', name: 'action', orderable: false, searchable: false },
                 ],
