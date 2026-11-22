@@ -105,7 +105,10 @@ class StoreVideoRequest extends FormRequest
         return [function (Validator $validator): void {
             $languages = [];
             foreach ([1, 2, 3] as $number) {
-                $language = trim((string) $this->input("subtitle_lang_{$number}", ''));
+                $raw = $this->input("subtitle_lang_{$number}", '');
+                // The 'string' rule reports non-string input as a 422; casting
+                // an array here would throw "Array to string conversion" (500).
+                $language = is_string($raw) ? trim($raw) : '';
                 if ($language === '') {
                     continue;
                 }

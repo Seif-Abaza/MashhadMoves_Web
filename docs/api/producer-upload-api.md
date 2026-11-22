@@ -57,7 +57,9 @@ applies to every route above, in addition to the named limits described below.
 
 Every authentication failure on login (unknown email, wrong password, inactive
 producer, or a non-producer account with the same email) returns the **identical**
-body so the endpoint cannot be used to enumerate accounts.
+body, and every path runs exactly one bcrypt verification (a real stored hash or
+a fixed dummy hash) so the endpoint cannot be used to enumerate accounts by
+response body or by timing.
 
 ### Optional `Idempotency-Key`
 
@@ -73,6 +75,15 @@ The key is scoped to the authenticated producer and cached for 24 h
 same producer returns the cached **successful** response (HTTP 201 body) without
 creating a second video. Only successful responses are cached; a failed create
 (422/413/500) is never cached, so it can be retried with the same key.
+
+The check → create → cache-put sequence is serialized by a cache lock
+`producer-create-lock:{producerId}:{key}`, so two concurrent requests with the
+same key cannot both create a row. A replay waits up to
+`PRODUCER_IDEMPOTENCY_LOCK_WAIT_SECONDS` (default 10 s, config
+`producer_api.idempotency_lock_wait_seconds`) for the winner, then re-reads the
+cache and returns its original 201 body. If the claim is still held and no
+response was cached (for example, the winner crashed), the request is refused
+with `409 Conflict` rather than risking a duplicate.
 
 ## Rate limits
 
@@ -105,18 +116,41 @@ PRODUCER_TOKEN_EXPIRY_MINUTES=720
 # Login attempts per minute per email+IP; creates per hour per producer.
 PRODUCER_LOGIN_RATE_LIMIT=5
 PRODUCER_CREATE_RATE_LIMIT=20
+
+# Seconds a replay of an Idempotency-Key waits for the in-flight create.
+PRODUCER_IDEMPOTENCY_LOCK_WAIT_SECONDS=10
 ```
 
 `VP_IPFS_GATEWAY_URL` (consumed by the VideoPipeline package as
 `videopipeline.ingest_gateway_url`) is an **existing** required setting whenever
-VP playback is enabled. Both settings **must name the same host**:
-`IPFS_GATEWAY_HOST` feeds `services.ipfs.gateway_host` and is used by the
-app-level `IpfsM3u8Playlist` rule, while **only `VP_IPFS_GATEWAY_URL` feeds the
-package validator's expected host** and is also used by VP ingest. If the two
-disagree, the app-level rule can accept a URI that the delegated validator then
-rejects with 422 (or ingest fails and is logged while direct m3u8 playback still
-succeeds). There is no "only one is set" fallback for full validation — set both
-to the identical host.
+VP playback is enabled. `IPFS_GATEWAY_HOST` feeds `services.ipfs.gateway_host`
+and is used by the app-level `IpfsM3u8Playlist` rule, while
+**`VP_IPFS_GATEWAY_URL` feeds the package validator's expected host** and is also
+used by VP ingest. Both should name the same host: if they disagree, the
+app-level rule can accept a URI that the delegated validator then rejects with
+422. When `IPFS_GATEWAY_HOST` is unset, `services.ipfs.gateway_host` now defaults
+to the host parsed from `VP_IPFS_GATEWAY_URL`, so setting only the VP URL is
+safe and the two validators agree. An explicitly set `IPFS_GATEWAY_HOST` always
+wins.
+
+## Fresh install / deployment
+
+The Sanctum token table (`personal_access_tokens`) and the API's other schema
+changes ship in two equivalent forms:
+
+- `php artisan migrate` — the guarded migrations
+  `2026_11_22_000005_create_personal_access_tokens_table.php` (standard Sanctum
+  schema, including the unique `token` and composite `tokenable` indexes),
+  `2026_11_22_000004_add_vp_asset_to_tbl_video.php`, and the approval /
+  notification migrations create everything needed on a fresh install. The
+  Sanctum migration is guarded by `Schema::hasTable`, so it is safe to run after
+  importing the dump.
+- `db/dt_live.sql` — the same `personal_access_tokens` table and indexes are
+  declared in the install dump, so importing it first and then running
+  `php artisan migrate` leaves the schema unchanged.
+
+Neither path needs manual SQL. Migrations must be run (or the dump imported)
+before calling `POST /api/producer/login`; otherwise tokens cannot be stored.
 
 ## Response envelopes
 
@@ -127,9 +161,10 @@ All responses are JSON. The success and validation envelopes are exact:
 - **200 lookups:** `{"status":200,"data":[…]}` — `data` is a flat JSON array; each
   element contains only the documented fields (see below). Cached 60 s.
 - **201 create:** `{"status":201,"success":"Video Add Successfully.","data":{"id":…,"approval":"pending"}}`.
-  `data.vp_asset_id` is included **only** when the linked VP asset exists *and*
-  the movie has been Approved; a fresh create is Pending, so it is normally
-  absent.
+  `data.approval` is derived from the committed row (`pending` / `approved` /
+  `rejected`), so it is `pending` for a fresh create. `data.vp_asset_id` is
+  included **only** when the linked VP asset exists *and* the movie has been
+  Approved; a fresh create is Pending, so it is normally absent.
 - **422 validation / 413 oversize upload:** `{"status":422|413,"errors":["message", …]}`.
   `errors` is a **flat** array of human-readable strings (not a field-keyed
   object). Oversize uploads (playlist > 1 MB, `vp_meta` > 512 KB, subtitle >
@@ -144,6 +179,9 @@ All responses are JSON. The success and validation envelopes are exact:
   when the token's producer is disabled; Sanctum's ability check returns `403`
   for a token without `producer:upload`.
 - **429 throttled:** `{"message":"Too Many Attempts."}` with `Retry-After`.
+- **409 idempotency contention:** `{"status":409,"errors":["Video Not Added."]}`
+  when the same key's create is still in flight and no successful response has
+  been cached; retry the request. No duplicate is ever created.
 - **500 create failure:** `{"status":500,"errors":["Video Not Added."]}` only
   when no content row was committed.
 

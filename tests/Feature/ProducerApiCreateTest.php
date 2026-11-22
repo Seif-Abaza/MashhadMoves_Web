@@ -14,6 +14,7 @@ use App\Rules\IpfsM3u8Playlist;
 use App\Services\ProducerVideoCreator;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
@@ -372,6 +373,29 @@ class ProducerApiCreateTest extends TestCase
         $this->assertSame(3, Video::count());
     }
 
+    public function test_contending_request_does_not_start_a_duplicate_create(): void
+    {
+        config()->set('producer_api.idempotency_lock_wait_seconds', 1);
+        $producer = $this->producer();
+        $token = $this->tokenFor($producer);
+        $headers = ['Idempotency-Key' => 'contended-key'];
+
+        $lock = Cache::lock('producer-create-lock:'.$producer->id.':contended-key', 10);
+        $this->assertTrue($lock->get(), 'The test must own the idempotency claim.');
+
+        try {
+            $response = $this->postCreate($token, $this->validCreatePayload(), $headers);
+            $response->assertStatus(409);
+            $this->assertSame(0, Video::count(), 'A contended key must never reach the creator.');
+        } finally {
+            $lock->release();
+        }
+
+        // Once the claim is free, the retry runs and caches its response.
+        $this->postCreate($token, $this->validCreatePayload(), $headers)->assertCreated();
+        $this->assertSame(1, Video::count());
+    }
+
     public function test_rate_limit_applies(): void
     {
         $producer = $this->producer();
@@ -434,6 +458,76 @@ class ProducerApiCreateTest extends TestCase
         $this->assertSame(__('label.success_add_video'), $response->json('success'));
         $this->assertSame(1, Video::count(), 'A OneSignal failure must not roll back content.');
         $this->assertCount(1, $common->notifications);
+    }
+
+    public function test_notification_failure_returns_exact_created_row_id_even_with_concurrent_create(): void
+    {
+        $this->enableNotifications();
+        $producer = $this->producer();
+        $other = $this->producer([
+            'user_name' => 'other', 'email' => 'other@example.test', 'status' => 1,
+        ]);
+        $common = new RecordingCommon;
+        $common->throwOnNotify = true;
+        // A different producer commits a row between our commit and the failed
+        // notification. The response must still carry OUR id, never MAX(id).
+        $common->onNotify = static function () use ($other): void {
+            $latest = DB::table('tbl_video')->orderByDesc('id')->first();
+            if ($latest === null) {
+                throw new RuntimeException('No committed row to copy.');
+            }
+            $row = (array) $latest;
+            unset($row['id'], $row['created_at'], $row['updated_at']);
+            $row['producer_id'] = $other->id;
+            $row['name'] = 'Concurrent row';
+            DB::table('tbl_video')->insert($row);
+        };
+        $this->useCommon($common);
+
+        $response = $this->postCreate($this->tokenFor($producer), $this->validCreatePayload())->assertCreated();
+
+        $own = Video::where('producer_id', $producer->id)->firstOrFail();
+        $concurrent = Video::where('producer_id', $other->id)->firstOrFail();
+        $this->assertGreaterThan($own->id, $concurrent->id, 'Fixture must simulate a later concurrent row.');
+        $this->assertSame(
+            $own->id,
+            (int) $response->json('data.id'),
+            'A post-commit notification failure must return the exact committed row.',
+        );
+        $this->assertSame(2, Video::count());
+    }
+
+    public function test_array_subtitle_language_returns_422_not_500(): void
+    {
+        $token = $this->tokenFor($this->producer());
+        $payload = $this->validCreatePayload();
+        $payload['subtitle_lang_1'] = ['English'];
+
+        $response = $this->postCreate($token, $payload);
+
+        $response->assertStatus(422);
+        $this->assertSame(422, $response->json('status'));
+        $this->assertNotEmpty($response->json('errors'));
+    }
+
+    public function test_response_approval_label_is_derived_from_the_row(): void
+    {
+        $this->app->instance(ProducerVideoCreator::class, new class extends ProducerVideoCreator {
+            public function create(array $payload): Video
+            {
+                $video = parent::create($payload);
+                $video->approval = Video::APPROVAL_REJECTED;
+                $video->save();
+
+                return $video;
+            }
+        });
+
+        $response = $this->postCreate($this->tokenFor($this->producer()), $this->validCreatePayload())
+            ->assertCreated();
+
+        $this->assertSame(Video::APPROVAL_REJECTED, (int) Video::query()->firstOrFail()->approval);
+        $this->assertSame('rejected', $response->json('data.approval'));
     }
 
     public function test_oversize_upload_returns_413(): void
@@ -561,6 +655,7 @@ class RecordingCommon extends Common
     public int $saveImageCalls = 0;
     public ?int $throwOnSaveCall = null;
     public bool $throwOnNotify = false;
+    public ?\Closure $onNotify = null;
 
     public function saveImage($org_name, $folder, $prefix = "", $storage_type = 1)
     {
@@ -585,6 +680,9 @@ class RecordingCommon extends Common
     public function sendNotification($array)
     {
         $this->notifications[] = $array;
+        if ($this->onNotify !== null) {
+            ($this->onNotify)();
+        }
         if ($this->throwOnNotify) {
             throw new RuntimeException('OneSignal is down');
         }

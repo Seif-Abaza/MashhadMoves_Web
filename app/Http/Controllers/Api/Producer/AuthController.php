@@ -9,12 +9,17 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
+    /** Fixed bcrypt hash of "password"; used only to equalise failure timing. */
+    private const DUMMY_HASH = '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi';
+
     /**
      * Exchange producer credentials for a scoped Sanctum token.
      *
-     * Every authentication failure deliberately returns the same response so
-     * the endpoint cannot be used to enumerate producer accounts. The web
-     * producer login is untouched and still ignores the status column.
+     * Every authentication failure deliberately returns the same response and
+     * performs the same single bcrypt verification (real or fixed dummy hash),
+     * so the endpoint cannot be used to enumerate producer accounts by body
+     * or by timing. The web producer login is untouched and still ignores the
+     * status column.
      */
     public function login(Request $request)
     {
@@ -25,10 +30,21 @@ class AuthController extends Controller
             ? Producer::where('email', $email)->first()
             : null;
 
+        $hasRealHash = $producer !== null
+            && is_string($producer->password)
+            && $producer->password !== '';
+        $hash = $hasRealHash ? $producer->password : self::DUMMY_HASH;
+        $candidate = is_string($password) ? $password : '';
+
+        // Exactly one bcrypt verification runs on every path: a known account
+        // uses its stored hash, every failure class without one uses the fixed
+        // dummy. This removes the timing oracle while bodies stay identical.
+        $passwordMatches = Hash::check($candidate, $hash);
+
         if (! $producer
             || ! is_string($password)
-            || empty($producer->password)
-            || ! Hash::check($password, $producer->password)
+            || ! $hasRealHash
+            || ! $passwordMatches
             || (int) $producer->status !== 1) {
             return $this->invalidCredentials();
         }

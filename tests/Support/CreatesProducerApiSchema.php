@@ -65,8 +65,10 @@ trait CreatesProducerApiSchema
             $table->timestamps();
         });
 
-        // Standard Sanctum 3 token table. The real dt_live database already
-        // has it; the isolated test database does not.
+        // Standard Sanctum 3 token table, mirrored from
+        // database/migrations/2026_11_22_000005_create_personal_access_tokens_table.php
+        // and db/dt_live.sql. Fresh installs get it from `php artisan migrate`
+        // or by importing the dump; the isolated test schema builds it here.
         Schema::create('personal_access_tokens', function (Blueprint $table) {
             $table->id();
             $table->morphs('tokenable');

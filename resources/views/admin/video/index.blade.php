@@ -247,11 +247,14 @@
             $("#videoModal .close").off('click').on('click', clearVideoPreview);
 
             if (approved && vpAssetId) {
-                $('#videoModal #theVideo').hide();
-                $('#videoModal #vpPreview').show();
-                previewVpId = 'vpPreviewVideo';
-                VpPlayer.mount(previewVpId, '{{ route("vp.manifest", ["asset" => "__ID__"]) }}'.replace('__ID__', vpAssetId));
-                return;
+                if (window.VpPlayer) {
+                    $('#videoModal #theVideo').hide();
+                    $('#videoModal #vpPreview').show();
+                    previewVpId = 'vpPreviewVideo';
+                    VpPlayer.mount(previewVpId, '{{ route("vp.manifest", ["asset" => "__ID__"]) }}'.replace('__ID__', vpAssetId));
+                    return;
+                }
+                // Fall through to hls.js when the VP player script is unavailable.
             }
 
             const video = $('#videoModal video#theVideo')[0];

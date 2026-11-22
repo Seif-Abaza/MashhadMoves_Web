@@ -350,6 +350,17 @@ class ProducerApiPlaybackTest extends TestCase
             $this->assertStringContainsString('new Hls(', $blade, $view.' must support direct HLS playback.');
             $this->assertStringContainsString('type="video/mp4"', $blade, $view.' keeps the plain source fallback.');
             $this->assertStringContainsString("vp.manifest", $blade, $view.' must use the manifest route.');
+
+            $guard = strpos($blade, 'if (window.VpPlayer)');
+            $mount = strpos($blade, 'VpPlayer.mount');
+            $this->assertNotFalse($guard, $view.' must guard the VP player with window.VpPlayer.');
+            $this->assertNotFalse($mount);
+            $this->assertGreaterThan($guard, $mount, $view.' must mount only inside the guard.');
+            $this->assertStringContainsString(
+                'Fall through to hls.js',
+                $blade,
+                $view.' must fall through to hls.js when the VP script is unavailable.',
+            );
         }
     }
 
@@ -389,6 +400,7 @@ class ProducerApiPlaybackTest extends TestCase
 
         $response = $this->postCreate($this->tokenFor($this->producer()), $this->validCreatePayload())->assertCreated();
         $this->assertSame(self::ASSET_ID, $response->json('data.vp_asset_id'));
+        $this->assertSame('approved', $response->json('data.approval'));
         $this->assertSame(['id', 'approval', 'vp_asset_id'], array_keys($response->json('data')));
     }
 }

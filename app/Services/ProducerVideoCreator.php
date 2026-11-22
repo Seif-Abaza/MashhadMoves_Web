@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\ProducerVideoNotificationFailed;
 use App\Models\Common;
 use App\Models\Video;
 use Illuminate\Http\UploadedFile;
@@ -180,8 +181,13 @@ class ProducerVideoCreator
         }
 
         // Dispatch only after the transaction commits: a OneSignal failure
-        // must never roll back the content row (web behaviour).
-        $this->dispatchNotifications($video);
+        // must never roll back the content row (web behaviour). Carry the exact
+        // committed Video on the exception so callers need no id heuristic.
+        try {
+            $this->dispatchNotifications($video);
+        } catch (Throwable $e) {
+            throw new ProducerVideoNotificationFailed($video, $e);
+        }
 
         return $video;
     }

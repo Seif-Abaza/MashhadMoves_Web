@@ -21,4 +21,7 @@ return [
     ],
 
     'idempotency_ttl_minutes' => 1440,
+
+    // How long a replay waits for the in-flight create holding the same key.
+    'idempotency_lock_wait_seconds' => (int) env('PRODUCER_IDEMPOTENCY_LOCK_WAIT_SECONDS', 10),
 ];

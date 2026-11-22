@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Api\Producer;
 
+use App\Exceptions\ProducerVideoNotificationFailed;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Producer\StoreVideoRequest;
 use App\Models\Video;
 use App\Rules\IpfsM3u8Playlist;
 use App\Services\ProducerVideoCreator;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
@@ -30,46 +32,84 @@ class VideoController extends Controller
         // Ownership always comes from the token; never from request input.
         $producerId = (int) $request->user()->id;
 
-        $idempotencyHeader = $request->header('Idempotency-Key');
-        $cacheKey = null;
-        if (is_string($idempotencyHeader) && trim($idempotencyHeader) !== '') {
-            $key = trim($idempotencyHeader);
-            $cacheKey = 'producer-create:'.$producerId.':'.$key;
-            $cached = Cache::get($cacheKey);
-            if (is_array($cached) && isset($cached['status'], $cached['body'])) {
-                return response()->json($cached['body'], (int) $cached['status']);
-            }
+        $header = $request->header('Idempotency-Key');
+        $key = is_string($header) ? trim($header) : '';
+
+        if ($key === '') {
+            return $this->createAndRespond($request, $creator, null);
         }
 
-        // Used to tell a post-commit notification failure apart from a create
-        // that never committed (the service intentionally does not catch it).
-        $highestIdBefore = (int) (Video::max('id') ?? 0);
+        $cacheKey = 'producer-create:'.$producerId.':'.$key;
+        $lockKey = 'producer-create-lock:'.$producerId.':'.$key;
+        $wait = max(1, (int) config('producer_api.idempotency_lock_wait_seconds', 10));
 
+        // Serialise check -> create -> cache-put for a key. Two concurrent
+        // requests with the same key must never both reach the creator.
+        try {
+            $response = Cache::lock($lockKey, 10)->block(
+                $wait,
+                function () use ($request, $creator, $cacheKey): JsonResponse {
+                    $cached = Cache::get($cacheKey);
+                    if ($this->isCachedResponse($cached)) {
+                        return response()->json($cached['body'], (int) $cached['status']);
+                    }
+
+                    return $this->createAndRespond($request, $creator, $cacheKey);
+                },
+            );
+        } catch (LockTimeoutException $e) {
+            // The winner still holds the claim; handled below without creating.
+            $response = null;
+        }
+
+        if ($response instanceof JsonResponse) {
+            return $response;
+        }
+
+        // The claim is still held and no response was cached for it. Re-read
+        // once more, then refuse rather than risk a duplicate create.
+        $cached = Cache::get($cacheKey);
+        if ($this->isCachedResponse($cached)) {
+            return response()->json($cached['body'], (int) $cached['status']);
+        }
+
+        return response()->json([
+            'status' => 409,
+            'errors' => [__('label.error_add_video')],
+        ], 409);
+    }
+
+    /** @param mixed $cached */
+    private function isCachedResponse($cached): bool
+    {
+        return is_array($cached)
+            && isset($cached['status'], $cached['body'])
+            && is_array($cached['body']);
+    }
+
+    private function createAndRespond(
+        StoreVideoRequest $request,
+        ProducerVideoCreator $creator,
+        ?string $cacheKey,
+    ): JsonResponse {
         try {
             $video = $creator->create($this->payload($request));
-        } catch (Throwable $e) {
-            $created = Video::where('producer_id', $producerId)
-                ->where('id', '>', $highestIdBefore)
-                ->latest('id')
-                ->first();
-
-            if ($created === null) {
-                report($e);
-
-                return response()->json([
-                    'status' => 500,
-                    'errors' => [__('label.error_add_video')],
-                ], 500);
-            }
-
+        } catch (ProducerVideoNotificationFailed $e) {
             // OneSignal failed after the transaction committed: keep the row
-            // and answer exactly as we would have without the notification.
-            $video = $created;
+            // and answer with the exact Video the service handed us.
+            $video = $e->video;
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'status' => 500,
+                'errors' => [__('label.error_add_video')],
+            ], 500);
         }
 
         $data = [
             'id' => (int) $video->id,
-            'approval' => 'pending',
+            'approval' => $this->approvalLabel($video),
         ];
         // tbl_video.approval is the authoritative visibility gate: a linked
         // VP asset is only exposed once the movie itself is Approved.
@@ -91,6 +131,15 @@ class VideoController extends Controller
         }
 
         return $response;
+    }
+
+    private function approvalLabel(Video $video): string
+    {
+        return match ((int) $video->approval) {
+            Video::APPROVAL_APPROVED => 'approved',
+            Video::APPROVAL_REJECTED => 'rejected',
+            default => 'pending',
+        };
     }
 
     /**

@@ -128,6 +128,63 @@ class ProducerApiAuthTest extends TestCase
         $this->assertSame(0, PersonalAccessToken::count());
     }
 
+    public function test_array_credentials_return_the_generic_failure_not_a_500(): void
+    {
+        $this->producer();
+
+        $baseline = $this->postJson(route('producer.api.login'), $this->credentials('nobody@example.test'))
+            ->assertUnauthorized();
+
+        foreach ([
+            ['email' => ['nested' => 'value'], 'password' => 'secret123'],
+            ['email' => 'prod@example.test', 'password' => ['nested' => 'value']],
+        ] as $payload) {
+            $response = $this->postJson(route('producer.api.login'), $payload);
+            $response->assertUnauthorized();
+            $this->assertSame($baseline->status(), $response->status());
+            $this->assertSame($baseline->json(), $response->json());
+        }
+    }
+
+    public function test_all_failure_classes_return_identical_status_and_body(): void
+    {
+        $this->producer();
+        $this->producer([
+            'user_name' => 'inactive', 'email' => 'inactive@example.test', 'status' => 0,
+        ]);
+        DB::table('tbl_user')->insert([
+            'email' => 'user@example.test',
+            'password' => Hash::make('secret123'),
+            'status' => 1,
+        ]);
+
+        $baseline = null;
+        foreach ([
+            ['email' => 'nobody@example.test', 'password' => 'secret123'],   // unknown account
+            ['email' => 'prod@example.test', 'password' => 'wrong-secret'],  // wrong password
+            ['email' => 'user@example.test', 'password' => 'secret123'],     // non-producer account
+            ['email' => 'inactive@example.test', 'password' => 'secret123'], // inactive producer
+        ] as $credentials) {
+            $response = $this->postJson(route('producer.api.login'), $credentials);
+            $response->assertUnauthorized()->assertJsonPath('message', __('label.error_login'));
+            $baseline ??= $response->json();
+            $this->assertSame($baseline, $response->json());
+        }
+
+        // Timing is equalised in code: every failure path runs exactly one
+        // Hash::check (real or fixed dummy), so bodies AND work are identical.
+    }
+
+    public function test_unknown_email_still_runs_a_password_hash_check(): void
+    {
+        Hash::spy();
+
+        $this->postJson(route('producer.api.login'), $this->credentials('nobody@example.test'))
+            ->assertUnauthorized();
+
+        Hash::shouldHaveReceived('check')->once();
+    }
+
     public function test_login_is_throttled(): void
     {
         $this->producer();

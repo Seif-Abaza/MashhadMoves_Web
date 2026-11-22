@@ -55,8 +55,13 @@ class AppServiceProvider extends ServiceProvider
         $router->aliasMiddleware('ability', CheckForAnyAbility::class);
 
         RateLimiter::for('producer-login', function (Request $request) {
+            $email = $request->input('email');
+            // Non-string input must not emit "Array to string conversion"
+            // (which Laravel promotes to a 500 before auth can answer 401).
+            $identity = (is_string($email) ? strtolower($email) : '').'|'.$request->ip();
+
             return Limit::perMinute((int) config('producer_api.rate_limits.login', 5))
-                ->by(strtolower((string) $request->input('email')) . '|' . $request->ip());
+                ->by($identity);
         });
 
         RateLimiter::for('producer-video-create', function (Request $request) {
