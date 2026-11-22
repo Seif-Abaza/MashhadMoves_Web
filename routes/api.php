@@ -13,6 +13,7 @@
 
 use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\Producer\AuthController;
+use App\Http\Controllers\Api\Producer\LookupController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -103,4 +104,10 @@ Route::post('producer/login', [AuthController::class, 'login'])
 
 Route::middleware(['auth:sanctum', 'producer.active', 'ability:producer:upload'])->group(function () {
     Route::post('producer/logout', [AuthController::class, 'logout'])->name('producer.api.logout');
+
+    Route::get('producer/types', [LookupController::class, 'types'])->name('producer.api.types');
+    Route::get('producer/channels', [LookupController::class, 'channels'])->name('producer.api.channels');
+    Route::get('producer/categories', [LookupController::class, 'categories'])->name('producer.api.categories');
+    Route::get('producer/languages', [LookupController::class, 'languages'])->name('producer.api.languages');
+    Route::get('producer/casts', [LookupController::class, 'casts'])->name('producer.api.casts');
 });
