@@ -109,12 +109,14 @@ PRODUCER_CREATE_RATE_LIMIT=20
 
 `VP_IPFS_GATEWAY_URL` (consumed by the VideoPipeline package as
 `videopipeline.ingest_gateway_url`) is an **existing** required setting whenever
-VP playback is enabled. Both `IPFS_GATEWAY_HOST` and the host parsed from
-`VP_IPFS_GATEWAY_URL` must resolve to the same host: the playlist validator
-accepts a URI whose host matches either configured value, but VP ingest uses
-`VP_IPFS_GATEWAY_URL` directly. If the two disagree, ingest can fail and be
-logged while direct m3u8 playback still succeeds. When only one is set, that one
-is authoritative for playlist validation.
+VP playback is enabled. Both settings **must name the same host**:
+`IPFS_GATEWAY_HOST` feeds `services.ipfs.gateway_host` and is used by the
+app-level `IpfsM3u8Playlist` rule, while **only `VP_IPFS_GATEWAY_URL` feeds the
+package validator's expected host** and is also used by VP ingest. If the two
+disagree, the app-level rule can accept a URI that the delegated validator then
+rejects with 422 (or ingest fails and is logged while direct m3u8 playback still
+succeeds). There is no "only one is set" fallback for full validation — set both
+to the identical host.
 
 ## Response envelopes
 
@@ -132,8 +134,12 @@ All responses are JSON. The success and validation envelopes are exact:
   `errors` is a **flat** array of human-readable strings (not a field-keyed
   object). Oversize uploads (playlist > 1 MB, `vp_meta` > 512 KB, subtitle >
   2 MB, image > 5 MB) use `413`; every other validation failure uses `422`.
-- **401 unauthenticated:** `{"message":"Unauthenticated."}` — no token, an
-  unknown/revoked/expired token, or failed login.
+- **401 failed login:** `{"status":401,"message":"Your Username and Password are Wrong."}`
+  — wrong password, unknown email, inactive producer, or a non-producer account
+  with the same email. Every failure is byte-identical so the endpoint cannot be
+  used to enumerate accounts.
+- **401 unauthenticated token:** `{"message":"Unauthenticated."}` — no token, or
+  an unknown/revoked/expired bearer token on a protected route.
 - **403 forbidden:** `{"status":403,"message":"This producer account is inactive."}`
   when the token's producer is disabled; Sanctum's ability check returns `403`
   for a token without `producer:upload`.
@@ -198,16 +204,23 @@ non-`server_video` upload type (no-op for the API, which only allows
 
 ### `video_320` playlist rules (`IpfsM3u8Playlist`)
 
-- ≤1 MB; first line must be exactly `#EXTM3U`.
+- ≤1 MB; first line must be exactly `#EXTM3U`; at least one `#EXT-X-STREAM-INF`
+  tag is required.
 - Every non-comment line is a URI that must be HTTPS, on the configured IPFS
   gateway host (exactly `IPFS_GATEWAY_HOST` / the host of `VP_IPFS_GATEWAY_URL`),
-  with path `/ipfs/{cid}…` where `{cid}` is a CIDv1 (`b[a-z2-7]{58,}`), and no
-  port, userinfo, query string, fragment, or `..` in the path.
+  with the **bare** path `/ipfs/{cid}` — `{cid}` is a CIDv1 (`b[a-z2-7]{58,}`)
+  and nothing may follow it. The app-level rule syntactically tolerates a
+  trailing path (`/ipfs/{cid}/...`), but the delegated VideoPipeline validator
+  does **not**: a URI such as `/ipfs/{cid}/360p.m3u8` is rejected. No port,
+  userinfo, query string or fragment is allowed.
 - `#EXT-X-KEY` and `#EXT-X-SESSION-KEY` tags are rejected (encrypted playlists
   are not accepted).
-- The bytes are passed to VideoPipeline's `PlaylistValidator`, which verifies
-  that the playlist and `vp_meta` agree on CIDs, renditions, duration (≤3600 s),
-  and gateway origin.
+- The bytes are passed to VideoPipeline's `PlaylistValidator`, which additionally
+  enforces these cross-checks against `vp_meta`: the number of renditions must
+  equal the number of `#EXT-X-STREAM-INF` tags; every rendition URL must appear
+  verbatim in the playlist's URI list; every playlist URI and rendition CID must
+  be present in `cid_map`; `master_cid` must be in `cid_map`; and duration
+  (≤3600 s) and gateway origin must agree.
 
 ### `vp_meta` rules (`VpMeta`)
 
@@ -226,14 +239,17 @@ non-`server_video` upload type (no-op for the API, which only allows
 
 ## Walkthrough: login → lookups → create → logout
 
-Replace `<HOST>`, `<TOKEN>`, the gateway host, and the CIDs with your own values.
-The example playlist and `vp_meta` below are a consistent pair that passes
-validation when `IPFS_GATEWAY_HOST=ipfs.example.com`.
+Replace `<HOST>` (quoted in the curl commands so the shell does not interpret
+`<`/`>` as redirection), `<TOKEN>`, the gateway host, and the CIDs with your own
+values. The example playlist and `vp_meta` below are a consistent pair that
+passes all checks when **both** `IPFS_GATEWAY_HOST=ipfs.example.com` and
+`VP_IPFS_GATEWAY_URL=https://ipfs.example.com` are set. Each rendition uses its
+own distinct bare `/ipfs/{cid}` URL.
 
 ### 1. Log in
 
 ```bash
-curl -sS -X POST https://<HOST>/api/producer/login \
+curl -sS -X POST 'https://<HOST>/api/producer/login' \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json' \
   -d '{"email":"studio@example.com","password":"correct-horse-battery-staple"}'
@@ -261,16 +277,16 @@ export TOKEN='1|aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789'
 ### 2. Lookups
 
 ```bash
-curl -sS https://<HOST>/api/producer/types \
+curl -sS 'https://<HOST>/api/producer/types' \
   -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json'
 
-curl -sS https://<HOST>/api/producer/channels \
+curl -sS 'https://<HOST>/api/producer/channels' \
   -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json'
 
-curl -sS https://<HOST>/api/producer/categories \
+curl -sS 'https://<HOST>/api/producer/categories' \
   -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json'
 
-curl -sS https://<HOST>/api/producer/languages \
+curl -sS 'https://<HOST>/api/producer/languages' \
   -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json'
 
 curl -sS 'https://<HOST>/api/producer/casts?search=amir&per_page=50' \
@@ -301,9 +317,9 @@ Prepare the master playlist that the studio pinned to IPFS
 #EXTM3U
 #EXT-X-VERSION:6
 #EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360,NAME=360p
-https://ipfs.example.com/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi/360p.m3u8
+https://ipfs.example.com/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdj
 #EXT-X-STREAM-INF:BANDWIDTH=1500000,RESOLUTION=1280x720,NAME=720p
-https://ipfs.example.com/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi/720p.m3u8
+https://ipfs.example.com/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdk
 ```
 
 Prepare the matching metadata (`vp_meta.json`):
@@ -316,13 +332,13 @@ Prepare the matching metadata (`vp_meta.json`):
   "gateway": "https://ipfs.example.com",
   "master_cid": "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
   "renditions": [
-    {"name": "360p", "width": 640, "res_h": 360, "kbps": 800, "bandwidth": 800000, "url": "https://ipfs.example.com/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi/360p.m3u8"},
-    {"name": "720p", "width": 1280, "res_h": 720, "kbps": 1500, "bandwidth": 1500000, "url": "https://ipfs.example.com/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi/720p.m3u8"}
+    {"name": "360p", "width": 640, "res_h": 360, "kbps": 800, "bandwidth": 800000, "url": "https://ipfs.example.com/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdj"},
+    {"name": "720p", "width": 1280, "res_h": 720, "kbps": 1500, "bandwidth": 1500000, "url": "https://ipfs.example.com/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdk"}
   ],
   "cid_map": {
     "master.m3u8": "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
-    "360p.m3u8": "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
-    "720p.m3u8": "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi"
+    "360p.m3u8": "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdj",
+    "720p.m3u8": "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdk"
   }
 }
 ```
@@ -331,7 +347,7 @@ Submit the create request (subtitles and images are optional; `vp_meta` may be
 sent as a file as shown, or as a raw JSON string field):
 
 ```bash
-curl -sS -X POST https://<HOST>/api/producer/videos \
+curl -sS -X POST 'https://<HOST>/api/producer/videos' \
   -H "Authorization: Bearer $TOKEN" \
   -H 'Idempotency-Key: 7f3c9e1a-studio-upload-0042' \
   -H 'Accept: application/json' \
@@ -390,7 +406,7 @@ An oversize upload uses the same shape with `"status": 413`.
 ### 4. Log out
 
 ```bash
-curl -sS -X POST https://<HOST>/api/producer/logout \
+curl -sS -X POST 'https://<HOST>/api/producer/logout' \
   -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json'
 ```
 
