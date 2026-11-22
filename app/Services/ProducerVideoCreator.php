@@ -14,10 +14,10 @@ use Throwable;
  * the token API.
  *
  * Payload keys are the normalized field names used by the web store() method.
- * Media values may be an UploadedFile (raw upload / S3 / Wasabi), a plain
- * filename string already written by plupload (local storage), or null.
- * Strings are never re-saved or renamed. "vp_asset_id" is written only when
- * present in the payload.
+ * Media values may be an UploadedFile (raw upload on any configured disk,
+ * including local), a plain filename string already written by plupload, or
+ * null. Strings are never re-saved or renamed. "vp_asset_id" is written only
+ * when present in the payload.
  */
 class ProducerVideoCreator
 {
@@ -80,19 +80,14 @@ class ProducerVideoCreator
                     $video_480 = $payload['video_480'] ?? '';
                     $video_720 = $payload['video_720'] ?? '';
                     $video_1080 = $payload['video_1080'] ?? '';
-                    if ($insert['video_storage_type'] == 1) {
-
-                        $insert['video_320'] = $video_320;
-                        $insert['video_480'] = $video_480;
-                        $insert['video_720'] = $video_720;
-                        $insert['video_1080'] = $video_1080;
-                    } else {
-
-                        $insert['video_320'] = $this->resolveMedia($video_320, $this->folder, self::PREFIX, $insert['video_storage_type']);
-                        $insert['video_480'] = $video_480 != null ? $this->resolveMedia($video_480, $this->folder, self::PREFIX, $insert['video_storage_type']) : "";
-                        $insert['video_720'] = $video_720 != null ? $this->resolveMedia($video_720, $this->folder, self::PREFIX, $insert['video_storage_type']) : "";
-                        $insert['video_1080'] = $video_1080 != null ? $this->resolveMedia($video_1080, $this->folder, self::PREFIX, $insert['video_storage_type']) : "";
-                    }
+                    // Raw uploads are saved on the configured disk, including
+                    // local storage (the API's default). Already-saved filename
+                    // strings from the web plupload flow still pass through
+                    // untouched, byte-for-byte.
+                    $insert['video_320'] = $this->resolveMedia($video_320, $this->folder, self::PREFIX, $insert['video_storage_type']);
+                    $insert['video_480'] = $video_480 != null ? $this->resolveMedia($video_480, $this->folder, self::PREFIX, $insert['video_storage_type']) : "";
+                    $insert['video_720'] = $video_720 != null ? $this->resolveMedia($video_720, $this->folder, self::PREFIX, $insert['video_storage_type']) : "";
+                    $insert['video_1080'] = $video_1080 != null ? $this->resolveMedia($video_1080, $this->folder, self::PREFIX, $insert['video_storage_type']) : "";
 
                     $array = explode('.', $insert['video_320']);
                     $insert['video_extension'] = end($array);
@@ -119,11 +114,7 @@ class ProducerVideoCreator
                 if ($insert['trailer_type'] == "server_video") {
 
                     $trailer = $payload['trailer'] ?? '';
-                    if ($insert['trailer_storage_type'] == 1) {
-                        $insert['trailer_url'] = $trailer;
-                    } else {
-                        $insert['trailer_url'] = $trailer != null ? $this->resolveMedia($trailer, $this->folder, self::PREFIX, $insert['trailer_storage_type']) : "";
-                    }
+                    $insert['trailer_url'] = $trailer != null ? $this->resolveMedia($trailer, $this->folder, self::PREFIX, $insert['trailer_storage_type']) : "";
                 } else {
                     $insert['trailer_url'] = $payload['trailer_url'] ?? '';
                 }
@@ -139,17 +130,9 @@ class ProducerVideoCreator
                     $subtitle_1 = $payload['subtitle_1'] ?? '';
                     $subtitle_2 = $payload['subtitle_2'] ?? '';
                     $subtitle_3 = $payload['subtitle_3'] ?? '';
-                    if ($insert['subtitle_storage_type'] == 1) {
-
-                        $insert['subtitle_1'] = $subtitle_1;
-                        $insert['subtitle_2'] = $subtitle_2;
-                        $insert['subtitle_3'] = $subtitle_3;
-                    } else {
-
-                        $insert['subtitle_1'] = $subtitle_1 != null ? $this->resolveMedia($subtitle_1, $this->folder, self::PREFIX, $insert['subtitle_storage_type']) : "";
-                        $insert['subtitle_2'] = $subtitle_2 != null ? $this->resolveMedia($subtitle_2, $this->folder, self::PREFIX, $insert['subtitle_storage_type']) : "";
-                        $insert['subtitle_3'] = $subtitle_3 != null ? $this->resolveMedia($subtitle_3, $this->folder, self::PREFIX, $insert['subtitle_storage_type']) : "";
-                    }
+                    $insert['subtitle_1'] = $subtitle_1 != null ? $this->resolveMedia($subtitle_1, $this->folder, self::PREFIX, $insert['subtitle_storage_type']) : "";
+                    $insert['subtitle_2'] = $subtitle_2 != null ? $this->resolveMedia($subtitle_2, $this->folder, self::PREFIX, $insert['subtitle_storage_type']) : "";
+                    $insert['subtitle_3'] = $subtitle_3 != null ? $this->resolveMedia($subtitle_3, $this->folder, self::PREFIX, $insert['subtitle_storage_type']) : "";
                 } else {
                     $insert['subtitle_1'] = $payload['subtitle_url_1'] ?? '';
                     $insert['subtitle_2'] = $payload['subtitle_url_2'] ?? '';

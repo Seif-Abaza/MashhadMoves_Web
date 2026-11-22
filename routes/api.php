@@ -14,6 +14,7 @@
 use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\Producer\AuthController;
 use App\Http\Controllers\Api\Producer\LookupController;
+use App\Http\Controllers\Api\Producer\VideoController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -110,4 +111,15 @@ Route::middleware(['auth:sanctum', 'producer.active', 'ability:producer:upload']
     Route::get('producer/categories', [LookupController::class, 'categories'])->name('producer.api.categories');
     Route::get('producer/languages', [LookupController::class, 'languages'])->name('producer.api.languages');
     Route::get('producer/casts', [LookupController::class, 'casts'])->name('producer.api.casts');
+});
+
+// Create is throttled separately (20/hour per producer id) so the read-only
+// lookups above are not rate limited by studio form refreshes.
+Route::middleware([
+    'auth:sanctum',
+    'ability:producer:upload',
+    'producer.active',
+    'throttle:producer-video-create',
+])->group(function () {
+    Route::post('producer/videos', [VideoController::class, 'store'])->name('producer.api.videos.store');
 });
