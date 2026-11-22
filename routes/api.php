@@ -12,6 +12,7 @@
 */
 
 use App\Http\Controllers\Api\HomeController;
+use App\Http\Controllers\Api\Producer\AuthController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -91,4 +92,15 @@ Route::group(['middleware' => 'apipurchasecode'], function () {
         // Coupon System — v2.1
         Route::post('validate_coupon', [HomeController::class, 'validate_coupon']);
     });
+});
+
+// ---------------- Producer upload API ----------------
+// Deliberately outside the legacy api.baseurl / apipurchasecode / apiauthtoken
+// group above: these routes authenticate with a scoped Sanctum token.
+Route::post('producer/login', [AuthController::class, 'login'])
+    ->middleware('throttle:producer-login')
+    ->name('producer.api.login');
+
+Route::middleware(['auth:sanctum', 'producer.active', 'ability:producer:upload'])->group(function () {
+    Route::post('producer/logout', [AuthController::class, 'logout'])->name('producer.api.logout');
 });

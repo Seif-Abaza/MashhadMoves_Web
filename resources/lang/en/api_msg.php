@@ -23,6 +23,8 @@ return [
     'comment_edited' => 'Comment Edited.',
     'comment_deleted' => 'Comment Deleted.',
     'login_successfully' => 'Login Successfully.',
+    'logout_successfully' => 'Logout Successfully.',
+    'producer_inactive' => 'This producer account is inactive.',
     'order_created_successfully' => "Order Created Successfully",
     'failed_to_create_order' => "Failed to Create Order",
     'user_name_exists' => 'This User Name already Exists.',

@@ -8,7 +8,15 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
+use App\Http\Middleware\EnsureProducerActive;
 use App\Models\Notification;
+use App\Models\Producer;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\RateLimiter;
+use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -37,6 +45,27 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         Paginator::useBootstrap();
+
+        // Producer upload API middleware + named throttles. Registered here so
+        // the shared Kernel (which carries unrelated local changes) stays put.
+        $router = $this->app->make(Router::class);
+        $router->aliasMiddleware('producer.active', EnsureProducerActive::class);
+        // Sanctum 3 does not register these aliases itself in this app.
+        $router->aliasMiddleware('abilities', CheckAbilities::class);
+        $router->aliasMiddleware('ability', CheckForAnyAbility::class);
+
+        RateLimiter::for('producer-login', function (Request $request) {
+            return Limit::perMinute((int) config('producer_api.rate_limits.login', 5))
+                ->by(strtolower((string) $request->input('email')) . '|' . $request->ip());
+        });
+
+        RateLimiter::for('producer-video-create', function (Request $request) {
+            $producer = Auth::guard('sanctum')->user();
+            $identity = $producer instanceof Producer ? $producer->getAuthIdentifier() : $request->ip();
+
+            return Limit::perHour((int) config('producer_api.rate_limits.create', 20))
+                ->by($identity);
+        });
 
         // Unread producer notification count for the producer panel's bell and sidebar.
         View::composer(['producer.layout.header', 'producer.layout.sidebar'], function ($view) {

@@ -154,6 +154,13 @@ function Time_To_Milliseconds($str)
 // Producer
 function Producer_Data()
 {
+    // API calls authenticate with a Sanctum token; keep the session guard as
+    // the source of truth for the existing producer panel (web flow unchanged).
+    $apiProducer = Auth::guard('sanctum')->user();
+    if ($apiProducer instanceof \App\Models\Producer) {
+        return $apiProducer;
+    }
+
     if (Auth::guard('producer')->user()) {
         return Auth::guard('producer')->user();
     } else {
