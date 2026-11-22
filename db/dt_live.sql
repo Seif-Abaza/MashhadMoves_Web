@@ -396,6 +396,8 @@ CREATE TABLE `tbl_notification` (
   `storage_type` int NOT NULL COMMENT '1- Local, 2- AWS S3, 3- Wasabi',
   `image` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `status` int NOT NULL DEFAULT '1',
+  `producer_id` int UNSIGNED NOT NULL DEFAULT '0' COMMENT '0- App-user notification, otherwise target producer',
+  `is_read` tinyint UNSIGNED NOT NULL DEFAULT '0' COMMENT 'Producer notification read flag',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1052,6 +1054,7 @@ CREATE TABLE `tbl_video` (
   `total_view` int NOT NULL DEFAULT '0',
   `total_like` int NOT NULL DEFAULT '0',
   `status` int NOT NULL DEFAULT '1' COMMENT '0- Hide, 1- Show',
+  `approval` tinyint UNSIGNED NOT NULL DEFAULT '0' COMMENT '0- Pending, 1- Approved, 2- Rejected',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
