@@ -60,7 +60,7 @@ class VideoController extends Controller
                 $input_producer = $request['input_producer'];
 
                 $query = Video::where('type_id', $type_id)
-                    ->select(['id', 'type_id', 'video_type', 'producer_id', 'name', 'thumbnail', 'landscape', 'storage_type', 'is_premium', 'is_rent', 'avg_rating', 'total_review', 'total_view', 'total_like', 'release_date', 'status', 'created_at', 'video_storage_type', 'video_upload_type', 'video_320']);
+                    ->select(['id', 'type_id', 'video_type', 'producer_id', 'name', 'thumbnail', 'landscape', 'storage_type', 'is_premium', 'is_rent', 'avg_rating', 'total_review', 'total_view', 'total_like', 'release_date', 'status', 'approval', 'created_at', 'video_storage_type', 'video_upload_type', 'video_320']);
 
                 if ($input_search) {
                     $query->where('name', 'LIKE', "%{$input_search}%");
@@ -110,6 +110,18 @@ class VideoController extends Controller
                         return '<div class="vi-stat-row"><i class="fa-solid fa-eye fa-md"></i> ' . $views . '</div>'
                             . '<div class="vi-stat-row vi-stat-rating"><i class="fa-solid fa-star fa-md"></i> ' . $rating . ' <span class="vi-stat-count">(' . $count . ')</span></div>';
                     })
+                    ->addColumn('approval', function ($row) {
+                        $badge = view('admin.video.approval_badge', ['approval' => $row->approval])->render();
+                        $buttons = '<div class="d-flex justify-content-center mt-1" style="gap:6px;">';
+                        if (in_array((int) $row->approval, [Video::APPROVAL_PENDING, Video::APPROVAL_REJECTED], true)) {
+                            $buttons .= '<button type="button" class="edit-delete-btn" title="' . __('label.approve') . '" onclick="approve_movie(' . $row->id . ')"><i class="fa-solid fa-check fa-xl text-success"></i></button>';
+                        }
+                        if (in_array((int) $row->approval, [Video::APPROVAL_PENDING, Video::APPROVAL_APPROVED], true)) {
+                            $buttons .= '<button type="button" class="edit-delete-btn" title="' . __('label.reject') . '" onclick="reject_movie(' . $row->id . ')"><i class="fa-solid fa-xmark fa-xl text-warning"></i></button>';
+                        }
+                        $buttons .= '</div>';
+                        return $badge . $buttons;
+                    })
                     ->addColumn('status', function ($row) {
                         if ($row->status == 1) {
                             return "<div class='d-flex flex-column align-items-center' style='gap:4px;'>
@@ -148,7 +160,7 @@ class VideoController extends Controller
                         $btn .= '</div>';
                         return $btn;
                     })
-                    ->rawColumns(['thumbnail_img', 'name_col', 'type_badge', 'stats', 'status', 'action'])
+                    ->rawColumns(['thumbnail_img', 'name_col', 'type_badge', 'stats', 'approval', 'status', 'action'])
                     ->make(true);
             }
 

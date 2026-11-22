@@ -82,6 +82,7 @@
                                     <th>{{__('label.name')}}</th>
                                     <th>{{__('label.type')}}</th>
                                     <th>{{__('label.views')}} / {{__('label.rating')}}</th>
+                                    <th>{{__('label.approval')}}</th>
                                     <th>{{__('label.status')}}</th>
                                     <th>{{__('label.action')}}</th>
                                 </tr>
@@ -190,6 +191,7 @@
                     { data: 'name_col', name: 'name_col', orderable: false, searchable: false },
                     { data: 'type_badge', name: 'type_badge', orderable: false, searchable: false },
                     { data: 'stats', name: 'stats', orderable: false, searchable: false },
+                    { data: 'approval', name: 'approval', orderable: false, searchable: false },
                     { data: 'status', name: 'status', orderable: false, searchable: false },
                     { data: 'action', name: 'action', orderable: false, searchable: false },
                 ],
@@ -257,6 +259,41 @@
                 }
             });           
         };
+
+        /* Movie approval */
+        function movie_approval_action(url) {
+            $("#dvloader").show();
+            $.ajax({
+                type: "POST",
+                url: url,
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function(resp) {
+                    $("#dvloader").hide();
+                    if (resp.status == 200) {
+                        toastr.success(resp.success);
+                        table.draw();
+                    } else {
+                        toastr.error(resp.errors);
+                    }
+                },
+                error: function(XMLHttpRequest, textStatus, errorThrown) {
+                    $("#dvloader").hide();
+                    toastr.error(errorThrown, textStatus);
+                }
+            });
+        }
+
+        function approve_movie(id) {
+            var url = "{{ route('admin.video.approve', ['id' => '__ID__']) }}".replace('__ID__', id);
+            movie_approval_action(url);
+        }
+
+        function reject_movie(id) {
+            var url = "{{ route('admin.video.reject', ['id' => '__ID__']) }}".replace('__ID__', id);
+            movie_approval_action(url);
+        }
 
         /* Delete */
         function deleteVideo(url) {
