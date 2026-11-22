@@ -30,9 +30,9 @@ class ProducerNotificationCenterTest extends TestCase
     public function test_notifications_are_scoped_to_the_logged_in_producer(): void
     {
         DB::table('tbl_notification')->insert([
-            ['id' => 1, 'title' => 'Mine', 'producer_id' => 5, 'is_read' => 0, 'status' => 1],
-            ['id' => 2, 'title' => 'Other producer', 'producer_id' => 6, 'is_read' => 0, 'status' => 1],
-            ['id' => 3, 'title' => 'App users', 'producer_id' => 0, 'is_read' => 0, 'status' => 1],
+            ['id' => 1, 'title' => 'Mine', 'message' => 'Body', 'storage_type' => 1, 'image' => '', 'producer_id' => 5, 'is_read' => 0, 'status' => 1],
+            ['id' => 2, 'title' => 'Other producer', 'message' => 'Body', 'storage_type' => 1, 'image' => '', 'producer_id' => 6, 'is_read' => 0, 'status' => 1],
+            ['id' => 3, 'title' => 'App users', 'message' => 'Body', 'storage_type' => 1, 'image' => '', 'producer_id' => 0, 'is_read' => 0, 'status' => 1],
         ]);
 
         $this->assertSame([1], Notification::forProducer(5)->pluck('id')->all());
@@ -50,6 +50,14 @@ class ProducerNotificationCenterTest extends TestCase
         $controller->readAll();
         $this->assertSame(1, (int) DB::table('tbl_notification')->where('id', 1)->value('is_read'));
         $this->assertSame(0, (int) DB::table('tbl_notification')->where('id', 2)->value('is_read'));
+    }
+
+    public function test_notification_empty_state_uses_a_real_label(): void
+    {
+        $this->assertNotSame('label.data_not_found', __('label.data_not_found'));
+        $blade = file_get_contents(resource_path('views/producer/notification/index.blade.php'));
+        $this->assertStringContainsString("__('label.data_not_found')", $blade);
+        $this->assertStringNotContainsString('label.no_data_found', $blade);
     }
 
     public function test_routes_and_notification_leak_fixes_are_in_place(): void

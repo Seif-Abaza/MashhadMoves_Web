@@ -123,6 +123,9 @@ class VideoController extends Controller
                         return $badge . $buttons;
                     })
                     ->addColumn('status', function ($row) {
+                        if ((int) $row->approval !== Video::APPROVAL_APPROVED) {
+                            return "<div class='d-flex flex-column align-items-center' style='gap:4px;'><small class='font-weight-bold text-muted'>" . __('label.approval_required') . "</small></div>";
+                        }
                         if ($row->status == 1) {
                             return "<div class='d-flex flex-column align-items-center' style='gap:4px;'>
                                 <label id='$row->id' class='status-toggle status-on' onclick='change_status($row->id)'><span class='status-toggle-track'><span class='status-toggle-thumb'></span></span></label>
@@ -908,7 +911,12 @@ class VideoController extends Controller
             $data = Video::where('id', $request->id)->first();
             if ($data) {
 
-                $data['status'] = $data['status'] === 1 ? 0 : 1;
+                $nextStatus = $data['status'] === 1 ? 0 : 1;
+                if ($nextStatus === 1 && (int) $data['approval'] !== Video::APPROVAL_APPROVED) {
+                    return response()->json(['status' => 400, 'errors' => __('label.approval_required')]);
+                }
+
+                $data['status'] = $nextStatus;
                 $data->save();
                 return response()->json(['status' => 200, 'success' => __('label.status_changed'), 'status_code' => $data['status']]);
             }
@@ -946,17 +954,21 @@ class VideoController extends Controller
                 return response()->json(['status' => 400, 'errors' => __('label.invalid_action')]);
             }
 
-            $video->update(['approval' => Video::APPROVAL_REJECTED, 'status' => 0]);
+            DB::transaction(function () use ($video) {
+                $video->update(['approval' => Video::APPROVAL_REJECTED, 'status' => 0]);
 
-            if ($video->producer_id) {
-                Notification::create([
-                    'title'       => __('label.movie_rejected'),
-                    'message'     => __('label.movie_rejected_message', ['name' => $video->name]),
-                    'status'      => 1,
-                    'producer_id' => $video->producer_id,
-                    'is_read'     => 0,
-                ]);
-            }
+                if ($video->producer_id) {
+                    Notification::create([
+                        'title'        => __('label.movie_rejected'),
+                        'message'      => __('label.movie_rejected_message', ['name' => $video->name]),
+                        'storage_type' => 1,
+                        'image'        => '',
+                        'status'       => 1,
+                        'producer_id'  => $video->producer_id,
+                        'is_read'      => 0,
+                    ]);
+                }
+            });
 
             return response()->json(['status' => 200, 'success' => __('label.movie_rejected')]);
         } catch (Exception $e) {

@@ -133,7 +133,9 @@
                                 </div>
 
                                 <div class="pc-actions">
-                                    @if($value->status == 1)
+                                    @if($content_type == 1 && $value->approval != \App\Models\Video::APPROVAL_APPROVED)
+                                        <small class="text-muted font-weight-bold">{{ __('label.approval_required') }}</small>
+                                    @elseif($value->status == 1)
                                         <label id='{{ $value->id }}' class='status-toggle status-on' onclick="change_status('{{ $content_type }}', '{{ $value->id }}')"><span class='status-toggle-track'><span class='status-toggle-thumb'></span></span></label>
                                     @else
                                         <label id='{{ $value->id }}' class='status-toggle status-off' onclick="change_status('{{ $content_type }}', '{{ $value->id }}')"><span class='status-toggle-track'><span class='status-toggle-thumb'></span></span></label>

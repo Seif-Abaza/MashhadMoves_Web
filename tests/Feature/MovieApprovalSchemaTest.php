@@ -38,8 +38,8 @@ class MovieApprovalSchemaTest extends TestCase
         $migration->up();
 
         DB::table('tbl_notification')->insert([
-            ['id' => 1, 'title' => 'Global', 'producer_id' => 0, 'is_read' => 0],
-            ['id' => 2, 'title' => 'Producer rejection', 'producer_id' => 5, 'is_read' => 0],
+            ['id' => 1, 'title' => 'Global', 'message' => 'Body', 'storage_type' => 1, 'image' => '', 'producer_id' => 0, 'is_read' => 0],
+            ['id' => 2, 'title' => 'Producer rejection', 'message' => 'Body', 'storage_type' => 1, 'image' => '', 'producer_id' => 5, 'is_read' => 0],
         ]);
 
         $this->assertSame([1], Notification::forAppUsers()->pluck('id')->all());

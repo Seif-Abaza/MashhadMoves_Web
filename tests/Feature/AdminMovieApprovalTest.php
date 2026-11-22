@@ -46,6 +46,8 @@ class AdminMovieApprovalTest extends TestCase
         $this->assertNotNull($notification);
         $this->assertSame(0, (int) $notification->is_read);
         $this->assertStringContainsString('Producer movie', $notification->message);
+        $this->assertSame(1, (int) $notification->storage_type);
+        $this->assertSame('', $notification->image);
     }
 
     public function test_approve_and_reject_reject_invalid_transitions(): void

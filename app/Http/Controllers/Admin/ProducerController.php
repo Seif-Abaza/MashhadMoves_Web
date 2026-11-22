@@ -310,7 +310,12 @@ class ProducerController extends Controller
             }
 
             if ($data) {
-                $data['status'] = $data['status'] === 1 ? 0 : 1;
+                $nextStatus = $data['status'] === 1 ? 0 : 1;
+                if ($nextStatus === 1 && $request['content_type'] == 1 && (int) $data['approval'] !== \App\Models\Video::APPROVAL_APPROVED) {
+                    return response()->json(['status' => 400, 'errors' => __('label.approval_required')]);
+                }
+
+                $data['status'] = $nextStatus;
                 $data->save();
                 return response()->json(['status' => 200, 'success' => __('label.status_changed'), 'status_code' => $data['status']]);
             }

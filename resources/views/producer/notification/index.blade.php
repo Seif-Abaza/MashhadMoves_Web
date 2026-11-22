@@ -42,7 +42,7 @@
                             </div>
                         </div>
                     @empty
-                        <p class="text-muted mb-0">{{ __('label.no_data_found') }}</p>
+                        <p class="text-muted mb-0">{{ __('label.data_not_found') }}</p>
                     @endforelse
 
                     <div class="mt-3">{{ $data->links() }}</div>
