@@ -232,6 +232,9 @@
             $('#videoModal #theVideo').show();
         }
 
+        // Every close path (close button, ESC, programmatic hide) stops playback.
+        $('#videoModal').off('hidden.bs.modal').on('hidden.bs.modal', clearVideoPreview);
+
         $(document).on('click', '.video', function () {
             const videoSRC    = $(this).data("video");
             const videoPoster = $(this).data("image");
