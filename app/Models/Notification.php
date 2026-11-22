@@ -19,5 +19,17 @@ class Notification extends Model
         'storage_type' => 'integer',
         'image'        => 'string',
         'status'       => 'integer',
+        'producer_id'  => 'integer',
+        'is_read'      => 'integer',
     ];
+
+    public function scopeForAppUsers($query)
+    {
+        return $query->where('producer_id', 0);
+    }
+
+    public function scopeForProducer($query, int $producerId)
+    {
+        return $query->where('producer_id', $producerId);
+    }
 }

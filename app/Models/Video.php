@@ -10,6 +10,10 @@ class Video extends Model
 {
     use HasFactory;
 
+    public const APPROVAL_PENDING  = 0;
+    public const APPROVAL_APPROVED = 1;
+    public const APPROVAL_REJECTED = 2;
+
     protected $table = 'tbl_video';
     protected $guarded = array();
 
@@ -60,6 +64,7 @@ class Video extends Model
         'total_view'            => 'integer',
         'total_like'            => 'integer',
         'status'                => 'integer',
+        'approval'              => 'integer',
     ];
 
     public function type()
