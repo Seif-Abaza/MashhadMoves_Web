@@ -953,6 +953,7 @@ return [
     'withdrawals' => 'Withdrawals',
     'approval' => 'Approval',
     'approval_required' => 'This movie is not approved. Please follow up with the administration.',
+    'movie_approval' => 'Movie Approval',
     'movie_approved' => 'Movie approved successfully.',
     'movie_rejected' => 'Movie Rejected',
     'movie_rejected_message' => 'Your movie ":name" has been rejected. Please follow up with the administration.',

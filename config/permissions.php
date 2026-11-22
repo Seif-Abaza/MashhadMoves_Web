@@ -35,7 +35,7 @@ return [
         'channel'                   => ['can_view', 'can_create', 'can_edit', 'can_delete', 'can_status'],
         'banner'                    => ['can_view', 'can_create', 'can_delete', 'can_sort'],
         'section'                   => ['can_view', 'can_create', 'can_edit', 'can_delete', 'can_status', 'can_sort'],
-        'video'                     => ['can_view', 'can_create', 'can_edit', 'can_delete', 'can_status'],
+        'video'                     => ['can_view', 'can_create', 'can_edit', 'can_delete', 'can_status', 'can_approve'],
         'tvshow'                    => ['can_view', 'can_create', 'can_edit', 'can_delete', 'can_status'],
         'tvshow_episode'            => ['can_view', 'can_create', 'can_edit', 'can_delete', 'can_status', 'can_sort'],
         'shorts'                    => ['can_view', 'can_create', 'can_edit', 'can_delete', 'can_status'],

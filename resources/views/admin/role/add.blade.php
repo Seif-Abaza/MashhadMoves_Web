@@ -71,7 +71,9 @@
                                                         <input class="form-check-input perm-checkbox" type="checkbox" data-module="{{ $moduleKey }}"
                                                                name="permissions[{{ $moduleKey }}][{{ $action }}]" value="1"
                                                                id="perm_{{ $moduleKey }}_{{ $action }}" {{ $enabled ? 'checked' : '' }}>
-                                                        <label class="form-check-label" for="perm_{{ $moduleKey }}_{{ $action }}">{{ __('label.' . $action) }}</label>
+                                                        <label class="form-check-label" for="perm_{{ $moduleKey }}_{{ $action }}">
+                                                            {{ $moduleKey === 'video' && $action === 'can_approve' ? __('label.movie_approval') : __('label.' . $action) }}
+                                                        </label>
                                                     </div>
                                                 @endif
                                             @endforeach
