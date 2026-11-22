@@ -957,4 +957,6 @@ return [
     'movie_approved' => 'Movie approved successfully.',
     'movie_rejected' => 'Movie Rejected',
     'movie_rejected_message' => 'Your movie ":name" has been rejected. Please follow up with the administration.',
+    'mark_as_read' => 'Mark as read',
+    'mark_all_as_read' => 'Mark all as read',
 ];

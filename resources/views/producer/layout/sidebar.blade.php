@@ -18,6 +18,16 @@
             </a>
         </li>
 
+        <li class="side_line {{ request()->routeIs('producer.notification*') ? 'active' : '' }}">
+            <a href="{{ route('producer.notification.index') }}">
+                <i class="fa-solid fa-bell fa-xl menu-icon"></i>
+                <span>{{ __('label.notifications') }}</span>
+                @if(($producerUnreadNotifications ?? 0) > 0)
+                    <span class="badge badge-warning text-dark ml-2" style="font-size:12px;">{{ $producerUnreadNotifications }}</span>
+                @endif
+            </a>
+        </li>
+
         <p class="partition"><span>{{__('label.profile')}}</span></p>
         <li class="side_line {{ request()->routeIs('producer.profile*') ? 'active' : '' }}">
             <a href="{{ route('producer.profile.index')}}">

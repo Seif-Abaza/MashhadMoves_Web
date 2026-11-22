@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Producer\LoginController;
 use App\Http\Controllers\Producer\DashboardController;
 use App\Http\Controllers\Producer\ProfileController;
+use App\Http\Controllers\Producer\NotificationController;
 use App\Http\Controllers\Producer\ChannelController;
 use App\Http\Controllers\Producer\VideoController;
 use App\Http\Controllers\Producer\TVShowController;
@@ -34,6 +35,10 @@ Route::group(['middleware' => 'installation'], function () {
 
         // Dashboard
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        // Notifications
+        Route::get('notification', [NotificationController::class, 'index'])->name('notification.index');
+        Route::post('notification/read/{id}', [NotificationController::class, 'read'])->name('notification.read');
+        Route::post('notification/read-all', [NotificationController::class, 'read-all'])->name('notification.read-all');
         // Profile
         Route::resource('profile', ProfileController::class)->only(['index', 'store']);
         // Change Password

@@ -29,7 +29,7 @@ class NotificationController extends Controller
 
                 $input_search = $request['input_search'];
 
-                $query = Notification::query();
+                $query = Notification::forAppUsers();
                 if ($input_search != null) {
                     $query->where('title', 'LIKE', "%{$input_search}%");
                 }

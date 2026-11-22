@@ -6,6 +6,9 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\View;
+use App\Models\Notification;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -34,6 +37,17 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         Paginator::useBootstrap();
+
+        // Unread producer notification count for the producer panel's bell and sidebar.
+        View::composer(['producer.layout.header', 'producer.layout.sidebar'], function ($view) {
+            $unread = 0;
+            if (Auth::guard('producer')->check()) {
+                $unread = Notification::forProducer(Auth::guard('producer')->id())
+                    ->where('is_read', 0)
+                    ->count();
+            }
+            $view->with('producerUnreadNotifications', $unread);
+        });
 
         // Set dynamic AWS S3 config from DB/cache
         $storage = Cache::rememberForever('s3_storage_settings', function () {

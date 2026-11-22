@@ -26,6 +26,14 @@
             </div>
         @endif
 
+        <!-- Notifications -->
+        <a href="{{ route('producer.notification.index') }}" class="btn head-btn mr-2" title="{{ __('label.notifications') }}">
+            <i class="fa-solid fa-bell fa-xl primary-color"></i>
+            @if(($producerUnreadNotifications ?? 0) > 0)
+                <span class="badge badge-warning text-dark" style="font-size:10px;">{{ $producerUnreadNotifications }}</span>
+            @endif
+        </a>
+
         <!-- Profile -->
         <div class="dropdown dropright">
             <a href="#" class="btn head-btn head-avatar-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">

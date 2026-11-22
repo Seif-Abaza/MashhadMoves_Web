@@ -91,6 +91,12 @@ class HomeController extends Controller
                 }
             }
 
+            $list = $list->concat([
+                ['key' => 'api_base_url', 'value' => config('client_endpoints.api_base_url')],
+                ['key' => 'ipfs_api_url', 'value' => config('client_endpoints.ipfs_api_url')],
+                ['key' => 'ipfs_gateway_url', 'value' => config('client_endpoints.ipfs_gateway_url')],
+            ]);
+
             return $this->common->API_Response(200, __('api_msg.data_retrieved'), $list);
         } catch (Exception $e) {
             return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
@@ -3652,7 +3658,7 @@ class HomeController extends Controller
             $more_page = false;
 
             $NotiIds = Read_Notification::where('user_id', $user_id)->pluck('notification_id')->toArray();
-            $data = Notification::whereNotIn('id', $NotiIds)->orderBy('id', 'desc');
+            $data = Notification::forAppUsers()->whereNotIn('id', $NotiIds)->orderBy('id', 'desc');
 
             $total_rows = $data->count();
             $total_page = $this->page_limit;
