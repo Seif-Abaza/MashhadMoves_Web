@@ -64,6 +64,7 @@ class MovieApprovalSchemaRegressionTest extends TestCase
         $this->assertStringContainsString("`approval` tinyint UNSIGNED NOT NULL DEFAULT '0'", $sql);
         $this->assertStringContainsString("`producer_id` int UNSIGNED NOT NULL DEFAULT '0'", $sql);
         $this->assertStringContainsString("`is_read` tinyint UNSIGNED NOT NULL DEFAULT '0'", $sql);
+        $this->assertStringContainsString('KEY `is_read` (`is_read`)', $sql);
     }
 
     /**
@@ -86,6 +87,10 @@ class MovieApprovalSchemaRegressionTest extends TestCase
         $this->assertTrue(
             Schema::hasColumn('tbl_notification', 'is_read'),
             "tbl_notification.is_read is missing in {$database} — run php artisan migrate"
+        );
+        $this->assertTrue(
+            Schema::hasIndex('tbl_notification', 'tbl_notification_is_read_index'),
+            "tbl_notification.is_read index is missing in {$database} — run php artisan migrate"
         );
     }
 

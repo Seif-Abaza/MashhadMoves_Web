@@ -399,7 +399,9 @@ CREATE TABLE `tbl_notification` (
   `producer_id` int UNSIGNED NOT NULL DEFAULT '0' COMMENT '0- App-user notification, otherwise target producer',
   `is_read` tinyint UNSIGNED NOT NULL DEFAULT '0' COMMENT 'Producer notification read flag',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY `producer_id` (`producer_id`),
+  KEY `is_read` (`is_read`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
