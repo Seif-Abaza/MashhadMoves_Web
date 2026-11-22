@@ -11,6 +11,7 @@ use App\Models\Comment;
 use App\Models\Common;
 use App\Models\Language;
 use App\Models\Like;
+use App\Models\Notification;
 use App\Models\Producer;
 use App\Models\Rent_Price_List;
 use App\Models\Review;
@@ -341,6 +342,7 @@ class VideoController extends Controller
             $insert['total_view'] = 0;
             $insert['total_like'] = 0;
             $insert['status'] = 1;
+            $insert['approval'] = Video::APPROVAL_APPROVED;
             if ($insert->save()) {
 
                 // Send Notification
@@ -899,6 +901,52 @@ class VideoController extends Controller
                 return response()->json(['status' => 200, 'success' => __('label.status_changed'), 'status_code' => $data['status']]);
             }
             return response()->json(['status' => 400, 'errors' => __('label.data_not_found')]);
+        } catch (Exception $e) {
+            return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
+        }
+    }
+    public function approve(int $id)
+    {
+        try {
+            $video = Video::where('id', $id)->first();
+            if (!$video) {
+                return response()->json(['status' => 400, 'errors' => __('label.data_not_found')]);
+            }
+            if (!in_array((int) $video->approval, [Video::APPROVAL_PENDING, Video::APPROVAL_REJECTED], true)) {
+                return response()->json(['status' => 400, 'errors' => __('label.invalid_action')]);
+            }
+
+            $video->update(['approval' => Video::APPROVAL_APPROVED, 'status' => 1]);
+
+            return response()->json(['status' => 200, 'success' => __('label.movie_approved')]);
+        } catch (Exception $e) {
+            return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
+        }
+    }
+    public function reject(int $id)
+    {
+        try {
+            $video = Video::where('id', $id)->first();
+            if (!$video) {
+                return response()->json(['status' => 400, 'errors' => __('label.data_not_found')]);
+            }
+            if (!in_array((int) $video->approval, [Video::APPROVAL_PENDING, Video::APPROVAL_APPROVED], true)) {
+                return response()->json(['status' => 400, 'errors' => __('label.invalid_action')]);
+            }
+
+            $video->update(['approval' => Video::APPROVAL_REJECTED, 'status' => 0]);
+
+            if ($video->producer_id) {
+                Notification::create([
+                    'title'       => __('label.movie_rejected'),
+                    'message'     => __('label.movie_rejected_message', ['name' => $video->name]),
+                    'status'      => 1,
+                    'producer_id' => $video->producer_id,
+                    'is_read'     => 0,
+                ]);
+            }
+
+            return response()->json(['status' => 200, 'success' => __('label.movie_rejected')]);
         } catch (Exception $e) {
             return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
         }

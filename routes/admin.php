@@ -114,6 +114,8 @@ Route::group(['middleware' => 'installation'], function () {
         Route::post('video/serachname/{txtVal}', [VideoController::class, 'SerachName'])->name('video.serach.name');
         Route::post('video/getdata/{id}', [VideoController::class, 'GetData'])->name('video.getdata');
         Route::get('videostatus', [VideoController::class, 'changeStatus'])->name('video.status');
+        Route::post('video/approve/{id}', [VideoController::class, 'approve'])->name('video.approve');
+        Route::post('video/reject/{id}', [VideoController::class, 'reject'])->name('video.reject');
         Route::post('video/releases', [VideoController::class, 'videoReleases'])->name('video.releases');
         // TVShow
         Route::get('tvshow/{type_id}', [TVShowController::class, 'index'])->name('tvshow.index');
