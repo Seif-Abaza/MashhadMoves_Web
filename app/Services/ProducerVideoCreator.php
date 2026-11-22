@@ -6,7 +6,9 @@ use App\Models\Common;
 use App\Models\Video;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
+use Ssm\VideoPipeline\Ingest\ExternalAssetIngestor;
 use Throwable;
 
 /**
@@ -17,7 +19,8 @@ use Throwable;
  * Media values may be an UploadedFile (raw upload on any configured disk,
  * including local), a plain filename string already written by plupload, or
  * null. Strings are never re-saved or renamed. "vp_asset_id" is written only
- * when present in the payload.
+ * when present in the payload. When the API supplies "vp_playlist" and
+ * "vp_meta" bytes, an optional VideoPipeline asset is ingested after commit.
  */
 class ProducerVideoCreator
 {
@@ -170,11 +173,42 @@ class ProducerVideoCreator
             throw $e;
         }
 
+        // Optional VideoPipeline enhancement. Failure must never undo a
+        // committed content row: the direct m3u8 playback path still works.
+        if (array_key_exists('vp_playlist', $payload) && array_key_exists('vp_meta', $payload)) {
+            $this->ingestExternalAsset($video, (string) $payload['vp_playlist'], (string) $payload['vp_meta']);
+        }
+
         // Dispatch only after the transaction commits: a OneSignal failure
         // must never roll back the content row (web behaviour).
         $this->dispatchNotifications($video);
 
         return $video;
+    }
+
+    /**
+     * Best-effort link between the content row and a playable VP asset.
+     *
+     * approve() moves an external asset from needs_review to ready; the panel
+     * still gates visibility on tbl_video.approval.
+     */
+    private function ingestExternalAsset(Video $video, string $playlist, string $metaJson): void
+    {
+        try {
+            $result = app(ExternalAssetIngestor::class)->ingest($playlist, $metaJson);
+            $asset = $result['asset'];
+            $asset->approve();
+
+            $video->vp_asset_id = $asset->id;
+            $video->save();
+        } catch (Throwable $e) {
+            // Keep the in-memory model consistent with the committed row.
+            $video->vp_asset_id = null;
+            Log::warning('VP ingest failed; keeping the content row without a linked asset.', [
+                'video_id' => $video->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     /**

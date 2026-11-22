@@ -18,6 +18,10 @@ use Throwable;
  * lives in the shared ProducerVideoCreator. This controller only normalizes
  * the payload, caches successful responses for idempotent retries, and renders
  * the API envelope.
+ *
+ * Playback: browser playback of IPFS-hosted segments requires the ADR-008
+ * nginx CORS change on the gateway (docs/decisions/ADR-008-ipfs-gateway-cors.md).
+ * That is a deployment prerequisite and is deliberately not changed here.
  */
 class VideoController extends Controller
 {
@@ -63,13 +67,20 @@ class VideoController extends Controller
             $video = $created;
         }
 
+        $data = [
+            'id' => (int) $video->id,
+            'approval' => 'pending',
+        ];
+        // tbl_video.approval is the authoritative visibility gate: a linked
+        // VP asset is only exposed once the movie itself is Approved.
+        if ((int) $video->approval === Video::APPROVAL_APPROVED && $video->vp_asset_id !== null) {
+            $data['vp_asset_id'] = (int) $video->vp_asset_id;
+        }
+
         $response = response()->json([
             'status' => 201,
             'success' => __('label.success_add_video'),
-            'data' => [
-                'id' => (int) $video->id,
-                'approval' => 'pending',
-            ],
+            'data' => $data,
         ], 201);
 
         if ($cacheKey !== null) {
@@ -106,6 +117,9 @@ class VideoController extends Controller
             'description' => $data['description'] ?? '',
             'video_upload_type' => $data['video_upload_type'],
             'video_320' => $request->file('video_320') ?? $data['video_320'],
+            // Capture the validated playlist bytes before the shared service
+            // moves the upload into storage (the path is stale afterwards).
+            'vp_playlist' => IpfsM3u8Playlist::textContents($request->file('video_320') ?? ($data['video_320'] ?? null)),
             'video_duration' => $data['video_duration'],
             'trailer_type' => $data['trailer_type'],
             'subtitle_type' => $data['subtitle_type'],

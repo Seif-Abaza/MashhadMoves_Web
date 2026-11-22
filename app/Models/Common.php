@@ -756,6 +756,15 @@ class Common extends Model
                         $array[$i]['trailer_url'] = $this->getVideo($this->folder_content, $array[$i]['trailer_url'], $array[$i]['trailer_storage_type']);
                     }
                 }
+
+                // Only Approved movies may expose the linked VP manifest.
+                if (isset($array[$i]['approval'])
+                    && (int) $array[$i]['approval'] === Video::APPROVAL_APPROVED
+                    && ! empty($array[$i]['vp_asset_id'])) {
+                    $array[$i]['vp_asset_id'] = (int) $array[$i]['vp_asset_id'];
+                } else {
+                    unset($array[$i]['vp_asset_id']);
+                }
             }
             return $array;
         } catch (Exception $e) {

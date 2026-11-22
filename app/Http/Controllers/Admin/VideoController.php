@@ -21,6 +21,7 @@ use App\Models\Video_Watch;
 use App\Models\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -59,8 +60,13 @@ class VideoController extends Controller
                 $input_status   = $request['input_status'];
                 $input_producer = $request['input_producer'];
 
-                $query = Video::where('type_id', $type_id)
-                    ->select(['id', 'type_id', 'video_type', 'producer_id', 'name', 'thumbnail', 'landscape', 'storage_type', 'is_premium', 'is_rent', 'avg_rating', 'total_review', 'total_view', 'total_like', 'release_date', 'status', 'approval', 'created_at', 'video_storage_type', 'video_upload_type', 'video_320']);
+                $columns = ['id', 'type_id', 'video_type', 'producer_id', 'name', 'thumbnail', 'landscape', 'storage_type', 'is_premium', 'is_rent', 'avg_rating', 'total_review', 'total_view', 'total_like', 'release_date', 'status', 'approval', 'created_at', 'video_storage_type', 'video_upload_type', 'video_320'];
+                // The VP link is an optional, newly added column; keep the panel
+                // usable on installations that have not run that migration yet.
+                if (Schema::hasColumn('tbl_video', 'vp_asset_id')) {
+                    $columns[] = 'vp_asset_id';
+                }
+                $query = Video::where('type_id', $type_id)->select($columns);
 
                 if ($input_search) {
                     $query->where('name', 'LIKE', "%{$input_search}%");
@@ -151,7 +157,11 @@ class VideoController extends Controller
                                     $videoUrl = $videoFile;
                                 }
                                 $thumbUrl = $this->common->getImage($this->folder_content, $row->landscape, 'landscape', $row->storage_type);
-                                $btn .= '<button type="button" class="edit-delete-btn mr-2 video" data-toggle="modal" data-target="#videoModal" data-video="' . e($videoUrl) . '" data-image="' . e($thumbUrl) . '"><i class="fa-solid fa-circle-play fa-xl"></i></button>';
+                                // Only an Approved movie with a linked VP asset may use the manifest player.
+                                $vpData = ((int) $row->approval === Video::APPROVAL_APPROVED && ! empty($row->vp_asset_id))
+                                    ? ' data-vp-asset="' . (int) $row->vp_asset_id . '"'
+                                    : '';
+                                $btn .= '<button type="button" class="edit-delete-btn mr-2 video" data-toggle="modal" data-target="#videoModal" data-video="' . e($videoUrl) . '" data-image="' . e($thumbUrl) . '" data-approval="' . (int) $row->approval . '"' . $vpData . '><i class="fa-solid fa-circle-play fa-xl"></i></button>';
                             }
                         }
 

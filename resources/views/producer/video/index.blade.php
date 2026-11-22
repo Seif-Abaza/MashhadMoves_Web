@@ -89,6 +89,11 @@
                                 controlsList="nodownload noplaybackrate" disablepictureinpicture>
                                 <source src="" type="video/mp4">
                             </video>
+                            {{-- VideoPipeline manifest player (Approved + linked movies only). --}}
+                            <div id="vpPreview" style="display:none;">
+                                <video controls width="800" height="500" playsinline preload="metadata"
+                                    id="vpPreviewVideo" class="vp-video" controlsList="nodownload noplaybackrate"></video>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -146,6 +151,9 @@
 
 @section('pagescript')
     <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+    {{-- Self-hosted HLS + VideoPipeline manifest player (no CDN, no build step). --}}
+    <script src="{{ asset('vendor/vp/hls.min.js') }}"></script>
+    <script src="{{ asset('vendor/vp/vp-player.js') }}"></script>
     <script>
         $('#channel_id').select2({ dropdownParent: $('#ReleasesModal') });
 
@@ -187,21 +195,59 @@
             });
         });
 
-        /* Video player */
+        /* Video player: VP manifest -> direct HLS -> plain source */
+        let previewHls  = null;
+        let previewVpId = null;
+
+        function clearVideoPreview() {
+            const native = $('#videoModal video#theVideo')[0];
+            if (native) {
+                native.pause();
+                native.currentTime = 0;
+                $('#videoModal video#theVideo source').attr('src', '');
+                native.load();
+            }
+            if (previewHls) { previewHls.destroy(); previewHls = null; }
+            if (previewVpId && window.VpPlayer) { VpPlayer.unmount(previewVpId); previewVpId = null; }
+            $('#videoModal #vpPreview').hide();
+            $('#videoModal #theVideo').show();
+        }
+
         $(document).on('click', '.video', function () {
-            const theModal    = $(this).data("target");
             const videoSRC    = $(this).data("video");
             const videoPoster = $(this).data("image");
-            $(theModal + ' source').attr('src', videoSRC);
-            $(theModal + ' video').attr('poster', videoPoster);
-            const video = $(theModal + ' video')[0];
-            video.load();
-            $("#videoModal .close").click(function () {
-                video.pause();
-                video.currentTime = 0;
-                $(theModal + ' source').attr('src', '');
-            });
-            $('#videoModal').on('contextmenu', function (e) { e.preventDefault(); });
+            const vpAssetId   = $(this).data("vp-asset");
+            const approved    = Number($(this).data("approval")) === {{ \App\Models\Video::APPROVAL_APPROVED }};
+
+            clearVideoPreview();
+            $('#videoModal video').attr('poster', videoPoster);
+            $('#videoModal').off('contextmenu').on('contextmenu', function (e) { e.preventDefault(); });
+            $("#videoModal .close").off('click').on('click', clearVideoPreview);
+
+            if (approved && vpAssetId) {
+                $('#videoModal #theVideo').hide();
+                $('#videoModal #vpPreview').show();
+                previewVpId = 'vpPreviewVideo';
+                VpPlayer.mount(previewVpId, '{{ route("vp.manifest", ["asset" => "__ID__"]) }}'.replace('__ID__', vpAssetId));
+                return;
+            }
+
+            const video = $('#videoModal video#theVideo')[0];
+            if (/\.m3u8(?:\?|$)/i.test(videoSRC || '')) {
+                if (window.Hls && Hls.isSupported()) {
+                    previewHls = new Hls();
+                    previewHls.loadSource(videoSRC);
+                    previewHls.attachMedia(video);
+                } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                    video.src = videoSRC;
+                } else {
+                    $('#videoModal video#theVideo source').attr({ src: videoSRC, type: 'application/x-mpegURL' });
+                    video.load();
+                }
+            } else {
+                $('#videoModal video#theVideo source').attr({ src: videoSRC, type: 'video/mp4' });
+                video.load();
+            }
         });
 
         /* Status toggle */
