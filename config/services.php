@@ -36,4 +36,9 @@ return [
         'redirect' => env('GOOGLE_REDIRECT'),
     ],
 
+    // Host (no scheme or path) that studio m3u8 URIs must resolve to.
+    'ipfs' => [
+        'gateway_host' => env('IPFS_GATEWAY_HOST', ''),
+    ],
+
 ];

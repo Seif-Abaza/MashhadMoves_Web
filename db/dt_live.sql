@@ -1057,6 +1057,7 @@ CREATE TABLE `tbl_video` (
   `total_like` int NOT NULL DEFAULT '0',
   `status` int NOT NULL DEFAULT '1' COMMENT '0- Hide, 1- Show',
   `approval` tinyint UNSIGNED NOT NULL DEFAULT '0' COMMENT '0- Pending, 1- Approved, 2- Rejected',
+  `vp_asset_id` bigint UNSIGNED DEFAULT NULL COMMENT 'VideoPipeline external-ingest asset id',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
@@ -1385,7 +1386,8 @@ ALTER TABLE `tbl_user_interest`
 -- Indexes for table `tbl_video`
 --
 ALTER TABLE `tbl_video`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `tbl_video_vp_asset_id_index` (`vp_asset_id`);
 
 --
 -- Indexes for table `tbl_video_watch`
