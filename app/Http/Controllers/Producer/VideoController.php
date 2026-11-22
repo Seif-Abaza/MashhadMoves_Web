@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Producer;
 
 use App\Http\Controllers\Controller;
+use App\Services\ProducerVideoCreator;
 use App\Models\Bookmark;
 use App\Models\Cast;
 use App\Models\Category;
@@ -33,9 +34,12 @@ class VideoController extends Controller
     private $folder_content = "content";
     private $folder_cast = "cast";
     public $common;
-    public function __construct()
+    private $creator;
+
+    public function __construct(?ProducerVideoCreator $creator = null)
     {
         $this->common = new Common;
+        $this->creator = $creator ?? app(ProducerVideoCreator::class);
     }
 
     public function index(Request $request, $type_id)
@@ -203,164 +207,59 @@ class VideoController extends Controller
                 return response()->json(['status' => 400, 'errors' => $validator->errors()->all()]);
             }
 
-            $producer = Producer_Data();
-            $storage_type = Storage_Type();
+            $payload = [
+                'type_id' => $request['type_id'],
+                'video_type' => $request['video_type'],
+                'channel_id' => $request['channel_id'] ?? 0,
+                'category_id' => $request['category_id'],
+                'language_id' => $request['language_id'],
+                'cast_id' => $request['cast_id'] ?? [],
+                'name' => $request['name'],
+                'thumbnail' => $request->file('thumbnail'),
+                'thumbnail_tmdb' => $request['thumbnail_tmdb'] ?? null,
+                'landscape' => $request->file('landscape'),
+                'landscape_tmdb' => $request['landscape_tmdb'] ?? null,
+                'description' => $request['description'] ?? "",
 
-            $insert = new Video();
-            $insert['type_id'] = $request['type_id'];
-            $insert['video_type'] = $request['video_type'];
-            $insert['channel_id'] = isset($request['channel_id']) ? $request['channel_id'] : 0;
-            $insert['producer_id'] = $producer['id'];
-            $insert['category_id'] = implode(',', $request['category_id']);
-            $insert['language_id'] = implode(',', $request['language_id']);
-            $insert['cast_id'] = isset($request['cast_id']) ?  implode(',', $request['cast_id']) : "";
-            $insert['name'] = $request['name'];
-            $insert['storage_type'] = $storage_type;
-            $insert['thumbnail'] = "";
-            $file = $request->file('thumbnail');
-            if (isset($file) && $file != null) {
-                $insert['thumbnail'] = $this->common->saveImage($file, $this->folder_content, 'vid_', $insert['storage_type']);
-            } elseif ($request['thumbnail_tmdb']) {
-                $insert['thumbnail'] = $this->common->URLSaveInImage($request['thumbnail_tmdb'], $this->folder_content, 'vid_', $insert['storage_type']);
-            }
-            $insert['landscape'] = "";
-            $file1 = $request->file('landscape');
-            if (isset($file1) && $file1 != null) {
-                $insert['landscape'] = $this->common->saveImage($file1, $this->folder_content, 'vid_', $insert['storage_type']);
-            } elseif ($request['landscape_tmdb']) {
-                $insert['landscape'] = $this->common->URLSaveInImage($request['landscape_tmdb'], $this->folder_content, 'vid_', $insert['storage_type']);
-            }
-            $insert['description'] = $request['description'] ?? "";
+                'video_upload_type' => $request['video_upload_type'],
+                'video_320' => $request['video_320'] ?? '',
+                'video_480' => $request['video_480'] ?? '',
+                'video_720' => $request['video_720'] ?? '',
+                'video_1080' => $request['video_1080'] ?? '',
+                'video_url_320' => $request['video_url_320'] ?? '',
+                'video_url_480' => $request['video_url_480'] ?? '',
+                'video_url_720' => $request['video_url_720'] ?? '',
+                'video_url_1080' => $request['video_url_1080'] ?? '',
+                'video_duration' => $request['video_duration'] ?? null,
 
-            // Video (320, 480, 720, 1080)
-            $insert['video_storage_type'] = $storage_type;
-            $insert['video_upload_type'] = $request['video_upload_type'];
-            if ($insert['video_upload_type'] == "server_video") {
+                'trailer_type' => $request['trailer_type'] ?? '',
+                'trailer' => $request['trailer'] ?? '',
+                'trailer_url' => $request['trailer_url'] ?? '',
 
-                $video_320 = $request['video_320'] ?? '';
-                $video_480 = $request['video_480'] ?? '';
-                $video_720 = $request['video_720'] ?? '';
-                $video_1080 = $request['video_1080'] ?? '';
-                if ($insert['video_storage_type'] == 1) {
+                'subtitle_type' => $request['subtitle_type'] ?? '',
+                'subtitle_lang_1' => $request['subtitle_lang_1'] ?? '',
+                'subtitle_lang_2' => $request['subtitle_lang_2'] ?? '',
+                'subtitle_lang_3' => $request['subtitle_lang_3'] ?? '',
+                'subtitle_1' => $request['subtitle_1'] ?? '',
+                'subtitle_2' => $request['subtitle_2'] ?? '',
+                'subtitle_3' => $request['subtitle_3'] ?? '',
+                'subtitle_url_1' => $request['subtitle_url_1'] ?? '',
+                'subtitle_url_2' => $request['subtitle_url_2'] ?? '',
+                'subtitle_url_3' => $request['subtitle_url_3'] ?? '',
 
-                    $insert['video_320'] = $video_320;
-                    $insert['video_480'] = $video_480;
-                    $insert['video_720'] = $video_720;
-                    $insert['video_1080'] = $video_1080;
-                } else {
+                'release_date' => $request['release_date'] ?? "",
+                'is_premium' => $request['is_premium'],
+                'is_title' => $request['is_title'],
+                'is_download' => $request['is_download'],
+                'is_comment' => $request['is_comment'],
+                'is_like' => $request['is_like'],
+                'is_rent' => $request['is_rent'],
+                'price' => $request['price'] ?? 0,
+                'rent_day' => $request['rent_day'] ?? 0,
+            ];
 
-                    $insert['video_320'] = $this->common->saveImage($video_320, $this->folder_content, 'vid_', $insert['video_storage_type']);
-                    $insert['video_480'] = $video_480 != null ? $this->common->saveImage($video_480, $this->folder_content, 'vid_', $insert['video_storage_type']) : "";
-                    $insert['video_720'] = $video_720 != null ? $this->common->saveImage($video_720, $this->folder_content, 'vid_', $insert['video_storage_type']) : "";
-                    $insert['video_1080'] = $video_1080 != null ? $this->common->saveImage($video_1080, $this->folder_content, 'vid_', $insert['video_storage_type']) : "";
-                }
-
-                $array = explode('.', $insert['video_320']);
-                $insert['video_extension'] = end($array);
-            } else {
-
-                $insert['video_320'] = $request['video_url_320'] ?? '';
-                $insert['video_480'] = $request['video_url_480'] ?? '';
-                $insert['video_720'] = $request['video_url_720'] ?? '';
-                $insert['video_1080'] = $request['video_url_1080'] ?? '';
-
-                $array = explode('.', $request['video_url_320']);
-                $array1 = explode('?', end($array));
-                if (isset($array1) && $array1 != null) {
-                    $insert['video_extension'] = isset($array1) ? reset($array1) : "";
-                } else {
-                    $insert['video_extension'] = "";
-                }
-            }
-            $insert['video_duration'] = isset($request['video_duration']) ? Time_To_Milliseconds($request['video_duration']) : 0;
-            // Trailer
-            $insert['trailer_storage_type'] = $storage_type;
-            $insert['trailer_type'] = $request['trailer_type'] ?? '';
-            if ($insert['trailer_type'] == "server_video") {
-
-                $trailer = $request['trailer'] ?? '';
-                if ($insert['trailer_storage_type'] == 1) {
-                    $insert['trailer_url'] = $trailer;
-                } else {
-                    $insert['trailer_url'] = $trailer != null ? $this->common->saveImage($trailer, $this->folder_content, 'vid_', $insert['trailer_storage_type']) : "";
-                }
-            } else {
-                $insert['trailer_url'] = $request['trailer_url'] ?? '';
-            }
-            // Subtitle
-            $insert['subtitle_storage_type'] = $storage_type;
-            $insert['subtitle_type'] = $request['subtitle_type'] ?? '';
-            $insert['subtitle_lang_1'] = $request['subtitle_lang_1'] ?? '';
-            $insert['subtitle_lang_2'] = $request['subtitle_lang_2'] ?? '';
-            $insert['subtitle_lang_3'] = $request['subtitle_lang_3'] ?? '';
-            if ($insert['subtitle_type'] == "server_video") {
-
-                $subtitle_1 = $request['subtitle_1'] ?? '';
-                $subtitle_2 = $request['subtitle_2'] ?? '';
-                $subtitle_3 = $request['subtitle_3'] ?? '';
-                if ($insert['subtitle_storage_type'] == 1) {
-
-                    $insert['subtitle_1'] = $subtitle_1;
-                    $insert['subtitle_2'] = $subtitle_2;
-                    $insert['subtitle_3'] = $subtitle_3;
-                } else {
-
-                    $insert['subtitle_1'] = $subtitle_1 != null ? $this->common->saveImage($subtitle_1, $this->folder_content, 'vid_', $insert['subtitle_storage_type']) : "";
-                    $insert['subtitle_2'] = $subtitle_2 != null ? $this->common->saveImage($subtitle_2, $this->folder_content, 'vid_', $insert['subtitle_storage_type']) : "";
-                    $insert['subtitle_3'] = $subtitle_3 != null ? $this->common->saveImage($subtitle_3, $this->folder_content, 'vid_', $insert['subtitle_storage_type']) : "";
-                }
-            } else {
-                $insert['subtitle_1'] = $request['subtitle_url_1'] ?? '';
-                $insert['subtitle_2'] = $request['subtitle_url_2'] ?? '';
-                $insert['subtitle_3'] = $request['subtitle_url_3'] ?? '';
-            }
-            $insert['release_date'] = $request['release_date'] ?? "";
-            $insert['is_premium'] = $request['is_premium'];
-            $insert['is_title'] = $request['is_title'];
-            $insert['is_download'] = $request['video_upload_type'] == "server_video" ? $request['is_download'] : 0;
-            $insert['is_comment'] = $request['is_comment'];
-            $insert['is_like'] = $request['is_like'];
-            $insert['is_rent'] = $request['is_rent'];
-            $insert['price'] = $request['price'] ?? 0;
-            $insert['rent_day'] = $request['rent_day'] ?? 0;
-            $insert['avg_rating'] = 0;
-            $insert['total_review'] = 0;
-            $insert['total_view'] = 0;
-            $insert['total_like'] = 0;
-            $insert['status'] = 0;
-            $insert['approval'] = Video::APPROVAL_PENDING;
-
-            if ($insert->save()) {
-
-                // Send Notification
-                $sub_video_type = 0;
-                if ($insert->video_type == 1) {
-                    $check = $this->common->NotificationConfiguration('add_movies');
-                } else if ($insert->video_type == 5) {
-                    $check = $this->common->NotificationConfiguration('add_upcoming_content');
-                    $sub_video_type = 1;
-                } else if ($insert->video_type == 6) {
-                    $check = $this->common->NotificationConfiguration('add_channel_content');
-                    $sub_video_type = 1;
-                } else if ($insert->video_type == 7) {
-                    $check = $this->common->NotificationConfiguration('add_kids_content');
-                    $sub_video_type = 1;
-                }
-
-                if (isset($check) && $check['status'] == 1 && $check['send_notification'] == 1) {
-
-                    $imageURL = $this->common->getImage($this->folder_content, $insert->thumbnail, 'normal', $insert->storage_type);
-                    $noti_array = array(
-                        'id' => $insert->id,
-                        'name' => $insert->name,
-                        'image' => $imageURL,
-                        'type_id' => $insert->type_id,
-                        'video_type' => $insert->video_type,
-                        'sub_video_type' => $sub_video_type,
-                        'description' => String_Cut($insert->description, 90),
-                    );
-                    $this->common->sendNotification($noti_array);
-                }
+            $video = $this->creator->create($payload);
+            if ($video) {
                 return response()->json(['status' => 200, 'success' => __('label.success_add_video')]);
             }
             return response()->json(['status' => 400, 'errors' => __('label.error_add_video')]);
