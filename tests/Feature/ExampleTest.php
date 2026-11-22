@@ -16,6 +16,7 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        // "/" is the installer entry point; when the app is installed it redirects.
+        $response->assertRedirect();
     }
 }
