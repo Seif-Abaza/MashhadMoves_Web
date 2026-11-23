@@ -3,6 +3,7 @@
 #
 #   ./scripts/ipfs-vp-doctor.sh check        # read-only diagnostics (no sudo)
 #   ./scripts/ipfs-vp-doctor.sh test         # functional round-trip + Laravel tests
+#   ./scripts/ipfs-vp-doctor.sh run-https       # mkcert + TLS vhost (calls sudo internally)
 #   sudo ./scripts/ipfs-vp-doctor.sh run-cors
 #   sudo ./scripts/ipfs-vp-doctor.sh run-api-lan --i-understand-the-risk
 #
@@ -15,9 +16,11 @@ APP_DIR=/var/www/admin_panel
 REPO_DIR=/var/lib/ipfs
 LOCAL_API=http://127.0.0.1:5001
 LOCAL_GW=http://127.0.0.1:8080
-ORIGIN=http://192.168.1.7
+ORIGIN=https://192.168.1.7
 EXPECTED_API=http://192.168.1.7:5001
-EXPECTED_GATEWAY=http://192.168.1.7/vp-ipfs
+EXPECTED_GATEWAY=https://192.168.1.7/vp-ipfs
+EXPECTED_HTTPS_ORIGIN=https://192.168.1.7
+TLS_DIR=/tmp/opencode/vp-tls
 TMP=/tmp/opencode/ipfs-vp-doctor
 PASS=0; FAIL=0; WARN=0
 
@@ -42,13 +45,22 @@ count_header() { local pattern="$1"; shift; curl -s -D - -o /dev/null --max-time
 pin_temp_file() {
     local text="ipfs-vp-doctor-$(date +%s)-$$"
     printf '%s\n' "$text" > "$TMP/probe.txt"
-    curl -s --max-time 20 -X POST -F "file=@$TMP/probe.txt" "$LOCAL_API/api/v0/add" \
+    local base
+    base=$(api_base)
+    curl -s --max-time 20 -X POST -F "file=@$TMP/probe.txt" "$base/api/v0/add" \
         | php -r '$j=json_decode(stream_get_contents(STDIN), true); echo $j["Hash"] ?? "";' 2>/dev/null
+}
+
+# Prefer the configured LAN API; fall back to loopback for older bindings.
+api_base() {
+    if [ "$(api_code "$EXPECTED_API")" = 200 ]; then echo "$EXPECTED_API"; else echo "$LOCAL_API"; fi
 }
 
 unpin() {
     [ -n "${1:-}" ] || return 0
-    curl -s --max-time 8 -X POST "$LOCAL_API/api/v0/unpin/$1" >/dev/null 2>&1 || true
+    local base
+    base=$(api_base)
+    curl -s --max-time 8 -X POST "$base/api/v0/unpin/$1" >/dev/null 2>&1 || true
 }
 
 cleanup() {
@@ -71,9 +83,13 @@ check_config() {
     api=$(env_value IPFS_API_URL); gateway=$(env_value IPFS_GATEWAY_URL); vp=$(env_value VP_IPFS_GATEWAY_URL)
     [ "$api" = "$EXPECTED_API" ] && pass ".env IPFS_API_URL=$api" || fail ".env IPFS_API_URL='$api' (expected $EXPECTED_API)"
     [ "$gateway" = "$EXPECTED_GATEWAY" ] && pass ".env IPFS_GATEWAY_URL=$gateway" || fail ".env IPFS_GATEWAY_URL='$gateway' (expected $EXPECTED_GATEWAY)"
-    [ -n "$vp" ] && pass ".env VP_IPFS_GATEWAY_URL=$vp" || warn "VP_IPFS_GATEWAY_URL unset — validator falls back to its default"
-    if [ -n "$vp" ] && [ "${vp%/}" != "${EXPECTED_GATEWAY%/}" ]; then
-        warn "Validator gateway ($vp) differs from client gateway ($EXPECTED_GATEWAY) — playlists may be rejected"
+    [ "$vp" = "$EXPECTED_HTTPS_ORIGIN" ] && pass ".env VP_IPFS_GATEWAY_URL=$vp" || fail ".env VP_IPFS_GATEWAY_URL='$vp' (expected HTTPS origin $EXPECTED_HTTPS_ORIGIN, no path)"
+    case "$vp" in
+        https://*) : ;;
+        *) fail 'VP_IPFS_GATEWAY_URL must use https:// — validators hard-code HTTPS with no config flag' ;;
+    esac
+    if [ -n "$vp" ] && [ "$(printf '%s' "$vp" | awk -F/ '{print NF}')" -gt 3 ]; then
+        fail 'VP_IPFS_GATEWAY_URL must be an origin only (no /vp-ipfs path)'
     fi
 
     local resolved
@@ -93,23 +109,37 @@ check_services() {
     section 'Services and ports'
     systemctl is-active --quiet ipfs && pass 'ipfs.service active' || fail 'ipfs.service not active'
     systemctl is-active --quiet nginx && pass 'nginx.service active' || fail 'nginx.service not active'
-    ss -ltn 2>/dev/null | grep -q '127.0.0.1:5001' && pass 'Kubo API listening on 127.0.0.1:5001' || fail 'Kubo API not listening on 127.0.0.1:5001'
+    if ss -ltn 2>/dev/null | grep -qE '127\.0\.0\.1:5001|0\.0\.0\.0:5001|192\.168\.1\.7:5001'; then
+        pass 'Kubo API port 5001 listening'
+    else
+        fail 'Kubo API port 5001 not listening'
+    fi
     ss -ltn 2>/dev/null | grep -q '127.0.0.1:8080' && pass 'Kubo gateway listening on 127.0.0.1:8080' || fail 'Kubo gateway not listening on 127.0.0.1:8080'
-    ss -ltn 2>/dev/null | grep -qE '(:5001)' && info 'port 5001 seen in ss output'
     if ss -ltn 2>/dev/null | grep -qE '0\.0\.0\.0:5001|192\.168\.1\.7:5001'; then
         pass 'Kubo API exposed on a LAN address'
     else
         fail "Kubo API is NOT reachable at $EXPECTED_API (loopback only) — see run-api-lan"
+    fi
+    ss -ltn 2>/dev/null | grep -qE '(:443)' && pass 'TLS port 443 listening' || fail 'TLS port 443 not listening — run run-https'
+    if [ -f /etc/ssl/local/starshortmove.local.pem ]; then
+        openssl x509 -in /etc/ssl/local/starshortmove.local.pem -noout -enddate >/dev/null 2>&1 \
+            && pass 'mkcert certificate installed' || fail 'installed certificate is unreadable'
+    else
+        fail 'mkcert certificate not installed — run run-https'
     fi
     command -v ffmpeg >/dev/null && pass 'ffmpeg available' || warn 'ffmpeg not found (transcoding will fail)'
 }
 
 check_api() {
     section 'IPFS API reachability'
-    [ "$(api_code "$LOCAL_API")" = 200 ] && pass "Kubo API OK on $LOCAL_API" || fail "Kubo API not responding on $LOCAL_API"
     [ "$(api_code "$EXPECTED_API")" = 200 ] && pass "Kubo API OK on $EXPECTED_API" || fail "Kubo API not responding on $EXPECTED_API"
+    if [ "$(api_code "$LOCAL_API")" = 200 ]; then
+        pass "Kubo API also OK on $LOCAL_API"
+    else
+        info "loopback API not bound (ok when Kubo listens on the LAN address only)"
+    fi
     local headers
-    headers=$(curl -s -D - -o /dev/null --max-time 6 -X POST "$LOCAL_API/api/v0/version" 2>/dev/null | grep -ic '^access-control-allow-origin:')
+    headers=$(curl -s -D - -o /dev/null --max-time 6 -X POST "$(api_base)/api/v0/version" 2>/dev/null | grep -ic '^access-control-allow-origin:')
     [ "$headers" -le 1 ] && pass "Kubo API ACAO header count=$headers" || warn "Kubo API emits $headers ACAO headers"
 }
 
@@ -132,7 +162,9 @@ check_gateway() {
 
     [ "$(url_code "$LOCAL_GW/ipfs/$cid")" = 200 ] && pass 'Kubo gateway serves /ipfs/{cid}' || fail 'Kubo gateway failed /ipfs/{cid}'
     [ "$(url_code "$EXPECTED_GATEWAY/$cid")" = 200 ] && pass "$EXPECTED_GATEWAY/{cid} serves content" || fail "$EXPECTED_GATEWAY/{cid} does not serve content"
-    [ "$(url_code "$EXPECTED_GATEWAY/ipfs/$cid")" = 200 ] && pass "$EXPECTED_GATEWAY/ipfs/{cid} serves content" || fail "$EXPECTED_GATEWAY/ipfs/{cid} does not serve content (validator-generated URL)"
+    [ "$(url_code "$EXPECTED_GATEWAY/ipfs/$cid")" = 200 ] && pass "$EXPECTED_GATEWAY/ipfs/{cid} serves content" || fail "$EXPECTED_GATEWAY/ipfs/{cid} does not serve content"
+    # This is the exact URL shape the studio emits and the validator checks.
+    [ "$(url_code "$EXPECTED_HTTPS_ORIGIN/ipfs/$cid")" = 200 ] && pass "$EXPECTED_HTTPS_ORIGIN/ipfs/{cid} serves content" || fail "$EXPECTED_HTTPS_ORIGIN/ipfs/{cid} does not serve content (studio URI shape)"
 
     local c
     c=$(count_header '^access-control-allow-origin:' -H "Origin: $ORIGIN" -X OPTIONS -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: range,authorization' "$EXPECTED_GATEWAY/ipfs/$cid/master.m3u8")
@@ -169,12 +201,55 @@ run_cors() {
     local ts; ts=$(date +%Y%m%d%H%M%S)
     cp -a /etc/nginx/snippets/videopipeline-http.conf  "/etc/nginx/snippets/videopipeline-http.conf.bak-$ts"
     cp -a /etc/nginx/snippets/videopipeline-stream.conf "/etc/nginx/snippets/videopipeline-stream.conf.bak-$ts"
+    [ -f /etc/nginx/snippets/videopipeline-cors.conf ] && cp -a /etc/nginx/snippets/videopipeline-cors.conf "/etc/nginx/snippets/videopipeline-cors.conf.bak-$ts"
     install -m 0644 "$APP_DIR/deploy/nginx/videopipeline-http.conf"  /etc/nginx/snippets/videopipeline-http.conf
     install -m 0644 "$APP_DIR/deploy/nginx/videopipeline-stream.conf" /etc/nginx/snippets/videopipeline-stream.conf
+    install -m 0644 "$APP_DIR/deploy/nginx/videopipeline-cors.conf"   /etc/nginx/snippets/videopipeline-cors.conf
     nginx -t || { echo 'nginx -t failed; restoring backups' >&2; cp -a /etc/nginx/snippets/videopipeline-http.conf.bak-$ts /etc/nginx/snippets/videopipeline-http.conf; cp -a /etc/nginx/snippets/videopipeline-stream.conf.bak-$ts /etc/nginx/snippets/videopipeline-stream.conf; exit 1; }
     systemctl reload nginx
     pass 'nginx snippets installed and reloaded'
     info "backups: /etc/nginx/snippets/videopipeline-*.conf.bak-$ts"
+}
+
+run_https() {
+    if [ "$(id -u)" -eq 0 ]; then
+        echo "run-https must run as the normal user (mkcert uses your trusted CA); it calls sudo internally." >&2
+        exit 2
+    fi
+    command -v mkcert >/dev/null || { echo 'mkcert not found' >&2; exit 1; }
+    section 'Generating a locally trusted TLS certificate'
+    mkdir -p "$TLS_DIR"
+    mkcert -cert-file "$TLS_DIR/starshortmove.local.pem" \
+           -key-file "$TLS_DIR/starshortmove.local-key.pem" \
+           starshortmove.local www.starshortmove.local 192.168.1.7 localhost 127.0.0.1
+    section 'Installing certificate and HTTPS vhost (sudo)'
+    sudo install -d -m 0755 /etc/ssl/local
+    sudo install -m 0644 "$TLS_DIR/starshortmove.local.pem"     /etc/ssl/local/starshortmove.local.pem
+    sudo install -m 0600 "$TLS_DIR/starshortmove.local-key.pem" /etc/ssl/local/starshortmove.local-key.pem
+
+    local ts; ts=$(date +%Y%m%d%H%M%S)
+    for f in videopipeline-http videopipeline-stream videopipeline-cors; do
+        [ -f "/etc/nginx/snippets/$f.conf" ] && sudo cp -a "/etc/nginx/snippets/$f.conf" "/etc/nginx/snippets/$f.conf.bak-$ts"
+    done
+    sudo install -m 0644 "$APP_DIR/deploy/nginx/videopipeline-http.conf"  /etc/nginx/snippets/videopipeline-http.conf
+    sudo install -m 0644 "$APP_DIR/deploy/nginx/videopipeline-stream.conf" /etc/nginx/snippets/videopipeline-stream.conf
+    sudo install -m 0644 "$APP_DIR/deploy/nginx/videopipeline-cors.conf"   /etc/nginx/snippets/videopipeline-cors.conf
+    sudo install -m 0644 "$APP_DIR/deploy/nginx/starshortmove-ssl.conf" \
+        /etc/nginx/sites-available/starshortmove-ssl.conf
+    sudo ln -sfn /etc/nginx/sites-available/starshortmove-ssl.conf /etc/nginx/sites-enabled/starshortmove-ssl.conf
+
+    if ! sudo nginx -t; then
+        echo 'nginx -t failed; restoring snippet backups and disabling the new vhost' >&2
+        sudo rm -f /etc/nginx/sites-enabled/starshortmove-ssl.conf
+        for f in videopipeline-http videopipeline-stream videopipeline-cors; do
+            [ -f "/etc/nginx/snippets/$f.conf.bak-$ts" ] && sudo cp -a "/etc/nginx/snippets/$f.conf.bak-$ts" "/etc/nginx/snippets/$f.conf"
+        done
+        exit 1
+    fi
+    sudo systemctl reload nginx
+    pass 'HTTPS vhost installed and nginx reloaded'
+    info "certificate: /etc/ssl/local/starshortmove.local.pem (backup suffix $ts)"
+    info "studio URIs must be https://192.168.1.7/ipfs/{cid}"
 }
 
 run_api_lan() {
@@ -186,7 +261,7 @@ run_api_lan() {
     local ip; ip=$(ip -4 addr show wlp0s20f3 2>/dev/null | awk '/inet /{print $2; exit}' | cut -d/ -f1)
     [ -n "$ip" ] || ip=0.0.0.0
     IPFS_PATH="$REPO_DIR" /usr/local/bin/ipfs config Addresses.API "/ip4/$ip/tcp/5001"
-    IPFS_PATH="$REPO_DIR" /usr/local/bin/ipfs config --json API.HTTPHeaders.Access-Control-Allow-Origin '["http://starshortmove.local","http://192.168.1.7","http://localhost"]'
+    IPFS_PATH="$REPO_DIR" /usr/local/bin/ipfs config --json API.HTTPHeaders.Access-Control-Allow-Origin '["https://starshortmove.local","https://192.168.1.7","https://localhost","http://starshortmove.local","http://192.168.1.7","http://localhost"]'
     systemctl restart ipfs
     pass "Kubo API rebound to /ip4/$ip/tcp/5001"
 }
@@ -215,6 +290,7 @@ case "$mode" in
     check) check_config; check_services; check_api; check_gateway; check_laravel; summary ;;
     test) check_config; check_api; check_gateway; run_test; summary ;;
     run-cors) run_cors; check_config; check_gateway; summary ;;
+    run-https) run_https; check_config; check_services; check_gateway; summary ;;
     run-api-lan) shift; run_api_lan "$@"; check_api; summary ;;
-    *) echo "Usage: $0 {check|test|run-cors|run-api-lan --i-understand-the-risk}" >&2; exit 2 ;;
+    *) echo "Usage: $0 {check|test|run-https|run-cors|run-api-lan --i-understand-the-risk}" >&2; exit 2 ;;
 esac

@@ -8,11 +8,11 @@ Configured in `.env` (read by `config/client_endpoints.php` and surfaced by the 
 
 ```
 IPFS_API_URL=http://192.168.1.7:5001
-IPFS_GATEWAY_URL=http://192.168.1.7/vp-ipfs
-VP_IPFS_GATEWAY_URL=http://192.168.1.7/vp-ipfs
+IPFS_GATEWAY_URL=https://192.168.1.7/vp-ipfs
+VP_IPFS_GATEWAY_URL=https://192.168.1.7
 ```
 
-`VP_IPFS_GATEWAY_URL` is also required: the VideoPipeline `PlaylistValidator` accepts studio m3u8 URIs only when their host matches this value. Without it, every create request would be rejected with 422.
+`VP_IPFS_GATEWAY_URL` is the **HTTPS origin** the validators compare against. Both validators hard-code the `https` scheme with no config flag (`app/Rules/IpfsM3u8Playlist.php:150`, `PlaylistValidator.php:185,216`), so plain `http://` URIs always fail with `"every URI must be an HTTPS URL..."` / `"gateway must be the configured HTTPS IPFS origin"`. They only parse the URL string — the certificate is not verified — so a locally trusted self-signed certificate is sufficient for uploads. Studio m3u8 URIs must therefore be `https://192.168.1.7/ipfs/{cid}`; `vp_meta.gateway` must be `https://192.168.1.7` (origin only, no path).
 
 ## Current state (verified 2026-11-23)
 
@@ -37,6 +37,25 @@ cd /var/www/admin_panel
 ```
 
 It exits non-zero if any required check fails. It never changes system config in these modes.
+
+## HTTPS setup (run this first)
+
+mkcert and its locally trusted CA are already installed. Generate a certificate covering both the local domain and the LAN IP, then install the TLS vhost:
+
+```bash
+cd /var/www/admin_panel
+./scripts/ipfs-vp-doctor.sh run-https
+```
+
+Run this as the normal user — mkcert uses your CA; the script calls `sudo` only for installing files and reloading nginx. It will:
+
+- generate a trusted cert for `starshortmove.local`, `www.starshortmove.local`, `192.168.1.7`, `localhost`, `127.0.0.1`;
+- install it to `/etc/ssl/local/starshortmove.local{,-key}.pem`;
+- install `deploy/nginx/videopipeline-{http,stream,cors}.conf` and `starshortmove-ssl.conf`, enable the HTTPS vhost, run `nginx -t`, and reload (backups are made with a timestamp suffix);
+- add the missing public `/ipfs/` location so studio-generated `https://192.168.1.7/ipfs/{cid}` URIs actually play (previously only `/vp-ipfs/` existed);
+- allow `https://` origins in the CORS allowlist.
+
+Studio changes required: emit m3u8 URIs as `https://192.168.1.7/ipfs/{cid}` and set `vp_meta.gateway = "https://192.168.1.7"`. The desktop client and browser must trust the mkcert CA (already in the system store on this host; install `$(mkcert -CAROOT)/rootCA.pem` on other machines).
 
 ## Advanced steps that require root/sudo
 
@@ -93,7 +112,7 @@ Re-run:
 ./scripts/ipfs-vp-doctor.sh test
 ```
 
-Expected: all PASS, Range GET = 206, one ACAO for allowed origins, none for `https://evil.example`, and both gateway path shapes returning 200. Then do the manual acceptance from `docs/api/producer-upload-api.md`: login → lookups → create with a valid IPFS m3u8 → approve → play.
+Expected: all PASS, TLS port 443 listening, `https://192.168.1.7/ipfs/{cid}` and both `/vp-ipfs/` shapes returning 200, Range GET = 206, one ACAO for allowed HTTPS origins, none for `https://evil.example`. Then do the manual acceptance from `docs/api/producer-upload-api.md`: login → lookups → create with a valid IPFS m3u8 → approve → play.
 
 ## Notes
 

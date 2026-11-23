@@ -104,10 +104,14 @@ the studio form does not consume the create quota. Exceeding any limit returns
 Add these keys to your deployment `.env` (defaults shown; see `.env.example`):
 
 ```dotenv
-# Host only — no https:// and no path. Studio m3u8 URIs must resolve to exactly
-# this host. It must name the same gateway as VP_IPFS_GATEWAY_URL (used by the
-# VideoPipeline package for external ingest); set both in every deployment that
-# enables VP playback. IPFS_GATEWAY_HOST maps to services.ipfs.gateway_host.
+# The validators hard-code HTTPS: studio m3u8 URIs MUST be
+# https://<host>/ipfs/<cid> and vp_meta.gateway MUST be https://<host>.
+# VP_IPFS_GATEWAY_URL is an ORIGIN (https + host, no path) and its host must
+# match where those URIs resolve. IPFS_GATEWAY_URL is the client-facing base.
+# Local example:
+#   VP_IPFS_GATEWAY_URL=https://192.168.1.7
+#   IPFS_GATEWAY_URL=https://192.168.1.7/vp-ipfs
+# IPFS_GATEWAY_HOST is optional; when unset it defaults to the VP URL host.
 IPFS_GATEWAY_HOST=
 
 # Sanctum token lifetime in minutes (default 720 = 12 h).
@@ -244,6 +248,14 @@ non-`server_video` upload type (no-op for the API, which only allows
 
 - ≤1 MB; first line must be exactly `#EXTM3U`; at least one `#EXT-X-STREAM-INF`
   tag is required.
+- **HTTPS is mandatory and not configurable.** Both validators hard-code the
+  `https` scheme (`app/Rules/IpfsM3u8Playlist.php:150`,
+  `PlaylistValidator.php:185,216`); an `http://` URI produces
+  `"every URI must be an HTTPS URL on the configured IPFS gateway (/ipfs/{cid})"`
+  and an `http://` `vp_meta.gateway` produces
+  `"gateway must be the configured HTTPS IPFS origin"`. The validators only
+  parse the URL string — they do not verify the certificate — so a locally
+  trusted self-signed certificate satisfies them.
 - Every non-comment line is a URI that must be HTTPS, on the configured IPFS
   gateway host (exactly `IPFS_GATEWAY_HOST` / the host of `VP_IPFS_GATEWAY_URL`),
   with the **bare** path `/ipfs/{cid}` — `{cid}` is a CIDv1 (`b[a-z2-7]{58,}`)
