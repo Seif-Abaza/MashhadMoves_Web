@@ -223,6 +223,21 @@ class ProducerApiValidationTest extends TestCase
         $this->submit($payload)->assertCreated();
     }
 
+    public function test_zero_price_and_rent_day_are_accepted_as_nothing(): void
+    {
+        $payload = $this->validCreatePayload();
+        $payload['is_rent'] = 0;
+        $payload['price'] = 0;
+        $payload['rent_day'] = 0;
+        $this->submit($payload)->assertCreated();
+
+        $payload = $this->validCreatePayload();
+        $payload['is_rent'] = 1;
+        $payload['price'] = 0;
+        $payload['rent_day'] = 0;
+        $this->submit($payload)->assertCreated();
+    }
+
     public function test_rejects_m3u8_with_foreign_host(): void
     {
         $payload = $this->validCreatePayload();

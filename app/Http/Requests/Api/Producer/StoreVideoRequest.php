@@ -90,8 +90,9 @@ class StoreVideoRequest extends FormRequest
             'is_comment' => $flags,
             'is_like' => $flags,
             'is_rent' => $flags,
-            'price' => [Rule::requiredIf($this->isRental()), 'nullable', 'numeric', 'min:1'],
-            'rent_day' => [Rule::requiredIf($this->isRental()), 'nullable', 'numeric', 'min:1'],
+            // 0 means "not set" — accepted for both regular and rental content.
+            'price' => [Rule::requiredIf($this->isRental()), 'nullable', 'numeric', 'min:0'],
+            'rent_day' => [Rule::requiredIf($this->isRental()), 'nullable', 'numeric', 'min:0'],
         ];
     }
 
