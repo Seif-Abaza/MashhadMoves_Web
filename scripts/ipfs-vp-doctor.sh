@@ -1,0 +1,220 @@
+#!/usr/bin/env bash
+# ipfs-vp-doctor.sh — check / test / repair the local IPFS + VideoPipeline stack.
+#
+#   ./scripts/ipfs-vp-doctor.sh check        # read-only diagnostics (no sudo)
+#   ./scripts/ipfs-vp-doctor.sh test         # functional round-trip + Laravel tests
+#   sudo ./scripts/ipfs-vp-doctor.sh run-cors
+#   sudo ./scripts/ipfs-vp-doctor.sh run-api-lan --i-understand-the-risk
+#
+# `run-*` modes change system configuration (nginx snippets, Kubo bind address).
+# They require root and will back up what they replace.
+
+set -uo pipefail
+
+APP_DIR=/var/www/admin_panel
+REPO_DIR=/var/lib/ipfs
+LOCAL_API=http://127.0.0.1:5001
+LOCAL_GW=http://127.0.0.1:8080
+ORIGIN=http://192.168.1.7
+EXPECTED_API=http://192.168.1.7:5001
+EXPECTED_GATEWAY=http://192.168.1.7/vp-ipfs
+TMP=/tmp/opencode/ipfs-vp-doctor
+PASS=0; FAIL=0; WARN=0
+
+mkdir -p "$TMP"
+TRACKED_CIDS=""
+
+pass() { printf '  \033[32mPASS\033[0m %s\n' "$1"; PASS=$((PASS+1)); }
+fail() { printf '  \033[31mFAIL\033[0m %s\n' "$1"; FAIL=$((FAIL+1)); }
+warn() { printf '  \033[33mWARN\033[0m %s\n' "$1"; WARN=$((WARN+1)); }
+info() { printf '  \033[36mINFO\033[0m %s\n' "$1"; }
+section() { printf '\n=== %s ===\n' "$1"; }
+
+env_value() {
+    grep -E "^[[:space:]]*$1=" "$APP_DIR/.env" 2>/dev/null | head -1 | cut -d= -f2- \
+        | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'\$//"
+}
+
+api_code() { curl -s -o /dev/null -w '%{http_code}' --max-time 6 -X POST "$1/api/v0/version" 2>/dev/null || echo 000; }
+url_code() { curl -s -L -o /dev/null -w '%{http_code}' --max-time 10 "$1" 2>/dev/null || echo 000; }
+count_header() { local pattern="$1"; shift; curl -s -D - -o /dev/null --max-time 8 "$@" 2>/dev/null | grep -ic "$pattern"; }
+
+pin_temp_file() {
+    local text="ipfs-vp-doctor-$(date +%s)-$$"
+    printf '%s\n' "$text" > "$TMP/probe.txt"
+    curl -s --max-time 20 -X POST -F "file=@$TMP/probe.txt" "$LOCAL_API/api/v0/add" \
+        | php -r '$j=json_decode(stream_get_contents(STDIN), true); echo $j["Hash"] ?? "";' 2>/dev/null
+}
+
+unpin() {
+    [ -n "${1:-}" ] || return 0
+    curl -s --max-time 8 -X POST "$LOCAL_API/api/v0/unpin/$1" >/dev/null 2>&1 || true
+}
+
+cleanup() {
+    for c in $TRACKED_CIDS; do unpin "$c"; done
+    rm -rf "$TMP"
+}
+trap cleanup EXIT
+
+need_root() {
+    if [ "$(id -u)" -ne 0 ]; then
+        echo "This mode requires root. Run: sudo $0 $*" >&2
+        exit 2
+    fi
+}
+
+# ---------------------------------------------------------------------------
+check_config() {
+    section 'Configuration (.env + Laravel config)'
+    local api gateway vp
+    api=$(env_value IPFS_API_URL); gateway=$(env_value IPFS_GATEWAY_URL); vp=$(env_value VP_IPFS_GATEWAY_URL)
+    [ "$api" = "$EXPECTED_API" ] && pass ".env IPFS_API_URL=$api" || fail ".env IPFS_API_URL='$api' (expected $EXPECTED_API)"
+    [ "$gateway" = "$EXPECTED_GATEWAY" ] && pass ".env IPFS_GATEWAY_URL=$gateway" || fail ".env IPFS_GATEWAY_URL='$gateway' (expected $EXPECTED_GATEWAY)"
+    [ -n "$vp" ] && pass ".env VP_IPFS_GATEWAY_URL=$vp" || warn "VP_IPFS_GATEWAY_URL unset — validator falls back to its default"
+    if [ -n "$vp" ] && [ "${vp%/}" != "${EXPECTED_GATEWAY%/}" ]; then
+        warn "Validator gateway ($vp) differs from client gateway ($EXPECTED_GATEWAY) — playlists may be rejected"
+    fi
+
+    local resolved
+    resolved=$(cd "$APP_DIR" && php -r '
+        require "vendor/autoload.php"; $app = require "bootstrap/app.php";
+        $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+        echo config("client_endpoints.ipfs_api_url"), "|", config("client_endpoints.ipfs_gateway_url"), "|", config("videopipeline.ingest_gateway_url"), "|", config("services.ipfs.gateway_host");
+    ' 2>/dev/null)
+    info "resolved: $resolved"
+    case "$resolved" in
+        "$EXPECTED_API|$EXPECTED_GATEWAY|"*) pass 'Laravel resolves the requested client endpoints' ;;
+        *) fail 'Laravel config does not resolve the requested endpoints (run php artisan config:clear)' ;;
+    esac
+}
+
+check_services() {
+    section 'Services and ports'
+    systemctl is-active --quiet ipfs && pass 'ipfs.service active' || fail 'ipfs.service not active'
+    systemctl is-active --quiet nginx && pass 'nginx.service active' || fail 'nginx.service not active'
+    ss -ltn 2>/dev/null | grep -q '127.0.0.1:5001' && pass 'Kubo API listening on 127.0.0.1:5001' || fail 'Kubo API not listening on 127.0.0.1:5001'
+    ss -ltn 2>/dev/null | grep -q '127.0.0.1:8080' && pass 'Kubo gateway listening on 127.0.0.1:8080' || fail 'Kubo gateway not listening on 127.0.0.1:8080'
+    ss -ltn 2>/dev/null | grep -qE '(:5001)' && info 'port 5001 seen in ss output'
+    if ss -ltn 2>/dev/null | grep -qE '0\.0\.0\.0:5001|192\.168\.1\.7:5001'; then
+        pass 'Kubo API exposed on a LAN address'
+    else
+        fail "Kubo API is NOT reachable at $EXPECTED_API (loopback only) — see run-api-lan"
+    fi
+    command -v ffmpeg >/dev/null && pass 'ffmpeg available' || warn 'ffmpeg not found (transcoding will fail)'
+}
+
+check_api() {
+    section 'IPFS API reachability'
+    [ "$(api_code "$LOCAL_API")" = 200 ] && pass "Kubo API OK on $LOCAL_API" || fail "Kubo API not responding on $LOCAL_API"
+    [ "$(api_code "$EXPECTED_API")" = 200 ] && pass "Kubo API OK on $EXPECTED_API" || fail "Kubo API not responding on $EXPECTED_API"
+    local headers
+    headers=$(curl -s -D - -o /dev/null --max-time 6 -X POST "$LOCAL_API/api/v0/version" 2>/dev/null | grep -ic '^access-control-allow-origin:')
+    [ "$headers" -le 1 ] && pass "Kubo API ACAO header count=$headers" || warn "Kubo API emits $headers ACAO headers"
+}
+
+check_gateway() {
+    section 'IPFS gateway / nginx paths'
+    grep -q 'videopipeline-http.conf' /etc/nginx/conf.d/*.conf 2>/dev/null && pass 'nginx http-context snippet included' || fail 'nginx http-context snippet not included'
+    grep -q 'snippets/videopipeline-stream.conf' /etc/nginx/sites-enabled/*.conf 2>/dev/null && pass 'nginx server-context snippet included' || fail 'nginx server-context snippet not included'
+    # Running as non-root, nginx -t exits non-zero on the pid file; the syntax
+    # verdict is the line we care about. Capture first: grep -q + pipefail can
+    # SIGPIPE nginx and produce a false failure.
+    local nt
+    nt=$(nginx -t 2>&1 || true)
+    case "$nt" in *'syntax is ok'*) pass 'nginx config syntax OK' ;; *) fail 'nginx config syntax error' ;; esac
+
+    local cid
+    cid=$(pin_temp_file)
+    if [ -z "$cid" ]; then fail 'could not pin a probe file via the local API'; return; fi
+    TRACKED_CIDS="$TRACKED_CIDS $cid"
+    info "probe CID=$cid"
+
+    [ "$(url_code "$LOCAL_GW/ipfs/$cid")" = 200 ] && pass 'Kubo gateway serves /ipfs/{cid}' || fail 'Kubo gateway failed /ipfs/{cid}'
+    [ "$(url_code "$EXPECTED_GATEWAY/$cid")" = 200 ] && pass "$EXPECTED_GATEWAY/{cid} serves content" || fail "$EXPECTED_GATEWAY/{cid} does not serve content"
+    [ "$(url_code "$EXPECTED_GATEWAY/ipfs/$cid")" = 200 ] && pass "$EXPECTED_GATEWAY/ipfs/{cid} serves content" || fail "$EXPECTED_GATEWAY/ipfs/{cid} does not serve content (validator-generated URL)"
+
+    local c
+    c=$(count_header '^access-control-allow-origin:' -H "Origin: $ORIGIN" -X OPTIONS -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: range,authorization' "$EXPECTED_GATEWAY/ipfs/$cid/master.m3u8")
+    [ "$c" = 1 ] && pass 'preflight emits exactly one ACAO' || fail "preflight emits $c ACAO headers (duplicate headers break hls.js)"
+    local body
+    body=$(curl -s -D - -o /dev/null --max-time 8 -H "Origin: $ORIGIN" -X OPTIONS -H 'Access-Control-Request-Method: GET' "$EXPECTED_GATEWAY/ipfs/$cid/master.m3u8" 2>/dev/null | grep -i '^access-control-allow-origin:')
+    case "$body" in *"$ORIGIN"*) pass "preflight ACAO allowlists $ORIGIN" ;; *) fail "preflight ACAO is not $ORIGIN: '$body'" ;; esac
+
+    local evil
+    evil=$(curl -s -D - -o /dev/null --max-time 8 -H 'Origin: https://evil.example' -X OPTIONS "$EXPECTED_GATEWAY/ipfs/$cid/master.m3u8" 2>/dev/null | grep -ic '^access-control-allow-origin:')
+    [ "$evil" = 0 ] && pass 'disallowed origin gets no ACAO' || fail 'disallowed origin still gets an ACAO'
+
+    local range
+    range=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H "Origin: $ORIGIN" -H 'Range: bytes=0-15' "$EXPECTED_GATEWAY/ipfs/$cid" 2>/dev/null)
+    [ "$range" = 206 ] && pass 'Range GET returns 206' || warn "Range GET returned $range (expected 206)"
+}
+
+check_laravel() {
+    section 'Laravel / VideoPipeline wiring'
+    cd "$APP_DIR" || return
+    php artisan route:list 2>/dev/null | grep -q 'vp.manifest' && pass 'vp.manifest route registered' || fail 'vp.manifest route missing'
+    php artisan route:list 2>/dev/null | grep -q 'producer.api.videos.store' && pass 'producer API routes registered' || fail 'producer API routes missing'
+    for t in vp_assets vp_renditions vp_pins personal_access_tokens; do
+        mysql -h127.0.0.1 -uroot -ptrinitron -N -e "SELECT 1 FROM information_schema.tables WHERE table_schema='dt_live' AND table_name='$t'" 2>/dev/null | grep -q 1 \
+            && pass "table $t exists" || fail "table $t missing (run php artisan migrate)"
+    done
+    php artisan test --filter=ProducerApiSchemaTest >/dev/null 2>&1 && pass 'schema regression test passes' || fail 'schema regression test failed'
+}
+
+# ---------------------------------------------------------------------------
+run_cors() {
+    need_root "run-cors"
+    section 'Installing hardened nginx CORS config (ADR-008)'
+    local ts; ts=$(date +%Y%m%d%H%M%S)
+    cp -a /etc/nginx/snippets/videopipeline-http.conf  "/etc/nginx/snippets/videopipeline-http.conf.bak-$ts"
+    cp -a /etc/nginx/snippets/videopipeline-stream.conf "/etc/nginx/snippets/videopipeline-stream.conf.bak-$ts"
+    install -m 0644 "$APP_DIR/deploy/nginx/videopipeline-http.conf"  /etc/nginx/snippets/videopipeline-http.conf
+    install -m 0644 "$APP_DIR/deploy/nginx/videopipeline-stream.conf" /etc/nginx/snippets/videopipeline-stream.conf
+    nginx -t || { echo 'nginx -t failed; restoring backups' >&2; cp -a /etc/nginx/snippets/videopipeline-http.conf.bak-$ts /etc/nginx/snippets/videopipeline-http.conf; cp -a /etc/nginx/snippets/videopipeline-stream.conf.bak-$ts /etc/nginx/snippets/videopipeline-stream.conf; exit 1; }
+    systemctl reload nginx
+    pass 'nginx snippets installed and reloaded'
+    info "backups: /etc/nginx/snippets/videopipeline-*.conf.bak-$ts"
+}
+
+run_api_lan() {
+    need_root "run-api-lan --i-understand-the-risk"
+    [ "${1:-}" = "--i-understand-the-risk" ] || { echo 'Refusing: add --i-understand-the-risk' >&2; exit 2; }
+    section 'Exposing Kubo API on the LAN (SECURITY-SENSITIVE)'
+    echo '  The IPFS API allows pin/unpin/add and local file reads. Anyone on the LAN'
+    echo '  will be able to use it. Prefer a firewall rule or an authenticated proxy.' >&2
+    local ip; ip=$(ip -4 addr show wlp0s20f3 2>/dev/null | awk '/inet /{print $2; exit}' | cut -d/ -f1)
+    [ -n "$ip" ] || ip=0.0.0.0
+    IPFS_PATH="$REPO_DIR" /usr/local/bin/ipfs config Addresses.API "/ip4/$ip/tcp/5001"
+    IPFS_PATH="$REPO_DIR" /usr/local/bin/ipfs config --json API.HTTPHeaders.Access-Control-Allow-Origin '["http://starshortmove.local","http://192.168.1.7","http://localhost"]'
+    systemctl restart ipfs
+    pass "Kubo API rebound to /ip4/$ip/tcp/5001"
+}
+
+run_test() {
+    section 'Functional round-trip'
+    local cid; cid=$(pin_temp_file)
+    [ -n "$cid" ] || { fail 'pin failed'; return; }
+    TRACKED_CIDS="$TRACKED_CIDS $cid"
+    local got
+    got=$(curl -s --max-time 10 "$EXPECTED_GATEWAY/ipfs/$cid" 2>/dev/null)
+    case "$got" in ipfs-vp-doctor-*) pass 'pinned content readable through the public gateway' ;; *) fail "gateway content mismatch: '$got'" ;; esac
+    section 'Laravel test suite'
+    (cd "$APP_DIR" && php artisan test) > "$TMP/tests.log" 2>&1
+    if [ $? -eq 0 ]; then pass 'php artisan test green'; tail -3 "$TMP/tests.log" | sed 's/^/    /'; else fail 'php artisan test failed'; tail -20 "$TMP/tests.log" | sed 's/^/    /'; fi
+}
+
+summary() {
+    section 'Summary'
+    printf '  PASS=%d FAIL=%d WARN=%d\n' "$PASS" "$FAIL" "$WARN"
+    [ "$FAIL" -eq 0 ] || exit 1
+}
+
+mode=${1:-check}
+case "$mode" in
+    check) check_config; check_services; check_api; check_gateway; check_laravel; summary ;;
+    test) check_config; check_api; check_gateway; run_test; summary ;;
+    run-cors) run_cors; check_config; check_gateway; summary ;;
+    run-api-lan) shift; run_api_lan "$@"; check_api; summary ;;
+    *) echo "Usage: $0 {check|test|run-cors|run-api-lan --i-understand-the-risk}" >&2; exit 2 ;;
+esac
