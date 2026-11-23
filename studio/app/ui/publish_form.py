@@ -331,29 +331,22 @@ class PublishForm(QScrollArea):
             cb.setEnabled(False)
             self.video_note.setText("جودة واحدة: اختير ملف m3u8 تلقائياً.")
         else:
-            for n in names:
-                cb.addItem(
-                    f"{n} — {Path(variants[n]).name}", {"key": n, "path": variants[n]}
-                )
+            # The server validates vp_meta.renditions against #EXT-X-STREAM-INF
+            # entries, so a single rendition playlist can never pass. Always
+            # publish the master; the choice from old projects is ignored.
             cb.addItem(
-                f"Master (تكيّفي — كل الجودات) — {Path(files['master']).name}",
+                f"Master — كل الجودات ({', '.join(names)})",
                 {"key": "master", "path": files["master"]},
             )
-            cb.setEnabled(True)
-            self.video_note.setText("اختر الجودة الافتراضية للفيديو (الافتراضي 720p).")
-            keys = [cb.itemData(i)["key"] for i in range(cb.count())]
-            if choice in keys:
-                want = choice
-            elif "720p" in keys:
-                want = "720p"
-            else:  # أعلى جودة ≤ 720 وإلا الأدنى
-                heights = sorted(int(n.rstrip("p")) for n in names)
-                lower = [h for h in heights if h <= 720]
-                want = f"{(lower[-1] if lower else heights[0])}p"
-            cb.setCurrentIndex(keys.index(want))
+            cb.setEnabled(False)
+            self.video_note.setText(
+                "يُرسل ملف Master دائماً: الخادم يرفض قائمة جودة واحدة."
+            )
         cb.blockSignals(False)
 
     def video_playlist_path(self) -> str:
+        if self._playlists and self._playlists.get("master"):
+            return self._playlists["master"]
         d = self.video_m3u8.currentData()
         return d["path"] if d else ""
 

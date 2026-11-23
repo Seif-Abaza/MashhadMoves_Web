@@ -33,7 +33,7 @@ API_PATHS = {
 WHISPER_MODEL = os.environ.get("VP_WHISPER_MODEL", "small")
 SUBTITLE_FORMAT = "srt"  # srt | vtt
 MAX_SUBTITLES = 3  # الخادم يقبل subtitle_1..3
-REQUIRE_SUBTITLE = True  # اجعلها False لجعل الترجمة اختيارية
+REQUIRE_SUBTITLE = False  # الترجمة اختيارية: الخادم لا يفرض وجود ترجمة
 SUBTITLE_LANGUAGES = [  # (الاسم المُرسل للخادم، رمز اللغة، العرض)
     ("Arabic", "ar", "العربية"),
     ("English", "en", "الإنجليزية"),
