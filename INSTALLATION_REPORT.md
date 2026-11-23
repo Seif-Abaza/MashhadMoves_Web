@@ -1,7 +1,7 @@
 # Star Short Move — Installation & Project Scan Report
 
 **Date:** 2026-11-17
-**Local domain:** `http://starshortmove.local`
+**Local domain:** `https://starshortmove.local`
 **Platform name:** **Star Short Move**
 **Project path:** `/var/www/admin_panel`
 
@@ -49,8 +49,8 @@ Import: `mysql -uroot -p dt_live < db/dt_live.sql` → **46 tables**, seed data 
 
 ```
 APP_NAME="Star Short Move"
-APP_URL=http://starshortmove.local
-WEB_URL=http://starshortmove.local
+APP_URL=https://starshortmove.local
+WEB_URL=https://starshortmove.local
 DB_DATABASE=dt_live
 DB_USERNAME=root
 DB_PASSWORD=********
@@ -230,8 +230,8 @@ inside the `apiauthtoken` group and return `Common::API_Response(200, …, $data
 ## 8. Final state — all green
 
 ```
-http://starshortmove.local/            → 302 → /public → /public/admin/login → 200
-http://starshortmove.local/admin/login → 200  (brand: Star Short Move)
+https://starshortmove.local/            → 302 → /public → /public/admin/login → 200
+https://starshortmove.local/admin/login → 200  (brand: Star Short Move)
 login admin@admin.com / admin          → 200 Dashboard | Star Short Move
 38/38 admin pages                      → 200, no errors
 API + Api-Token                        → 200 / 401 without token

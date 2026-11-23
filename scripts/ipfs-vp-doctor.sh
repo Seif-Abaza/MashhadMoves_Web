@@ -79,8 +79,11 @@ need_root() {
 # ---------------------------------------------------------------------------
 check_config() {
     section 'Configuration (.env + Laravel config)'
-    local api gateway vp
+    local api gateway vp app_url web_url
     api=$(env_value IPFS_API_URL); gateway=$(env_value IPFS_GATEWAY_URL); vp=$(env_value VP_IPFS_GATEWAY_URL)
+    app_url=$(env_value APP_URL); web_url=$(env_value WEB_URL)
+    [ "$app_url" = 'https://starshortmove.local' ] && pass 'APP_URL is HTTPS' || fail "APP_URL='$app_url' (expected https://starshortmove.local)"
+    [ "$web_url" = 'https://starshortmove.local' ] && pass 'WEB_URL is HTTPS' || fail "WEB_URL='$web_url' (expected https://starshortmove.local)"
     [ "$api" = "$EXPECTED_API" ] && pass ".env IPFS_API_URL=$api" || fail ".env IPFS_API_URL='$api' (expected $EXPECTED_API)"
     [ "$gateway" = "$EXPECTED_GATEWAY" ] && pass ".env IPFS_GATEWAY_URL=$gateway" || fail ".env IPFS_GATEWAY_URL='$gateway' (expected $EXPECTED_GATEWAY)"
     [ "$vp" = "$EXPECTED_HTTPS_ORIGIN" ] && pass ".env VP_IPFS_GATEWAY_URL=$vp" || fail ".env VP_IPFS_GATEWAY_URL='$vp' (expected HTTPS origin $EXPECTED_HTTPS_ORIGIN, no path)"
@@ -187,6 +190,13 @@ check_gateway() {
     grep -q 'videopipeline-http.conf' /etc/nginx/conf.d/*.conf 2>/dev/null && pass 'nginx http-context snippet included' || fail 'nginx http-context snippet not included'
     grep -q 'snippets/videopipeline-stream.conf' /etc/nginx/sites-enabled/*.conf 2>/dev/null && pass 'nginx server-context snippet included' || fail 'nginx server-context snippet not included'
     nginx_syntax_check && pass 'nginx config syntax OK (deployed configs)' || fail 'nginx config syntax error'
+
+    local redir
+    redir=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 8 http://starshortmove.local/admin/login 2>/dev/null)
+    case "$redir" in
+        301*https://starshortmove.local*|308*https://starshortmove.local*) pass "HTTP domain redirects to HTTPS ($redir)" ;;
+        *) fail "http://starshortmove.local does not redirect to HTTPS: '$redir'" ;;
+    esac
 
     local cid
     cid=$(pin_temp_file)
@@ -295,7 +305,7 @@ run_api_lan() {
     local ip; ip=$(ip -4 addr show wlp0s20f3 2>/dev/null | awk '/inet /{print $2; exit}' | cut -d/ -f1)
     [ -n "$ip" ] || ip=0.0.0.0
     IPFS_PATH="$REPO_DIR" /usr/local/bin/ipfs config Addresses.API "/ip4/$ip/tcp/5001"
-    IPFS_PATH="$REPO_DIR" /usr/local/bin/ipfs config --json API.HTTPHeaders.Access-Control-Allow-Origin '["https://starshortmove.local","https://192.168.1.7","https://localhost","http://starshortmove.local","http://192.168.1.7","http://localhost"]'
+    IPFS_PATH="$REPO_DIR" /usr/local/bin/ipfs config --json API.HTTPHeaders.Access-Control-Allow-Origin '["https://starshortmove.local","https://192.168.1.7","https://localhost","http://192.168.1.7","http://localhost"]'
     systemctl restart ipfs
     pass "Kubo API rebound to /ip4/$ip/tcp/5001"
 }

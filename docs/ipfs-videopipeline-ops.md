@@ -38,6 +38,10 @@ cd /var/www/admin_panel
 
 It exits non-zero if any required check fails. It never changes system config in these modes.
 
+## Panel URL
+
+`APP_URL` and `WEB_URL` in `.env` are `https://starshortmove.local`, and the port-80 domain vhost (`deploy/nginx/starshortmove-http-redirect.conf`) returns `301 https://$host$request_uri`. Requests to `http://starshortmove.local/...` therefore move to HTTPS automatically. `SESSION_SECURE_COOKIE=true` keeps session cookies on HTTPS only. The LAN API vhost on `http://192.168.1.7` is intentionally not redirected because the studio uses it for API discovery and the Kubo RPC.
+
 ## HTTPS setup (run this first)
 
 mkcert and its locally trusted CA are already installed. Generate a certificate covering both the local domain and the LAN IP, then install the TLS vhost:
