@@ -143,16 +143,50 @@ check_api() {
     [ "$headers" -le 1 ] && pass "Kubo API ACAO header count=$headers" || warn "Kubo API emits $headers ACAO headers"
 }
 
+# Validate the DEPLOYED configs with a non-privileged harness. Running plain
+# `nginx -t` as a normal user fails on the root-only TLS key and the pid file,
+# which produces a false "syntax error" after a successful install.
+nginx_syntax_check() {
+    local base="$TMP/nginx-syntax"; mkdir -p "$base"
+    ln -sf /etc/nginx/fastcgi_params "$base/fastcgi_params"
+    local cert="$TLS_DIR/starshortmove.local.pem" key="$TLS_DIR/starshortmove.local-key.pem"
+    if [ ! -f "$cert" ] || [ ! -f "$key" ]; then
+        openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' \
+            -keyout "$base/key.pem" -out "$base/cert.pem" >/dev/null 2>&1
+        cert="$base/cert.pem"; key="$base/key.pem"
+    fi
+    sed 's#/etc/nginx/snippets/videopipeline-cors.conf#'"$APP_DIR"'/deploy/nginx/videopipeline-cors.conf#g' \
+        "$APP_DIR/deploy/nginx/videopipeline-stream.conf" > "$base/stream.conf"
+    sed \
+        -e 's#/etc/nginx/snippets/videopipeline-stream.conf#'"$base"'/stream.conf#g' \
+        -e 's#/etc/ssl/local/starshortmove.local.pem#'"$cert"'#g' \
+        -e 's#/etc/ssl/local/starshortmove.local-key.pem#'"$key"'#g' \
+        -e 's#/var/log/nginx/starshortmove_ssl_access.log#'"$base"'/access.log#g' \
+        -e 's#/var/log/nginx/starshortmove_ssl_error.log warn#'"$base"'/error.log warn#g' \
+        -e 's/listen 443 ssl;/listen 18443 ssl;/' \
+        -e 's/listen \[::\]:443 ssl;/listen [::]:18443 ssl;/' \
+        "$APP_DIR/deploy/nginx/starshortmove-ssl.conf" > "$base/ssl.conf"
+    cat > "$base/main.conf" <<EOF
+worker_processes 1;
+error_log $base/error.log;
+pid $base/nginx.pid;
+events { worker_connections 16; }
+http {
+  access_log $base/access.log;
+  include $APP_DIR/deploy/nginx/videopipeline-http.conf;
+  include $base/ssl.conf;
+}
+EOF
+    local out
+    out=$(nginx -t -c "$base/main.conf" 2>&1 || true)
+    case "$out" in *'test is successful'*) return 0 ;; *) info "nginx test output: $out"; return 1 ;; esac
+}
+
 check_gateway() {
     section 'IPFS gateway / nginx paths'
     grep -q 'videopipeline-http.conf' /etc/nginx/conf.d/*.conf 2>/dev/null && pass 'nginx http-context snippet included' || fail 'nginx http-context snippet not included'
     grep -q 'snippets/videopipeline-stream.conf' /etc/nginx/sites-enabled/*.conf 2>/dev/null && pass 'nginx server-context snippet included' || fail 'nginx server-context snippet not included'
-    # Running as non-root, nginx -t exits non-zero on the pid file; the syntax
-    # verdict is the line we care about. Capture first: grep -q + pipefail can
-    # SIGPIPE nginx and produce a false failure.
-    local nt
-    nt=$(nginx -t 2>&1 || true)
-    case "$nt" in *'syntax is ok'*) pass 'nginx config syntax OK' ;; *) fail 'nginx config syntax error' ;; esac
+    nginx_syntax_check && pass 'nginx config syntax OK (deployed configs)' || fail 'nginx config syntax error'
 
     local cid
     cid=$(pin_temp_file)
