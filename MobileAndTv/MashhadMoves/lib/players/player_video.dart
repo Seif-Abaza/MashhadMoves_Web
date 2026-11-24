@@ -280,6 +280,7 @@ class _PlayerVideoState extends State<PlayerVideo>
   }
 
   void _updateVideoProgress() {
+    printLog("Update Video Progress");
     if (!_isControllerReady) return; // [FIX]
     final cPosition = _videoPlayerController.value.position.inSeconds;
     try {
@@ -539,7 +540,17 @@ class _PlayerVideoState extends State<PlayerVideo>
     }
     playerProvider.notifyProvider();
 
-    initializePlayer();
+    // Initialization can fail (bad URL, TLS trust, network). Surface it in the
+    // retry overlay instead of letting a PlatformException escape unhandled.
+    initializePlayer().catchError((Object error) {
+      printLog("Player initialization failed: $error");
+      if (mounted) {
+        setState(() {
+          _hasPlaybackError = true;
+          _playbackError = error.toString();
+        });
+      }
+    });
 
     if (connectivityProvider.isOnline &&
         (widget.playerModel.playType == "Video" ||
@@ -716,7 +727,17 @@ class _PlayerVideoState extends State<PlayerVideo>
     _videoPlayerController.removeListener(_onVideoListener);
     await _videoPlayerController.dispose();
     await _setVideoURL();
-    await initializePlayer();
+    try {
+      await initializePlayer();
+    } catch (error) {
+      printLog("Retry failed: $error");
+      if (mounted) {
+        setState(() {
+          _hasPlaybackError = true;
+          _playbackError = error.toString();
+        });
+      }
+    }
     if (mounted) setState(() => _isQualitySwitching = false);
   }
 

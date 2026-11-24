@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- The app talks to the local Laravel server over plain HTTP on the LAN. -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!--
+      Debug builds only: trust the local mkcert development CA (bundled as a
+      raw resource) so ExoPlayer can load IPFS HLS segments over HTTPS.
+      Release builds never trust this CA — deploy a real certificate instead.
+    -->
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+            <certificates src="@raw/mkcert_root_ca" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>
