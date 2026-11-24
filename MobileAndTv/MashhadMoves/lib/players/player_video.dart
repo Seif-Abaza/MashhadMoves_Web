@@ -23,6 +23,7 @@ import '../players/orientationmanager.dart';
 import '../provider/connectivityprovider.dart';
 import '../provider/playerprovider.dart';
 import '../routes/routes_constant.dart';
+import '../tv/tv_playback_controls.dart';
 import '../utils/color.dart';
 import '../utils/constant.dart';
 import '../utils/playbacksource.dart';
@@ -1397,9 +1398,10 @@ class _PlayerVideoState extends State<PlayerVideo>
             await onBackPressed(didPop);
           },
           child: Focus(
-            autofocus: kIsWeb, // [WEB-2] auto-focus only on web for key events
+            // Web and TV both need remote/keyboard control of playback.
+            autofocus: kIsWeb || Constant.isTV,
             onKeyEvent:
-                kIsWeb // [WEB-2]
+                kIsWeb || Constant.isTV
                 ? (node, event) {
                     if (event is! KeyDownEvent) return KeyEventResult.ignored;
                     // Space = play/pause
@@ -1647,6 +1649,28 @@ class _PlayerVideoState extends State<PlayerVideo>
                                       ),
                                     ],
                                   ),
+                                ),
+                              ),
+                            ),
+
+                          // TV remote playback bar (D-pad seek, OK play/pause).
+                          if (Constant.isTV &&
+                              _isControllerReady &&
+                              !_hasPlaybackError)
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 96,
+                              child: Center(
+                                child: TvPlaybackControls(
+                                  isPlaying: _videoPlayerController.value.isPlaying,
+                                  position: _videoPlayerController.value.position,
+                                  duration: _videoPlayerController.value.duration,
+                                  onTogglePlay: () => playPausePlayer(
+                                    !_videoPlayerController.value.isPlaying,
+                                  ),
+                                  onSeek: (Duration d) =>
+                                      _videoPlayerController.seekTo(d),
                                 ),
                               ),
                             ),

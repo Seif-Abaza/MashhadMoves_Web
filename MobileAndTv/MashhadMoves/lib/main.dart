@@ -684,6 +684,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           'android.software.leanback',
         );
         printLog("_getDeviceInfo isTV ==============> ${Constant.isTV}");
+        if (Constant.isTV) {
+          await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
+            DeviceOrientation.landscapeLeft,
+            DeviceOrientation.landscapeRight,
+          ]);
+        }
         printLog('_getDeviceInfo Running on : ${androidInfo.product}');
         Constant.deviceName = "${androidInfo.brand} ${androidInfo.product}";
       } else if (Platform.isIOS) {

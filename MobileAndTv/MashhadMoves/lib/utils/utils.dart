@@ -699,7 +699,8 @@ class Utils {
     };
 
     Future<void> navigateTo(Widget Function() pageBuilder) async {
-      if (kIsWeb || Constant.isTV) {
+      // TV has its own Navigator-based shell and no GoRouter ancestor.
+      if (kIsWeb) {
         if (videoType == Constant.shortsContentType) {
           // Details Page Path => /episodes/:videotype/:typeid/:videoid/:subvideotype
           if (subVideoType != 0) {
@@ -805,7 +806,8 @@ class Utils {
     };
 
     Future<void> navigateTo(Widget Function() pageBuilder) async {
-      if (kIsWeb || Constant.isTV) {
+      // TV has its own Navigator-based shell and no GoRouter ancestor.
+      if (kIsWeb) {
         if (videoType == Constant.shortsContentType) {
           // Details Page Path => /episodes/:videotype/:typeid/:videoid/:subvideotype
           if (subVideoType != 0) {
@@ -1203,7 +1205,7 @@ class Utils {
     required String newPage,
   }) async {
     printLog("<<<<<<<< OPEN LOGIN >>>>>>>>");
-    if ((kIsWeb || Constant.isTV)) {
+    if (kIsWeb) {
       if (!context.mounted) return;
       dynamic result = await openWebDialog(
         context: context,
