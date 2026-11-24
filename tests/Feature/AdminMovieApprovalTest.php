@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\Admin\VideoController;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\Support\CreatesMinimalContentSchema;
 use Tests\TestCase;
 
@@ -22,6 +24,24 @@ class AdminMovieApprovalTest extends TestCase
             $instance = require database_path('migrations/' . $migration);
             $instance->up();
         }
+
+        // Approval notifications are gated by this config row.
+        if (! Schema::hasTable('tbl_notification_configuration')) {
+            Schema::create('tbl_notification_configuration', function (Blueprint $table): void {
+                $table->increments('id');
+                $table->string('type');
+                $table->integer('send_notification')->default(0);
+                $table->integer('send_mail')->default(0);
+                $table->integer('status')->default(1);
+                $table->timestamps();
+            });
+        }
+        DB::table('tbl_notification_configuration')->insert([
+            'type' => 'movie_approval',
+            'send_notification' => 1,
+            'send_mail' => 0,
+            'status' => 1,
+        ]);
     }
 
     public function test_approve_publishes_and_reject_hides_and_notifies(): void

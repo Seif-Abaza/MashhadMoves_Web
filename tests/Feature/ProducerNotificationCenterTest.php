@@ -52,6 +52,21 @@ class ProducerNotificationCenterTest extends TestCase
         $this->assertSame(0, (int) DB::table('tbl_notification')->where('id', 2)->value('is_read'));
     }
 
+    public function test_read_all_route_reaches_the_controller(): void
+    {
+        DB::table('tbl_notification')->insert([
+            ['id' => 9, 'title' => 'Mine', 'message' => 'Body', 'storage_type' => 1,
+             'image' => '', 'producer_id' => 5, 'is_read' => 0, 'status' => 1],
+        ]);
+
+        $this->post(route('producer.notification.read-all'))->assertOk();
+
+        $this->assertSame(
+            1,
+            (int) DB::table('tbl_notification')->where('id', 9)->value('is_read'),
+        );
+    }
+
     public function test_notification_empty_state_uses_a_real_label(): void
     {
         $this->assertNotSame('label.data_not_found', __('label.data_not_found'));

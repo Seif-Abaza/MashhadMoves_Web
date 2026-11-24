@@ -38,7 +38,7 @@ Route::group(['middleware' => 'installation'], function () {
         // Notifications
         Route::get('notification', [NotificationController::class, 'index'])->name('notification.index');
         Route::post('notification/read/{id}', [NotificationController::class, 'read'])->name('notification.read');
-        Route::post('notification/read-all', [NotificationController::class, 'read-all'])->name('notification.read-all');
+        Route::post('notification/read-all', [NotificationController::class, 'readAll'])->name('notification.read-all');
         // Profile
         Route::resource('profile', ProfileController::class)->only(['index', 'store']);
         // Change Password

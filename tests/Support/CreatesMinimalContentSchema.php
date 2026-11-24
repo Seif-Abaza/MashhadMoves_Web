@@ -56,6 +56,7 @@ trait CreatesMinimalContentSchema
 
         Schema::create('tbl_notification', function ($table) {
             $table->increments('id');
+            $table->string('type')->nullable();
             $table->string('title');
             $table->text('message');
             // Mirror the production dt_live.sql: both NOT NULL with no default.
