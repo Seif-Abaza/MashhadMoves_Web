@@ -107,10 +107,12 @@ class TvHeroBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double height = TvTokens.px(context, TvTokens.heroHeight);
-    return TvFocusable(
-      autofocus: autofocus,
-      onSelect: onPlay,
-      child: ClipRRect(
+    return SizedBox(
+      height: height,
+      child: TvFocusable(
+        autofocus: autofocus,
+        onSelect: onPlay,
+        child: ClipRRect(
         borderRadius: AppRadius.large,
         child: Stack(
           fit: StackFit.expand,
@@ -183,6 +185,7 @@ class TvHeroBanner extends StatelessWidget {
               ),
             ),
           ],
+        ),
         ),
       ),
     );
@@ -317,7 +320,6 @@ class TvCarousel extends StatelessWidget {
                   SizedBox(width: TvTokens.px(context, 20)),
               itemBuilder: (BuildContext context, int index) => TvPosterCard(
                 media: items[index],
-                autofocus: autofocusFirst && index == 0,
                 onSelect: () => onItemSelected(items[index]),
               ),
             ),

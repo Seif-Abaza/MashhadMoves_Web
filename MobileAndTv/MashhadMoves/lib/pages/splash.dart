@@ -381,6 +381,10 @@ class _SplashState extends State<Splash> with TickerProviderStateMixin {
 
   Future<void> _resolveNextPage() async {
     if (!mounted) return;
+    // Device detection sets Constant.isTV; without this await the splash can
+    // route a TV to the mobile bottom bar (race between the two callbacks).
+    await Constant.deviceInfoReady;
+    if (!mounted) return;
     await _home.setLoading(true);
 
     final intro = await Utils.configByStatus(

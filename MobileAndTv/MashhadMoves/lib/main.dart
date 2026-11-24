@@ -244,8 +244,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     getAppVersion();
     _getUserData();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Assign synchronously, before any await: Splash reads this future in
+      // its own post-frame callback and must never see null.
+      Constant.deviceInfoReady = _getDeviceInfo();
       await connectivityProvider.initConnectivity(context);
-      await _getDeviceInfo();
+      await Constant.deviceInfoReady;
       if (!kIsWeb) await _fetchIntro();
       await _getData();
       try {

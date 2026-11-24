@@ -34,6 +34,7 @@ class _TvHomeState extends State<TvHome> {
 
   int _navIndex = 0;
   int _tabIndex = 0;
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -50,6 +51,9 @@ class _TvHomeState extends State<TvHome> {
       section.getSectionBanner('0', '1'),
       section.getSectionList('0', '1', 1),
     ]);
+    if (mounted && _scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
   }
 
   Future<void> _selectTab(int index) async {
@@ -167,6 +171,7 @@ class _TvHomeState extends State<TvHome> {
                         <TvMedia>[];
                     final TvMedia? hero = banners.isEmpty ? null : banners.first;
                     return SingleChildScrollView(
+                      controller: _scrollController,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
@@ -177,7 +182,6 @@ class _TvHomeState extends State<TvHome> {
                               ),
                               child: TvHeroBanner(
                                 media: hero,
-                                autofocus: true,
                                 onPlay: () => _play(hero),
                               ),
                             ),
