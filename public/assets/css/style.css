@@ -8,6 +8,8 @@
     --body-color   : #e6dfdf;
     --primary-color: #e77c34;
     --assest-color : #1e1e2e;
+    --assest-color-earn : #363524;
+    --assest-topbar : #030310;
     --light-assest : #2a2a3e;
     --green-color  : #058f00;
     --red-color    : #e3000b;
@@ -466,7 +468,7 @@ a {
 .sidebar .side-menu .active a {
     color: var(--assest-color);
     background: var(--primary-color);
-    border-radius: 15px 0px 15px 0px;
+    border-radius: 5px 5px 5px 5px;
 }
 .sidebar .side-menu .dropdown-toggle::after {
     position: absolute;
@@ -510,7 +512,7 @@ a {
 }
 .sidebar .side-menu .side-submenu .active {
     background: var(--primary-color);
-    border-radius: 15px 0px 15px 0px;
+    border-radius: 5px 5px 5px 5px;
     color: var(--white-color);
     padding: 1px 0px;
 }
@@ -743,7 +745,7 @@ a {
 }
 .custom-tabs {
     margin: 20px 0;
-    background: var(--assest-color);
+    background: var(--assest-topbar);
     border-radius: 3px;
 }
 .custom-tabs li.nav-item {
@@ -1325,7 +1327,8 @@ div.table-responsive>div.dataTables_wrapper>div.row>div[class^=col-]:last-child 
 /* Image Upload Preview */
 .avatar-upload {
     position: relative;
-    max-width: 205px;
+    max-width: 220px;
+    min-width: 150px;
 }
 .avatar-edit {
     position: absolute;
@@ -1499,6 +1502,23 @@ div.table-responsive>div.dataTables_wrapper>div.row>div[class^=col-]:last-child 
     background   : rgba(var(--primary-core),0.08);
 }
 .edit-delete-btn:focus {
+    outline: none;
+    box-shadow: none;
+}
+/* Approval-Reject btn */
+.approval-reject-btn {
+    border-radius   : 5px;
+    cursor          : pointer;
+    color           : var(--body-color);
+    background      : transparent;
+    border          : 0px solid;
+}
+.approval-reject-btn:hover {
+    color        : var(--primary-color) !important;
+    border-color : rgba(var(--primary-core),0.3);
+    background   : rgba(var(--primary-core),0.08);
+}
+.approval-reject-btn:focus {
     outline: none;
     box-shadow: none;
 }
@@ -1878,7 +1898,7 @@ div.table-responsive>div.dataTables_wrapper>div.row>div[class^=col-]:last-child 
 }
 /* Earning-Card */
 .card-earning {
-    background-color: var(--assest-color);
+    background-color: var(--assest-color-earn);
     border-radius: 10px;
     padding-top: 10px;
     padding-left: 20px;
@@ -4207,3 +4227,18 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 /* # sourceMappingURL=style.css.map */
+/* ── Header notification bell ─────────────────────────────────────────── */
+.notif-bell { position: relative; overflow: visible; }
+.notif-badge {
+    position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px;
+    padding: 0 4px; border-radius: 9px; line-height: 18px;
+}
+.notif-dropdown { width: 340px; max-width: calc(100vw - 24px); left: auto; right: 0; }
+.notif-head { border-bottom: 1px solid rgba(255,255,255,.08); }
+.notif-list { max-height: 360px; overflow-y: auto; }
+.notif-item { white-space: normal; padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,.06); }
+.notif-unread { background: rgba(186,250,52,.06); }
+.notif-title { font-weight: 600; }
+.notif-message { font-size: 13px; opacity: .8; }
+.notif-time { font-size: 11px; opacity: .55; }
+.notif-footer { border-top: 1px solid rgba(255,255,255,.08); }

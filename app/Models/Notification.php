@@ -16,6 +16,7 @@ class Notification extends Model
         'id'           => 'integer',
         'title'        => 'string',
         'message'      => 'string',
+        'type'         => 'string',
         'storage_type' => 'integer',
         'image'        => 'string',
         'status'       => 'integer',

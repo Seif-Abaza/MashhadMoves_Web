@@ -1,0 +1,881 @@
+/* ==========================================================================
+   MASHHAD MOVES — DASHBOARD THEME SYSTEM
+   One Brand. Two Themes. Consistent Experience.
+
+   Loaded AFTER style.css. Extends the existing CSS-variable architecture
+   instead of replacing it. Presentation only — no behaviour or data changes.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. DESIGN TOKENS
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme="dark"] {
+    /* Brand */
+    --mm-gold:          #D4AF37;
+    --mm-gold-dark:     #B8860B;
+    --mm-champagne:     #F1DFA8;
+    --mm-brand-black:   #0B0B0D;
+
+    /* Surfaces — Dark / Premium Cinematic */
+    --mm-bg:            #0B0B0D;
+    --mm-sidebar:       #111113;
+    --mm-surface:       #141416;
+    --mm-elevated:      #1C1C20;
+    --mm-border:        #303034;
+
+    /* Text */
+    --mm-text:          #F5F3EE;
+    --mm-text-secondary:#B8B5AE;
+    --mm-text-muted:    #77746F;
+
+    /* Accent */
+    --mm-accent:        #2b2619;
+    --mm-accent-hover:  #b58f2e;
+    --mm-accent-text:   #111111;
+    --mm-accent-bg:     rgba(209, 168, 35, 0.438);
+    --mm-accent-ring:   rgba(212, 175, 55, 0.493);
+    --mm-accent-topbar:  #5d5d62;
+
+    /* States */
+    --mm-success:       #48BB78;
+    --mm-warning:       #D4AF37;
+    --mm-danger:        #FF5252;
+    --mm-info:          #7FB3D5;
+
+    /* Data visualisation */
+    --mm-chart-text:    #B8B5AE;
+    --mm-chart-grid:    #303034;
+    --mm-chart-tooltip: #1C1C20;
+
+    /* Shape & motion */
+    --mm-radius:        12px;
+    --mm-radius-sm:     8px;
+    --mm-shadow:        0 8px 26px rgba(0, 0, 0, 0.35);
+    --mm-transition:    background-color .22s ease, color .22s ease,
+                        border-color .22s ease, box-shadow .22s ease;
+
+    /* Keep the legacy accent variables gold in dark mode */
+    --primary-color:    #D4AF37;
+    --primary-core:     212, 175, 55;
+    --primary-rgb:      212, 175, 55;
+}
+
+[data-theme="light"] {
+    /* Surfaces — Light / Clean Editorial */
+    --mm-bg:            #f5f5f2e7;
+    --mm-sidebar:       #FFFFFF;
+    --mm-surface:       #f5f5f2;
+    --mm-elevated:      #FAF9F6;
+    --mm-border:        #E5E2DA;
+
+    /* Text */
+    --mm-text:          #242321;
+    --mm-text-secondary:#68665F;
+    --mm-text-muted:    #929087;
+
+    /* Accent */
+    --mm-accent:        #2b2619;
+    --mm-accent-hover:  #c7b892;
+    --mm-accent-text:   #242321;
+    --mm-accent-bg:     #F5EBD0;
+    --mm-accent-ring:   rgba(169, 130, 36, 0.25);
+    --mm-accent-topbar:  #000000;
+
+    /* States */
+    --mm-success:       #2F855A;
+    --mm-warning:       #A98224;
+    --mm-danger:        #C0392B;
+    --mm-info:          #2B6CB0;
+
+    /* Data visualisation */
+    --mm-chart-text:    #68665F;
+    --mm-chart-grid:    #E5E2DA;
+    --mm-chart-tooltip: #FFFFFF;
+
+    --mm-shadow:        0 4px 18px rgba(36, 35, 33, 0.06);
+
+    /* Legacy accent mapping */
+    --primary-color:    #A98224;
+    --primary-core:     169, 130, 36;
+    --primary-rgb:      169, 130, 36;
+}
+
+/* --------------------------------------------------------------------------
+   2. GLOBAL SURFACES & TYPOGRAPHY
+   -------------------------------------------------------------------------- */
+html[data-theme] body,
+html[data-theme] .right-content {
+    background-color: var(--mm-bg);
+    color: var(--mm-text);
+}
+
+html[data-theme] .sidebar {
+    background: var(--mm-sidebar);
+    border-right: 1px solid var(--mm-border);
+}
+
+html[data-theme] .sidebar .side-menu a,
+html[data-theme] .sidebar .side-menu .side-submenu a,
+html[data-theme] .sidebar .side-menu .dropdown-menu .dropdown-item {
+    color: var(--mm-text-secondary);
+}
+
+html[data-theme] .sidebar .side-menu a:hover,
+html[data-theme] .sidebar .side-menu .side-submenu a:hover,
+html[data-theme] .sidebar .side-menu .dropdown-menu .dropdown-item:hover {
+    color: var(--mm-accent-hover);
+    background: var(--mm-accent-bg);
+}
+
+html[data-theme] .sidebar .side-menu .side_line.active > a,
+html[data-theme] .sidebar .side-menu .side-submenu .active > a,
+html[data-theme] .sidebar .side-menu .dropdown-menu .active > a {
+    color: var(--mm-accent);
+    background: var(--mm-accent-bg);
+}
+
+html[data-theme] .partition,
+html[data-theme] .partition span {
+    color: var(--mm-text-muted);
+}
+
+html[data-theme] .header {
+    background: var(--mm-surface);
+    border-bottom: 1px solid var(--mm-border);
+}
+
+html[data-theme] .header .page-title,
+html[data-theme] .page-title-sm {
+    color: var(--mm-text);
+}
+
+html[data-theme] .breadcrumb,
+html[data-theme] .breadcrumb-item,
+html[data-theme] .breadcrumb-item.active {
+    color: var(--mm-text-secondary);
+}
+
+html[data-theme] .breadcrumb-item a { color: var(--mm-accent-topbar); }
+
+/* --------------------------------------------------------------------------
+   3. CARDS & CONTENT SECTIONS
+   -------------------------------------------------------------------------- */
+html[data-theme] .custom-border-card,
+html[data-theme] .card {
+    background-color: var(--mm-surface);
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-radius);
+    box-shadow: var(--mm-shadow);
+}
+
+html[data-theme] .custom-border-card .card-header,
+html[data-theme] .custom-border-card .card-footer,
+html[data-theme] .card-header,
+html[data-theme] .card-footer {
+    background: var(--mm-elevated);
+    color: var(--mm-text);
+    border-color: var(--mm-border);
+}
+
+html[data-theme] .custom-border-card .card-header i,
+html[data-theme] .card-header i {
+    color: var(--mm-accent);
+}
+
+/* Statistics cards keep their own hue but inherit surface/border */
+html[data-theme] [class*="stat-"][class*="card"],
+html[data-theme] .stats-card,
+html[data-theme] .dashboard-card {
+    background: var(--mm-surface);
+    border: 1px solid var(--mm-border);
+    color: var(--mm-text);
+    border-radius: var(--mm-radius);
+}
+
+/* --------------------------------------------------------------------------
+   4. TABLES, SEARCH & FILTERS
+   -------------------------------------------------------------------------- */
+html[data-theme] .table thead th {
+    background-color: var(--mm-accent);
+    color: var(--mm-accent-text);
+    border-bottom: 1px solid var(--mm-accent);
+}
+
+html[data-theme] .table tbody tr {
+    background-color: var(--mm-surface) !important;
+}
+
+html[data-theme] .table tbody tr:hover {
+    background-color: var(--mm-accent-bg) !important;
+}
+
+html[data-theme] .table tbody td {
+    color: var(--mm-text) !important;
+    border-bottom: 1px solid var(--mm-border) !important;
+}
+
+html[data-theme] .table,
+html[data-theme] .dataTables_wrapper,
+html[data-theme] div.dataTables_wrapper div.dataTables_info,
+html[data-theme] div.dataTables_wrapper div.dataTables_length label,
+html[data-theme] div.dataTables_wrapper div.dataTables_filter label {
+    color: var(--mm-text-secondary);
+}
+
+html[data-theme] .page-search select option {
+    color: var(--mm-text);
+    background: var(--mm-surface);
+}
+
+html[data-theme] .pagination .page-link {
+    background: var(--mm-surface);
+    color: var(--mm-text-secondary);
+    border-color: var(--mm-border);
+}
+
+html[data-theme] .pagination .page-link:hover {
+    background: var(--mm-accent-bg);
+    color: var(--mm-accent);
+}
+
+html[data-theme] .pagination .active .page-link {
+    background: var(--mm-accent);
+    color: var(--mm-accent-text);
+    border-color: var(--mm-accent);
+}
+
+/* --------------------------------------------------------------------------
+   5. FORMS & INPUTS
+   -------------------------------------------------------------------------- */
+html[data-theme] .form-control,
+html[data-theme] .custom-select,
+html[data-theme] .page-search .form-control,
+html[data-theme] .page-search select,
+html[data-theme] input[type="text"],
+html[data-theme] input[type="email"],
+html[data-theme] input[type="password"],
+html[data-theme] input[type="number"],
+html[data-theme] input[type="date"],
+html[data-theme] select,
+html[data-theme] textarea {
+    background-color: var(--mm-surface);
+    color: var(--mm-text);
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-radius-sm);
+}
+
+html[data-theme] .form-control::placeholder,
+html[data-theme] input::placeholder,
+html[data-theme] textarea::placeholder {
+    color: var(--mm-text-muted);
+    opacity: 1;
+}
+
+html[data-theme] .form-control:focus,
+html[data-theme] .custom-select:focus,
+html[data-theme] input:focus,
+html[data-theme] select:focus,
+html[data-theme] textarea:focus {
+    background-color: var(--mm-surface);
+    color: var(--mm-text);
+    border-color: var(--mm-accent);
+    box-shadow: 0 0 0 3px var(--mm-accent-ring);
+    outline: none;
+}
+
+html[data-theme] .form-control:disabled,
+html[data-theme] input:disabled,
+html[data-theme] select:disabled,
+html[data-theme] textarea:disabled {
+    background: var(--mm-elevated);
+    color: var(--mm-text-muted);
+    opacity: .7;
+    cursor: not-allowed;
+}
+
+html[data-theme] .form-control.is-invalid,
+html[data-theme] .is-invalid {
+    border-color: var(--mm-danger) !important;
+}
+
+html[data-theme] .invalid-feedback,
+html[data-theme] .text-danger,
+html[data-theme] .error {
+    color: var(--mm-danger) !important;
+}
+
+html[data-theme] .custom-control-label {
+    color: var(--mm-text-secondary);
+    border-color: var(--mm-border);
+}
+
+html[data-theme] .custom-control-label:hover {
+    color: var(--mm-text);
+    background: var(--mm-accent-bg);
+}
+
+html[data-theme] .custom-control-input:checked + .custom-control-label {
+    /* background: var(--mm-accent); */
+    color: var(--mm-accent-text);
+    border-color: var(--mm-accent);
+}
+
+html[data-theme] input[type="checkbox"],
+html[data-theme] input[type="radio"] {
+    accent-color: var(--mm-accent);
+}
+
+/* File upload areas */
+html[data-theme] .image-upload-wrapper,
+html[data-theme] .upload-box,
+html[data-theme] .dropzone {
+    background: var(--mm-elevated);
+    border: 1px dashed var(--mm-border);
+    color: var(--mm-text-secondary);
+    border-radius: var(--mm-radius);
+}
+
+html[data-theme] .image-upload-wrapper:hover,
+html[data-theme] .upload-box:hover,
+html[data-theme] .dropzone:hover {
+    border-color: var(--mm-accent);
+    background: var(--mm-accent-bg);
+}
+
+/* --------------------------------------------------------------------------
+   6. BUTTONS, DROPDOWNS, BADGES, MODALS
+   -------------------------------------------------------------------------- */
+html[data-theme] .btn-default {
+    /* background: var(--mm-accent); */
+    color: var(--mm-accent-text);
+    border: 1px solid var(--mm-accent);
+    border-radius: var(--mm-radius-sm);
+    font-weight: 600;
+}
+
+html[data-theme] .btn-default:hover,
+html[data-theme] .btn-default:focus {
+    background: var(--mm-accent-hover);
+    border-color: var(--mm-accent-hover);
+    color: var(--mm-accent-text);
+}
+
+html[data-theme] .btn-default-white {
+    background: var(--mm-accent-hover);
+    color: var(--mm-accent);
+    border: 1px solid var(--mm-accent);
+    border-radius: var(--mm-radius-sm);
+    font-weight: 600;
+}
+
+html[data-theme] .btn-default-white:hover,
+html[data-theme] .btn-default-white:focus {
+    background: var(--mm-accent-bg);
+    color: var(--mm-accent);
+}
+
+html[data-theme] .btn:disabled,
+html[data-theme] .btn.disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+html[data-theme] .dropdown-menu {
+    background: var(--mm-elevated);
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-radius-sm);
+    box-shadow: var(--mm-shadow);
+}
+
+html[data-theme] .dropdown-menu .dropdown-item {
+    color: var(--mm-text);
+}
+
+html[data-theme] .dropdown-menu .dropdown-item:hover,
+html[data-theme] .dropdown-menu .dropdown-item:focus,
+html[data-theme] .dropdown-menu .dropdown-item.active {
+    background: var(--mm-accent-bg);
+    color: var(--mm-accent);
+}
+
+html[data-theme] .badge {
+    border-radius: 999px;
+}
+
+html[data-theme] .badge-primary,
+html[data-theme] .badge-warning {
+    background: var(--mm-accent-bg);
+    color: var(--mm-accent);
+    border: 1px solid var(--mm-accent);
+}
+
+html[data-theme] .modal-content {
+    background: var(--mm-surface);
+    color: var(--mm-text);
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-radius);
+    box-shadow: var(--mm-shadow);
+}
+
+html[data-theme] .modal-header,
+html[data-theme] .modal-footer {
+    border-color: var(--mm-border);
+}
+
+html[data-theme] .modal .close,
+html[data-theme] .modal-title {
+    color: var(--mm-text);
+}
+
+html[data-theme] .alert {
+    border-radius: var(--mm-radius-sm);
+    border-color: var(--mm-border);
+    background: var(--mm-elevated);
+    color: var(--mm-text);
+}
+
+html[data-theme] .toast,
+html[data-theme] .toastr {
+    background: var(--mm-elevated) !important;
+    color: var(--mm-text) !important;
+    border: 1px solid var(--mm-border);
+}
+
+/* --------------------------------------------------------------------------
+   7. TOGGLES & MICRO-COMPONENTS
+   -------------------------------------------------------------------------- */
+html[data-theme] .status-toggle-track {
+    background: var(--mm-border);
+}
+
+html[data-theme] .status-toggle.status-on .status-toggle-track {
+    background: var(--mm-success);
+}
+
+html[data-theme] .status-toggle-thumb {
+    background: var(--mm-surface);
+}
+
+html[data-theme] .hide-btn,
+html[data-theme] .show-btn {
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    background: transparent;
+    color: var(--mm-text-secondary);
+}
+
+html[data-theme] .hide-btn { color: var(--mm-warning); }
+html[data-theme] .show-btn { color: var(--mm-success); }
+
+html[data-theme] .approval-reject-btn {
+    color: var(--mm-text-secondary);
+    background: transparent;
+    border: 0;
+    border-radius: var(--mm-radius-sm);
+}
+
+html[data-theme] .approval-reject-btn:hover {
+    color: var(--mm-accent);
+    background: var(--mm-accent-bg);
+}
+
+/* --------------------------------------------------------------------------
+   8. CHARTS — ApexCharts inherits theme text/grid colours
+   -------------------------------------------------------------------------- */
+html[data-theme] .apexcharts-text,
+html[data-theme] .apexcharts-title-text,
+html[data-theme] .apexcharts-legend-text,
+html[data-theme] .apexcharts-xaxis-label,
+html[data-theme] .apexcharts-yaxis-label,
+html[data-theme] .apexcharts-axis-title,
+html[data-theme] .apexcharts-datalabels text {
+    fill: var(--mm-chart-text) !important;
+    color: var(--mm-chart-text) !important;
+}
+
+html[data-theme] .apexcharts-gridline,
+html[data-theme] .apexcharts-xaxis-tick,
+html[data-theme] .apexcharts-yaxis-tick {
+    stroke: var(--mm-chart-grid) !important;
+}
+
+html[data-theme] .apexcharts-tooltip,
+html[data-theme] .apexcharts-tooltip-title {
+    background: var(--mm-chart-tooltip) !important;
+    color: var(--mm-text) !important;
+    border-color: var(--mm-border) !important;
+}
+
+html[data-theme] .apexcharts-toolbar svg,
+html[data-theme] .apexcharts-menu {
+    fill: var(--mm-chart-text);
+    background: var(--mm-elevated);
+    color: var(--mm-text);
+    border: 1px solid var(--mm-border);
+}
+
+/* --------------------------------------------------------------------------
+   9. THEME SWITCHER
+   -------------------------------------------------------------------------- */
+.theme-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--mm-elevated);
+    border: 1px solid var(--mm-border);
+}
+
+.theme-switcher button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 5px 11px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--mm-text-muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: var(--mm-transition);
+}
+
+.theme-switcher button:hover {
+    color: var(--mm-text);
+    background: var(--mm-accent-bg);
+}
+
+.theme-switcher button:focus-visible {
+    outline: 2px solid var(--mm-accent);
+    outline-offset: 2px;
+}
+
+.theme-switcher button.is-active,
+.theme-switcher button[aria-pressed="true"] {
+    background: var(--mm-gold-dark);
+    color: var(--mm-accent-text);
+    box-shadow: 0 2px 8px var(--mm-accent-ring);
+}
+
+.theme-switcher .theme-icon {
+    font-size: 14px;
+    line-height: 1;
+}
+
+.theme-switcher .theme-label { white-space: nowrap; }
+
+/* --------------------------------------------------------------------------
+   10. TRANSITIONS (subtle) & REDUCED MOTION
+   -------------------------------------------------------------------------- */
+html[data-theme] body,
+html[data-theme] .sidebar,
+html[data-theme] .header,
+html[data-theme] .right-content,
+html[data-theme] .custom-border-card,
+html[data-theme] .card,
+html[data-theme] .table,
+html[data-theme] .table tbody tr,
+html[data-theme] .table tbody td,
+html[data-theme] .form-control,
+html[data-theme] .custom-select,
+html[data-theme] .dropdown-menu,
+html[data-theme] .modal-content,
+html[data-theme] .btn,
+html[data-theme] .apexcharts-canvas {
+    transition: var(--mm-transition);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme] * {
+        transition: none !important;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   11. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 991px) {
+    .theme-switcher .theme-label { display: none; }
+    .theme-switcher button { padding: 6px 9px; }
+}
+
+@media (max-width: 575px) {
+    .theme-switcher { gap: 0; padding: 2px; }
+    .theme-switcher button { min-height: 30px; padding: 5px 8px; }
+    .theme-switcher .theme-icon { font-size: 13px; }
+}
+
+/* RTL: keep switcher alignment natural within the header control cluster */
+html[dir="rtl"] .theme-switcher { flex-direction: row-reverse; }
+html[dir="rtl"] .theme-switcher .theme-icon { margin-left: 0; }
+
+/* --------------------------------------------------------------------------
+   11b. DASHBOARD-SPECIFIC COMPONENTS (stat cards, chart cards, partitions)
+   -------------------------------------------------------------------------- */
+html[data-theme] .db-stat-card,
+html[data-theme] .db-chart-card {
+    background: var(--mm-elevated);
+    border-color: var(--mm-border);
+    border-radius: var(--mm-radius);
+}
+
+html[data-theme] .db-stat-value,
+html[data-theme] .db-chart-title,
+html[data-theme] .db-chart-link {
+    color: var(--mm-text);
+}
+
+html[data-theme] .db-stat-label,
+html[data-theme] .db-filter-btn {
+    color: var(--mm-text-secondary);
+}
+
+html[data-theme] .db-filter-btn {
+    border-color: var(--mm-border);
+}
+
+html[data-theme] .db-filter-btn:hover,
+html[data-theme] .db-filter-btn.active {
+    border-color: var(--mm-accent);
+    color: var(--mm-text-secondary);
+    background: var(--mm-accent-bg);
+}
+
+/* Partition labels use theme surfaces in both modes */
+[data-theme="dark"] .partition span {
+    background: var(--mm-elevated);
+    color: var(--mm-accent);
+}
+[data-theme="light"] .partition span {
+    background: var(--mm-sidebar);
+    color: var(--mm-accent);
+}
+
+/* Light theme: the legacy lime series has poor contrast on white. */
+[data-theme="light"] .apexcharts-line-series .apexcharts-series path,
+[data-theme="light"] .apexcharts-line-series .apexcharts-series-markers circle {
+    stroke: var(--mm-accent) !important;
+}
+[data-theme="light"] .apexcharts-line-series .apexcharts-series-markers circle {
+    fill: var(--mm-accent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   11b-2. !important BASE RULE OVERRIDES (form controls, selects, tabs)
+   The legacy stylesheet sets !important on these; match specificity + importance.
+   -------------------------------------------------------------------------- */
+html[data-theme] .form-control,
+html[data-theme] .page-search .form-control {
+    background: var(--mm-surface) !important;
+    color: var(--mm-text) !important;
+    border: 1px solid var(--mm-border) !important;
+    border-radius: var(--mm-radius-sm) !important;
+}
+
+html[data-theme] select option {
+    background-color: var(--mm-surface) !important;
+    color: var(--mm-text) !important;
+}
+
+html[data-theme] .select2-container .select2-selection--single,
+html[data-theme] .select2-container .select2-selection--multiple,
+html[data-theme] .select2-search--dropdown .select2-search__field {
+    background-color: var(--mm-surface) !important;
+    border: 1px solid var(--mm-border) !important;
+    color: var(--mm-text) !important;
+    border-radius: var(--mm-radius-sm) !important;
+}
+
+html[data-theme] .select2-container--default .select2-selection--single .select2-selection__rendered,
+html[data-theme] .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+    color: var(--mm-text) !important;
+}
+
+html[data-theme] .select2-dropdown {
+    background-color: var(--mm-elevated) !important;
+    border: 1px solid var(--mm-border) !important;
+}
+
+html[data-theme] .select2-results__option {
+    color: var(--mm-text);
+}
+
+html[data-theme] .select2-results__option--highlighted,
+html[data-theme] .select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background: var(--mm-accent) !important;
+    color: var(--mm-accent-text) !important;
+}
+
+html[data-theme] .radio-group .custom-control-label {
+    background: var(--mm-elevated);
+    border-color: var(--mm-border);
+    color: var(--mm-text-secondary);
+}
+
+html[data-theme] .pc-tab {
+    color: var(--mm-text-secondary);
+}
+
+html[data-theme] .pc-tab.active,
+html[data-theme] .pc-tab:hover {
+    color: var(--mm-accent);
+    border-bottom-color: var(--mm-accent);
+}
+
+/* --------------------------------------------------------------------------
+   11c. LEGACY SURFACES THAT NEED EXPLICIT THEME MAPPING
+   -------------------------------------------------------------------------- */
+html[data-theme] .breadcrumb,
+html[data-theme] .page-search,
+html[data-theme] .page-search .sorting {
+    background: var(--mm-elevated);
+    border-color: var(--mm-border);
+    color: var(--mm-text-secondary);
+}
+
+html[data-theme] .page-search .form-control,
+html[data-theme] .page-search select,
+html[data-theme] .page-search select:valid {
+    background: transparent;
+    color: var(--mm-text);
+    border: 0;
+    box-shadow: none;
+}
+
+html[data-theme] .page-search select option {
+    background: var(--mm-surface);
+    color: var(--mm-text);
+}
+
+html[data-theme] .breadcrumb-item.active {
+    color: var(--mm-text-secondary);
+}
+
+html[data-theme] .breadcrumb-item + .breadcrumb-item::before {
+    color: var(--mm-text-muted);
+}
+
+html[data-theme] .modal-content {
+    background-color: var(--mm-surface) !important;
+}
+
+html[data-theme] .pagination {
+    border-color: var(--mm-border);
+}
+
+/* --------------------------------------------------------------------------
+   11d. PRODUCER DASHBOARD COMPONENTS
+   -------------------------------------------------------------------------- */
+/* Producer profile header — replace the hardcoded dark gradient per theme */
+html[data-theme="dark"] .pc-producer-header {
+    background: linear-gradient(120deg, var(--mm-brand-black) 0%, var(--mm-sidebar) 50%, var(--mm-elevated) 100%);
+    border-color: var(--mm-border);
+}
+html[data-theme="light"] .pc-producer-header {
+    background: linear-gradient(120deg, var(--mm-elevated) 0%, var(--mm-surface) 50%, var(--mm-accent-bg) 100%);
+    border-color: var(--mm-border);
+}
+
+html[data-theme] .pc-producer-info h4 {
+    color: var(--mm-text);
+}
+html[data-theme] .pc-producer-info span {
+    color: var(--mm-text-secondary);
+}
+html[data-theme] .pc-producer-avatar {
+    border-color: var(--mm-accent);
+}
+
+/* Tabs */
+html[data-theme] .pc-tab {
+    color: var(--mm-text-secondary);
+}
+html[data-theme] .pc-tab:hover,
+html[data-theme] .pc-tab.active {
+    color: var(--mm-accent);
+    border-bottom-color: var(--mm-accent);
+}
+html[data-theme] .pc-tab-count {
+    background: var(--mm-accent-bg);
+    color: var(--mm-accent);
+}
+html[data-theme] .pc-tab.active .pc-tab-count {
+    background: var(--mm-accent);
+    color: var(--mm-accent-text);
+}
+
+/* Rows, thumbnails, badges, empty states */
+html[data-theme] .pc-row {
+    background: var(--mm-elevated);
+    border-color: var(--mm-border);
+}
+html[data-theme] .pc-row:hover {
+    background: var(--mm-accent-bg);
+    border-color: var(--mm-accent);
+    box-shadow: var(--mm-shadow);
+}
+html[data-theme] .pc-row-num {
+    color: var(--mm-text-secondary);
+    border-right-color: var(--mm-border);
+}
+html[data-theme] .pc-badge {
+    color: var(--mm-accent);
+    border-color: var(--mm-accent);
+    background: var(--mm-accent-bg);
+}
+html[data-theme] .pc-info-title {
+    color: var(--mm-text);
+}
+html[data-theme] .pc-info-type,
+html[data-theme] .pc-info-meta {
+    color: var(--mm-text-secondary);
+}
+html[data-theme] .pc-meta-chip {
+    background: var(--mm-elevated);
+    border-color: var(--mm-border);
+    color: var(--mm-text-secondary);
+}
+html[data-theme] .pc-meta-chip i {
+    color: var(--mm-accent);
+}
+html[data-theme] .pc-empty {
+    color: var(--mm-text-secondary);
+}
+html[data-theme] .pc-empty i {
+    color: var(--mm-accent);
+}
+html[data-theme] .pc-pagination .page-link {
+    background: var(--mm-surface);
+    color: var(--mm-text-secondary);
+    border-color: var(--mm-border);
+}
+html[data-theme] .pc-pagination .active .page-link {
+    background: var(--mm-accent);
+    color: var(--mm-accent-text);
+    border-color: var(--mm-accent);
+}
+
+/* --------------------------------------------------------------------------
+   12. PRINT — always use the editorial (light) palette
+   -------------------------------------------------------------------------- */
+@media print {
+    :root, [data-theme="dark"], [data-theme="light"] {
+        --mm-bg: #FFFFFF;
+        --mm-surface: #FFFFFF;
+        --mm-elevated: #FFFFFF;
+        --mm-text: #242321;
+        --mm-text-secondary: #68665F;
+        --mm-border: #E5E2DA;
+        --mm-accent: #A98224;
+        --mm-accent-text: #242321;
+        --mm-shadow: none;
+    }
+    .theme-switcher { display: none !important; }
+}

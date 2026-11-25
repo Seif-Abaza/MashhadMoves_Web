@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// Typography scale: elegant headings, neutral body, compact captions.
 /// Arabic and Latin share the same metric-friendly stack (no decorative body font).
 abstract final class AppTypography {
-  static const String fontFamily = 'Inter';
+  static const String fontFamily = 'Cairo';
   static const List<String> fontFamilyFallback = <String>[
     'Cairo',
     'Noto Sans Arabic',
@@ -18,15 +19,17 @@ abstract final class AppTypography {
     double height = 1.25,
     double letterSpacing = 0,
   }) {
-    return TextStyle(
-      fontFamily: fontFamily,
-      fontFamilyFallback: fontFamilyFallback,
-      fontSize: size,
-      fontWeight: weight,
-      color: color,
-      height: height,
-      letterSpacing: letterSpacing,
-      locale: const Locale('en'),
+    return GoogleFonts.cairo(
+      textStyle: TextStyle(
+        fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        height: height,
+        letterSpacing: letterSpacing,
+        locale: const Locale('ar'),
+      ),
     );
   }
 

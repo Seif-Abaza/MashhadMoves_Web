@@ -1,3 +1,27 @@
+# Star Short Move — documentation
+
+## Architecture decisions
+
+Decisions are recorded in [`docs/decisions/`](docs/decisions/). Read them before
+changing the affected subsystem — they explain *why*, including rejected alternatives.
+
+- [ADR-001 — Clone live platform data into the local instance](docs/decisions/ADR-001-clone-live-data-into-local.md)
+- [ADR-002 — Access Control with role permissions and a protected Owner role](docs/decisions/ADR-002-access-control-model.md)
+- [ADR-003 — Match the live admin sidebar by extracting the rendered DOM](docs/decisions/ADR-003-sidebar-parity-via-dom-extraction.md)
+- [ADR-004 — Expose only the API on the machine's LAN IP](docs/decisions/ADR-004-lan-only-api-exposure.md)
+- [ADR-005 — Expose client connection endpoints through `general_setting`](docs/decisions/ADR-005-client-endpoints-in-api-response.md)
+- [ADR-006 — Derive per-asset HLS keys from one master keyring](docs/decisions/ADR-006-derived-hls-keys.md)
+- [ADR-007 — Accept pre-built m3u8 from the desktop app without transcoding](docs/decisions/ADR-007-external-m3u8-ingest.md)
+- [ADR-008 — nginx is authoritative for IPFS gateway CORS/Range policy](docs/decisions/ADR-008-ipfs-gateway-cors.md)
+
+## Session records
+
+- [Session record — 2026-11-21 → 2026-11-22](docs/session-2026-11-21-to-22.md) — what changed, verification results, gotchas, outstanding work.
+
+See also `INSTALLATION_REPORT.md` for the original environment/install notes.
+
+---
+
 # Changelog
 
 ## **v2.0 - 27 March 2026**

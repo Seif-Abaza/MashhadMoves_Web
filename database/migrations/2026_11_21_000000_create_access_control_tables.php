@@ -8,16 +8,19 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasColumn('tbl_admin', 'role_id')) {
-            Schema::table('tbl_admin', function (Blueprint $table) {
-                $table->unsignedInteger('role_id')->default(0)->after('id');
-                $table->index('role_id');
-            });
-        }
-        if (! Schema::hasColumn('tbl_admin', 'last_login_at')) {
-            Schema::table('tbl_admin', function (Blueprint $table) {
-                $table->timestamp('last_login_at')->nullable()->after('status');
-            });
+        // A package-only test database has no host tables; skip those alters.
+        if (Schema::hasTable('tbl_admin')) {
+            if (! Schema::hasColumn('tbl_admin', 'role_id')) {
+                Schema::table('tbl_admin', function (Blueprint $table) {
+                    $table->unsignedInteger('role_id')->default(0)->after('id');
+                    $table->index('role_id');
+                });
+            }
+            if (! Schema::hasColumn('tbl_admin', 'last_login_at')) {
+                Schema::table('tbl_admin', function (Blueprint $table) {
+                    $table->timestamp('last_login_at')->nullable()->after('status');
+                });
+            }
         }
 
         if (! Schema::hasTable('tbl_admin_role')) {
@@ -57,8 +60,10 @@ return new class extends Migration
     {
         Schema::dropIfExists('tbl_admin_role_permission');
         Schema::dropIfExists('tbl_admin_role');
-        Schema::table('tbl_admin', function (Blueprint $table) {
-            $table->dropColumn(['role_id', 'last_login_at']);
-        });
+        if (Schema::hasTable('tbl_admin')) {
+            Schema::table('tbl_admin', function (Blueprint $table) {
+                $table->dropColumn(['role_id', 'last_login_at']);
+            });
+        }
     }
 };

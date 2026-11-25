@@ -25,19 +25,16 @@ final class VpMeta implements ValidationRule
         $json = IpfsM3u8Playlist::textContents($value);
         if ($json === '') {
             $fail('The '.$label.' is empty or could not be read.');
-
             return;
         }
         if (strlen($json) > self::MAX_BYTES) {
             $fail('The '.$label.' must not exceed 512 KB.');
-
             return;
         }
 
         $meta = json_decode($json, true);
         if (json_last_error() !== JSON_ERROR_NONE || ! is_array($meta)) {
             $fail('The '.$label.' is not valid JSON.');
-
             return;
         }
 
@@ -49,7 +46,6 @@ final class VpMeta implements ValidationRule
         }
         if ($issues !== []) {
             $fail('The '.$label.' is invalid: '.implode('; ', $issues).'.');
-
             return;
         }
 

@@ -57,6 +57,54 @@ class NotificationController extends Controller
             return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
         }
     }
+    /** Header bell: latest admin notifications + unread count. */
+    public function dropdown()
+    {
+        try {
+            $notifications = Notification::forAppUsers()
+                ->latest()
+                ->limit(10)
+                ->get(['id', 'title', 'message', 'type', 'is_read', 'created_at']);
+
+            return response()->json([
+                'status' => 200,
+                'unread' => Notification::forAppUsers()->where('is_read', 0)->count(),
+                'notifications' => $notifications->map(fn (Notification $n) => [
+                    'id' => $n->id,
+                    'title' => $n->title,
+                    'message' => $n->message,
+                    'type' => $n->type,
+                    'is_read' => (int) $n->is_read,
+                    'time' => $n->created_at?->diffForHumans(),
+                ])->all(),
+            ]);
+        } catch (Exception $e) {
+            return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
+        }
+    }
+
+    public function markRead(int $id)
+    {
+        try {
+            Notification::forAppUsers()->where('id', $id)->update(['is_read' => 1]);
+
+            return response()->json(['status' => 200, 'success' => __('label.notification_marked_read')]);
+        } catch (Exception $e) {
+            return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
+        }
+    }
+
+    public function markAllRead()
+    {
+        try {
+            Notification::forAppUsers()->where('is_read', 0)->update(['is_read' => 1]);
+
+            return response()->json(['status' => 200, 'success' => __('label.notifications_marked_read')]);
+        } catch (Exception $e) {
+            return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
+        }
+    }
+
     public function store(Request $request)
     {
         try {

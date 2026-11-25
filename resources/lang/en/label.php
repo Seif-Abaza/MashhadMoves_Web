@@ -806,7 +806,6 @@ return [
     'reviews' => 'Reviews',
     'reviews_ratings' => 'Reviews & Ratings',
     'total_reviews' => 'Total Reviews',
-    'pending' => 'Pending',
     'approved' => 'Approved',
     'rejected' => 'Rejected',
     'approve' => 'Approve',
@@ -959,4 +958,13 @@ return [
     'movie_rejected_message' => 'Your movie ":name" has been rejected. Please follow up with the administration.',
     'mark_as_read' => 'Mark as read',
     'mark_all_as_read' => 'Mark all as read',
+
+    // Approval notifications / header bell
+    'all_approval' => 'All Approval',
+    'mark_all_read' => 'Mark all read',
+    'loading' => 'Loading…',
+    'view_all_notifications' => 'View all notifications',
+    'notification_marked_read' => 'Notification marked as read.',
+    'notifications_marked_read' => 'All notifications marked as read.',
+    'movie_approved_message' => 'Your movie ":name" has been approved and is now visible.',
 ];

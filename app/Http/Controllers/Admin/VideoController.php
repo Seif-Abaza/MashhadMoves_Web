@@ -57,7 +57,7 @@ class VideoController extends Controller
                 $input_search   = $request['input_search'];
                 $input_rent     = $request['input_rent'];
                 $input_premium  = $request['input_premium'];
-                $input_status   = $request['input_status'];
+                $input_approval = $request['input_approval'];
                 $input_producer = $request['input_producer'];
 
                 $columns = ['id', 'type_id', 'video_type', 'producer_id', 'name', 'thumbnail', 'landscape', 'storage_type', 'is_premium', 'is_rent', 'avg_rating', 'total_review', 'total_view', 'total_like', 'release_date', 'status', 'approval', 'created_at', 'video_storage_type', 'video_upload_type', 'video_320'];
@@ -80,10 +80,15 @@ class VideoController extends Controller
                 if ($input_premium !== null && $input_premium !== 'all') {
                     $query->where('is_premium', $input_premium);
                 }
-                if ($input_status !== null && $input_status !== 'all') {
-                    $query->where('status', $input_status);
+                if ($input_approval !== null && $input_approval !== 'all') {
+                    $query->where('approval', $input_approval);
                 }
-                $data = $query->with('producer')->orderBy('status', 'desc')->latest();
+                // Pending approval first, then rejected, then approved; newest first inside each bucket.
+                $data = $query->with('producer')
+                    ->orderByRaw('CASE WHEN approval = '.Video::APPROVAL_PENDING.' THEN 0 ELSE 1 END')
+                    ->orderBy('approval', 'asc')
+                    ->orderBy('status', 'desc')
+                    ->orderBy('created_at', 'desc');
 
                 return DataTables()::of($data)
                     ->addIndexColumn()
@@ -120,13 +125,14 @@ class VideoController extends Controller
                         $badge = view('admin.video.approval_badge', ['approval' => $row->approval])->render();
                         $buttons = '<div class="d-flex justify-content-center mt-1" style="gap:6px;">';
                         if (in_array((int) $row->approval, [Video::APPROVAL_PENDING, Video::APPROVAL_REJECTED], true)) {
-                            $buttons .= '<button type="button" class="edit-delete-btn" title="' . __('label.approve') . '" onclick="approve_movie(' . $row->id . ')"><i class="fa-solid fa-check fa-xl text-success"></i></button>';
+                            $buttons .= '<button type="button" class="approval-reject-btn" title="' . __('label.approve') . '" onclick="approve_movie(' . $row->id . ')"><i class="fa-solid fa-check fa-xl text-success"></i></button>';
                         }
                         if (in_array((int) $row->approval, [Video::APPROVAL_PENDING, Video::APPROVAL_APPROVED], true)) {
-                            $buttons .= '<button type="button" class="edit-delete-btn" title="' . __('label.reject') . '" onclick="reject_movie(' . $row->id . ')"><i class="fa-solid fa-xmark fa-xl text-warning"></i></button>';
+                            $buttons .= '<button type="button" class="approval-reject-btn" title="' . __('label.reject') . '" onclick="reject_movie(' . $row->id . ')"><i class="fa-solid fa-xmark fa-xl text-warning"></i></button>';
                         }
                         $buttons .= '</div>';
-                        return $badge . $buttons;
+                        $row = '<div class="d-flex flex-column" style="gap:4px;">' . $badge . $buttons . '</div>';
+                        return $row;
                     })
                     ->addColumn('status', function ($row) {
                         if ((int) $row->approval !== Video::APPROVAL_APPROVED) {
@@ -946,7 +952,10 @@ class VideoController extends Controller
                 return response()->json(['status' => 400, 'errors' => __('label.invalid_action')]);
             }
 
-            $video->update(['approval' => Video::APPROVAL_APPROVED, 'status' => 1]);
+            DB::transaction(function () use ($video) {
+                $video->update(['approval' => Video::APPROVAL_APPROVED, 'status' => 1]);
+                $this->notifyApproval($video, true);
+            });
 
             return response()->json(['status' => 200, 'success' => __('label.movie_approved')]);
         } catch (Exception $e) {
@@ -966,18 +975,7 @@ class VideoController extends Controller
 
             DB::transaction(function () use ($video) {
                 $video->update(['approval' => Video::APPROVAL_REJECTED, 'status' => 0]);
-
-                if ($video->producer_id) {
-                    Notification::create([
-                        'title'        => __('label.movie_rejected'),
-                        'message'      => __('label.movie_rejected_message', ['name' => $video->name]),
-                        'storage_type' => 1,
-                        'image'        => '',
-                        'status'       => 1,
-                        'producer_id'  => $video->producer_id,
-                        'is_read'      => 0,
-                    ]);
-                }
+                $this->notifyApproval($video, false);
             });
 
             return response()->json(['status' => 200, 'success' => __('label.movie_rejected')]);
@@ -985,6 +983,37 @@ class VideoController extends Controller
             return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
         }
     }
+    /**
+     * Record approval decisions as notifications. Configurable through the
+     * 'movie_approval' row in tbl_notification_configuration. Admin rows use
+     * producer_id = 0 so they appear in the header bell; the producer (when
+     * linked) receives its own copy. No external push service is called here.
+     */
+    private function notifyApproval(Video $video, bool $approved): void
+    {
+        $config = $this->common->NotificationConfiguration('movie_approval');
+        if (! $config || (int) $config['status'] !== 1 || (int) $config['send_notification'] !== 1) {
+            return;
+        }
+
+        $title = $approved ? __('label.movie_approved') : __('label.movie_rejected');
+        $messageKey = $approved ? 'label.movie_approved_message' : 'label.movie_rejected_message';
+        $attributes = [
+            'type'         => 'movie_approval',
+            'title'        => $title,
+            'message'      => __($messageKey, ['name' => $video->name]),
+            'storage_type' => 1,
+            'image'        => '',
+            'status'       => 1,
+            'is_read'      => 0,
+        ];
+
+        Notification::create($attributes + ['producer_id' => 0]);
+        if ($video->producer_id) {
+            Notification::create($attributes + ['producer_id' => (int) $video->producer_id]);
+        }
+    }
+
     public function videoReleases(Request $request)
     {
         try {

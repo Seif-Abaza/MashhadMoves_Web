@@ -46,6 +46,26 @@ void main() {
       expect(scale, 2.0);
     });
 
+    testWidgets('design units compensate for a 2x TV pixel ratio',
+        (WidgetTester tester) async {
+      double? scale;
+      double? title;
+      await tester.pumpWidget(MediaQuery(
+        data: const MediaQueryData(
+          size: Size(960, 540),
+          devicePixelRatio: 2,
+        ),
+        child: Builder(builder: (BuildContext context) {
+          scale = TvTokens.scale(context);
+          title = TvTokens.px(context, TvTokens.titleSize);
+          return const SizedBox.shrink();
+        }),
+      ));
+      // 1920 physical pixels at 2x => one design pixel is half a dp.
+      expect(scale, 0.5);
+      expect(title, TvTokens.titleSize / 2);
+    });
+
     test('HLS content is detected from extension or IPFS URL', () {
       const TvMedia hls = TvMedia(
         id: 2,

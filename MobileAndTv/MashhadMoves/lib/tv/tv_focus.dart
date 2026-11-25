@@ -15,6 +15,9 @@ class TvFocusable extends StatefulWidget {
     this.enabled = true,
     this.autofocus = false,
     this.focusNode,
+    this.focusScale = 1.03,
+    this.onFocusChange,
+    this.onKeyEvent,
   });
 
   final Widget child;
@@ -23,6 +26,15 @@ class TvFocusable extends StatefulWidget {
   final bool enabled;
   final bool autofocus;
   final FocusNode? focusNode;
+
+  /// Scale applied while focused. Sidebars usually pass 1.0 to avoid jitter.
+  final double focusScale;
+
+  /// Notifies callers when focus enters or leaves this target.
+  final ValueChanged<bool>? onFocusChange;
+
+  /// Lets composite targets (for example a hero carousel) consume D-pad keys.
+  final KeyEventResult Function(FocusNode node, KeyEvent event)? onKeyEvent;
 
   @override
   State<TvFocusable> createState() => _TvFocusableState();
@@ -41,7 +53,21 @@ class _TvFocusableState extends State<TvFocusable> {
 
   void _onFocusChanged() {
     if (!mounted) return;
-    setState(() => _focused = _node.hasFocus);
+    final bool focused = _node.hasFocus;
+    setState(() => _focused = focused);
+    widget.onFocusChange?.call(focused);
+    if (focused) {
+      // Keep the focused card visible inside horizontal carousels.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_node.hasFocus) return;
+        Scrollable.ensureVisible(
+          context,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+        );
+      });
+    }
   }
 
   @override
@@ -62,6 +88,8 @@ class _TvFocusableState extends State<TvFocusable> {
       focusNode: _node,
       autofocus: widget.autofocus,
       onKeyEvent: (FocusNode node, KeyEvent event) {
+        final KeyEventResult? custom = widget.onKeyEvent?.call(node, event);
+        if (custom == KeyEventResult.handled) return KeyEventResult.handled;
         if (event is! KeyDownEvent) return KeyEventResult.ignored;
         if (event.logicalKey == LogicalKeyboardKey.select ||
             event.logicalKey == LogicalKeyboardKey.enter ||
@@ -74,7 +102,7 @@ class _TvFocusableState extends State<TvFocusable> {
       child: GestureDetector(
         onTap: widget.enabled ? widget.onSelect : null,
         child: AnimatedScale(
-          scale: _focused ? 1.03 : 1.0,
+          scale: _focused ? widget.focusScale : 1.0,
           duration: const Duration(milliseconds: 160),
           curve: Curves.easeOut,
           child: AnimatedContainer(

@@ -415,12 +415,12 @@ class HomeController extends Controller
             $payment_type   = (int)($request['payment_type'] ?? 0); // 0=Online, 1=Wallet
 
             if ($video_type == 1) {
-                $Rent_Video = Video::where('id', $video_id)->where('video_type', 1)->where('status', 1)->where('is_rent', 1)->first();
+                $Rent_Video = Video::where('id', $video_id)->where('video_type', 1)->where('approval', 1)->where('status', 1)->where('is_rent', 1)->first();
             } else if ($video_type == 2) {
                 $Rent_Video = TVShow::where('id', $video_id)->where('video_type', 2)->where('status', 1)->where('is_rent', 1)->first();
             } else if ($video_type == 5 || $video_type == 6 || $video_type == 7) {
                 if ($sub_video_type == 1) {
-                    $Rent_Video = Video::where('id', $video_id)->where('video_type', $video_type)->where('status', 1)->where('is_rent', 1)->first();
+                    $Rent_Video = Video::where('id', $video_id)->where('video_type', $video_type)->where('approval', 1)->where('status', 1)->where('is_rent', 1)->first();
                 } else if ($sub_video_type == 2) {
                     $Rent_Video = TVShow::where('id', $video_id)->where('video_type', $video_type)->where('status', 1)->where('is_rent', 1)->first();
                 }
@@ -724,12 +724,12 @@ class HomeController extends Controller
                 // ── Rent Video ───────────────────────────────────────
                 $Rent_Video = null;
                 if ($request['video_type'] == 1) {
-                    $Rent_Video = Video::where('id', $request['video_id'])->where('video_type', 1)->where('status', 1)->where('is_rent', 1)->first();
+                    $Rent_Video = Video::where('id', $request['video_id'])->where('video_type', 1)->where('approval', 1)->where('status', 1)->where('is_rent', 1)->first();
                 } elseif ($request['video_type'] == 2) {
                     $Rent_Video = TVShow::where('id', $request['video_id'])->where('video_type', 2)->where('status', 1)->where('is_rent', 1)->first();
                 } elseif (in_array((int)$request['video_type'], [5, 6, 7])) {
                     if ($request['sub_video_type'] == 1) {
-                        $Rent_Video = Video::where('id', $request['video_id'])->where('video_type', $request['video_type'])->where('status', 1)->where('is_rent', 1)->first();
+                        $Rent_Video = Video::where('id', $request['video_id'])->where('video_type', $request['video_type'])->where('approval', 1)->where('status', 1)->where('is_rent', 1)->first();
                     } elseif ($request['sub_video_type'] == 2) {
                         $Rent_Video = TVShow::where('id', $request['video_id'])->where('video_type', $request['video_type'])->where('status', 1)->where('is_rent', 1)->first();
                     }
@@ -799,7 +799,7 @@ class HomeController extends Controller
                             $video_ids[$value['video_id']] = $value['created_at'];
                         }
                     }
-                    $data = Video::whereIn('id', array_keys($video_ids))->where('status', 1)->orderBy('id', 'desc');
+                    $data = Video::whereIn('id', array_keys($video_ids))->where('approval', 1)->where('status', 1)->orderBy('id', 'desc');
                 } else if ($type == 2) {
 
                     foreach ($Rent_Data as $key => $value) {
@@ -858,7 +858,7 @@ class HomeController extends Controller
                     }
                 }
 
-                $video_data = Video::whereIn('id', array_keys($video_ids))->where('status', 1)->orderBy('id', 'desc')->get();
+                $video_data = Video::whereIn('id', array_keys($video_ids))->where('approval', 1)->where('status', 1)->orderBy('id', 'desc')->get();
                 $tvshow_data = TVShow::whereIn('id', array_keys($tvshow_ids))->where('status', 1)->orderBy('id', 'desc')->get();
 
                 $this->common->add_url_to_array(1, $video_data);
@@ -950,7 +950,7 @@ class HomeController extends Controller
                 if ($user_parent_control_status == 1) {
 
                     if ($type == 1) {
-                        $data = Video::where('is_rent', 1)->where('video_type', 7)->where('status', 1)->orderBy('id', 'desc');
+                        $data = Video::where('is_rent', 1)->where('video_type', 7)->where('approval', 1)->where('status', 1)->orderBy('id', 'desc');
                     } else if ($type == 2) {
                         $data = TVShow::where('is_rent', 1)->where('video_type', 7)->where('status', 1)->orderBy('id', 'desc');
                     } else {
@@ -959,7 +959,7 @@ class HomeController extends Controller
                 } else {
 
                     if ($type == 1) {
-                        $data = Video::where('is_rent', 1)->whereIn('video_type', [1, 6, 7])->where('status', 1)->orderBy('id', 'desc');
+                        $data = Video::where('is_rent', 1)->whereIn('video_type', [1, 6, 7])->where('approval', 1)->where('status', 1)->orderBy('id', 'desc');
                     } else if ($type == 2) {
                         $data = TVShow::where('is_rent', 1)->whereIn('video_type', [2, 6, 7])->where('status', 1)->orderBy('id', 'desc');
                     } else {
@@ -1003,10 +1003,10 @@ class HomeController extends Controller
                 // Check Parent Control
                 $user_parent_control_status = $this->common->check_user_parent_control_status($user_id, $device_id);
                 if ($user_parent_control_status == 1) {
-                    $video_data = Video::where('is_rent', 1)->where('video_type', 7)->where('status', 1)->orderBy('id', 'desc')->get();
+                    $video_data = Video::where('is_rent', 1)->where('video_type', 7)->where('approval', 1)->where('status', 1)->orderBy('id', 'desc')->get();
                     $tvshow_data = TVShow::where('is_rent', 1)->where('video_type', 7)->where('status', 1)->orderBy('id', 'desc')->get();
                 } else {
-                    $video_data = Video::where('is_rent', 1)->whereIn('video_type', [1, 6, 7])->where('status', 1)->orderBy('id', 'desc')->get();
+                    $video_data = Video::where('is_rent', 1)->whereIn('video_type', [1, 6, 7])->where('approval', 1)->where('status', 1)->orderBy('id', 'desc')->get();
                     $tvshow_data = TVShow::where('is_rent', 1)->whereIn('video_type', [2, 6, 7])->where('status', 1)->orderBy('id', 'desc')->get();
                 }
 
@@ -1115,7 +1115,7 @@ class HomeController extends Controller
 
                     if ($banner_data[$i]['video_type'] == 1) {
 
-                        $data = Video::where('video_type', 1)->where('id', $banner_data[$i]['video_id'])->where('status', 1)->first();
+                        $data = Video::where('video_type', 1)->where('id', $banner_data[$i]['video_id'])->where('approval', 1)->where('status', 1)->first();
                         if ($data != null && isset($data)) {
 
                             $this->common->add_url_to_array(1, array($data));
@@ -1153,7 +1153,7 @@ class HomeController extends Controller
 
                         if ($banner_data[$i]['subvideo_type'] == 1) {
 
-                            $data = Video::where('video_type', $banner_data[$i]['video_type'])->where('id', $banner_data[$i]['video_id'])->where('status', 1)->first();
+                            $data = Video::where('video_type', $banner_data[$i]['video_type'])->where('id', $banner_data[$i]['video_id'])->where('approval', 1)->where('status', 1)->first();
                             if ($data != null && isset($data)) {
 
                                 $this->common->add_url_to_array(1, array($data));
@@ -1274,7 +1274,7 @@ class HomeController extends Controller
                                 $vt  = $data[$i]['video_type'];
                                 $svt = $data[$i]['sub_video_type'];
                                 if ($vt == 1 || (in_array($vt, [5, 6, 7]) && $svt == 1)) {
-                                    $ai_ids = Video::where('video_type', $vt)->where('status', 1)
+                                    $ai_ids = Video::where('video_type', $vt)->where('approval', 1)->where('status', 1)
                                         ->where(function ($q) use ($ai_cat_ids) {
                                             foreach ($ai_cat_ids as $cid) {
                                                 $q->orWhereRaw("FIND_IN_SET(?, category_id)", [(int)$cid]);
@@ -1371,7 +1371,7 @@ class HomeController extends Controller
 
                                 if ($watched_data[$j]['video_type'] == 1) {
 
-                                    $content_data = Video::where('id', $watched_data[$j]['video_id'])->where('status', 1)->where('video_type', 1)->first();
+                                    $content_data = Video::where('id', $watched_data[$j]['video_id'])->where('approval', 1)->where('status', 1)->where('video_type', 1)->first();
                                     if ($content_data != null && isset($content_data)) {
 
                                         $this->common->add_url_to_array(1, array($content_data));
@@ -1416,7 +1416,7 @@ class HomeController extends Controller
 
                                     if ($watched_data[$j]['sub_video_type'] == 1) {
 
-                                        $content_data = Video::where('id', $watched_data[$j]['video_id'])->where('status', 1)->where('video_type', $watched_data[$j]['video_type'])->first();
+                                        $content_data = Video::where('id', $watched_data[$j]['video_id'])->where('approval', 1)->where('status', 1)->where('video_type', $watched_data[$j]['video_type'])->first();
                                         if ($content_data != null && isset($content_data)) {
 
                                             $this->common->add_url_to_array(1, array($content_data));
@@ -1481,7 +1481,7 @@ class HomeController extends Controller
                             $contents_ids = explode(',', $data[$i]['content_ids']);
                             if ($type['type'] == 1 || (in_array($type['type'], [6, 7]) && $data[$i]['sub_video_type'] == 1)) {
 
-                                $content = Video::whereIn('id', $contents_ids)->where('video_type', $type['type'])->where('status', 1)->where('is_rent', 1);
+                                $content = Video::whereIn('id', $contents_ids)->where('video_type', $type['type'])->where('approval', 1)->where('status', 1)->where('is_rent', 1);
                             } else if ($type['type'] == 2 || (in_array($type['type'], [6, 7]) && $data[$i]['sub_video_type'] == 2)) {
 
                                 $content = TVShow::whereIn('id', $contents_ids)->where('video_type', $type['type'])->where('status', 1)->where('is_rent', 1);
@@ -1490,7 +1490,7 @@ class HomeController extends Controller
 
                             if ($type['type'] == 1 || (in_array($type['type'], [6, 7]) && $data[$i]['sub_video_type'] == 1)) {
 
-                                $content = Video::where('video_type', $type['type'])->where('status', 1)->where('is_rent', 1);
+                                $content = Video::where('video_type', $type['type'])->where('approval', 1)->where('status', 1)->where('is_rent', 1);
                             } else if ($type['type'] == 2 || (in_array($type['type'], [6, 7]) && $data[$i]['sub_video_type'] == 2)) {
 
                                 $content = TVShow::where('video_type', $type['type'])->where('status', 1)->where('is_rent', 1);
@@ -1631,7 +1631,7 @@ class HomeController extends Controller
                         $useVideo = ($vt == 1 || (in_array($vt, [5, 6, 7]) && $svt == 1));
                         if (!empty($ai_cat_ids)) {
                             $base = $useVideo
-                                ? Video::where('video_type', $vt)->where('status', 1)
+                                ? Video::where('video_type', $vt)->where('approval', 1)->where('status', 1)
                                 : TVShow::where('video_type', $vt)->where('status', 1);
                             $data = $base->where(function ($q) use ($ai_cat_ids) {
                                 foreach ($ai_cat_ids as $cid) {
@@ -1640,7 +1640,7 @@ class HomeController extends Controller
                             })->orderBy('total_view', 'desc');
                         } else {
                             $data = $useVideo
-                                ? Video::where('video_type', $vt)->where('status', 1)->orderBy('total_view', 'desc')
+                                ? Video::where('video_type', $vt)->where('approval', 1)->where('status', 1)->orderBy('total_view', 'desc')
                                 : TVShow::where('video_type', $vt)->where('status', 1)->orderBy('total_view', 'desc');
                         }
                     } else {
@@ -1705,7 +1705,7 @@ class HomeController extends Controller
                         $contents_ids = explode(',', $section['content_ids']);
                         if ($type['type'] == 1 || (in_array($type['type'], [6, 7]) && $section['sub_video_type'] == 1)) {
 
-                            $data = Video::whereIn('id', $contents_ids)->where('video_type', $type['type'])->where('status', 1)->where('is_rent', 1);
+                            $data = Video::whereIn('id', $contents_ids)->where('video_type', $type['type'])->where('approval', 1)->where('status', 1)->where('is_rent', 1);
                         } else if ($type['type'] == 2 || (in_array($type['type'], [6, 7]) && $section['sub_video_type'] == 2)) {
 
                             $data = TVShow::whereIn('id', $contents_ids)->where('video_type', $type['type'])->where('status', 1)->where('is_rent', 1);
@@ -1714,7 +1714,7 @@ class HomeController extends Controller
 
                         if ($type['type'] == 1 || (in_array($type['type'], [6, 7]) && $section['sub_video_type'] == 1)) {
 
-                            $data = Video::where('video_type', $type['type'])->where('status', 1)->where('is_rent', 1);
+                            $data = Video::where('video_type', $type['type'])->where('approval', 1)->where('status', 1)->where('is_rent', 1);
                         } else if ($type['type'] == 2 || (in_array($type['type'], [6, 7]) && $section['sub_video_type'] == 2)) {
 
                             $data = TVShow::where('video_type', $type['type'])->where('status', 1)->where('is_rent', 1);
@@ -1842,7 +1842,7 @@ class HomeController extends Controller
 
                         if ($data[$j]['video_type'] == 1) {
 
-                            $content_data = Video::where('id', $data[$j]['video_id'])->where('status', 1)->where('video_type', 1)->first();
+                            $content_data = Video::where('id', $data[$j]['video_id'])->where('approval', 1)->where('status', 1)->where('video_type', 1)->first();
                             if ($content_data != null && isset($content_data)) {
 
                                 $this->common->add_url_to_array(1, array($content_data));
@@ -1884,7 +1884,7 @@ class HomeController extends Controller
 
                             if ($data[$j]['sub_video_type'] == 1) {
 
-                                $content_data = Video::where('id', $data[$j]['video_id'])->where('status', 1)->where('video_type', $data[$j]['video_type'])->first();
+                                $content_data = Video::where('id', $data[$j]['video_id'])->where('approval', 1)->where('status', 1)->where('video_type', $data[$j]['video_type'])->first();
                                 if ($content_data != null && isset($content_data)) {
 
                                     $this->common->add_url_to_array(1, array($content_data));
@@ -2026,9 +2026,9 @@ class HomeController extends Controller
 
             if ($video_type == 1) {
 
-                $data = Video::where('id', $video_id)->where('video_type', $video_type)->where('type_id', $type_id)->where('status', 1)->first();
+                $data = Video::where('id', $video_id)->where('video_type', $video_type)->where('type_id', $type_id)->where('status', 1)->where('approval', 1)->first();
                 if ($data != null && isset($data)) {
-
+    
                     $this->common->add_url_to_array(1, array($data));
                     $this->common->rent_price_list(array($data));
 
@@ -2105,7 +2105,7 @@ class HomeController extends Controller
 
                 if ($sub_video_type == 1) {
 
-                    $data = Video::where('id', $video_id)->where('video_type', $video_type)->where('type_id', $type_id)->where('status', 1)->first();
+                    $data = Video::where('id', $video_id)->where('video_type', $video_type)->where('type_id', $type_id)->where('approval', 1)->where('status', 1)->first();
                     if ($data != null && isset($data)) {
 
                         $this->common->add_url_to_array(1, array($data));
@@ -2243,7 +2243,7 @@ class HomeController extends Controller
 
             if ($video_type == 1) {
 
-                $content_data = Video::where('id', $video_id)->where('video_type', $video_type)->where('type_id', $type_id)->where('status', 1)->latest()->first();
+                $content_data = Video::where('id', $video_id)->where('video_type', $video_type)->where('type_id', $type_id)->where('approval', 1)->where('status', 1)->latest()->first();
                 if ($content_data != null && isset($content_data)) {
 
                     $C_Ids = explode(',', $content_data['category_id']);
@@ -2279,7 +2279,7 @@ class HomeController extends Controller
 
                 if ($sub_video_type == 1) {
 
-                    $content_data = Video::where('id', $video_id)->where('video_type', $video_type)->where('type_id', $type_id)->where('status', 1)->latest()->first();
+                    $content_data = Video::where('id', $video_id)->where('video_type', $video_type)->where('type_id', $type_id)->where('approval', 1)->where('status', 1)->latest()->first();
                     if ($content_data != null && isset($content_data)) {
 
                         $C_Ids = explode(',', $content_data['category_id']);
@@ -2440,11 +2440,11 @@ class HomeController extends Controller
             $user_parent_control_status = $this->common->check_user_parent_control_status($user_id, $device_id);
             if ($user_parent_control_status == 1) {
 
-                $video_data = Video::where('status', 1)->where('video_type', 7)->whereRaw("FIND_IN_SET('$category_id', category_id)")->latest()->get();
+                $video_data = Video::where('status', 1)->where('approval', 1)->where('video_type', 7)->whereRaw("FIND_IN_SET('$category_id', category_id)")->latest()->get();
                 $tvshow_data = TVShow::where('status', 1)->where('video_type', 7)->whereRaw("FIND_IN_SET('$category_id', category_id)")->latest()->get();
             } else {
 
-                $video_data = Video::where('status', 1)->whereIn('video_type', [1, 6, 7])->whereRaw("FIND_IN_SET('$category_id', category_id)")->latest()->get();
+                $video_data = Video::where('status', 1)->where('approval', 1)->whereIn('video_type', [1, 6, 7])->whereRaw("FIND_IN_SET('$category_id', category_id)")->latest()->get();
                 $tvshow_data = TVShow::where('status', 1)->whereIn('video_type', [2, 6, 7])->whereRaw("FIND_IN_SET('$category_id', category_id)")->latest()->get();
             }
 
@@ -2527,11 +2527,11 @@ class HomeController extends Controller
             $user_parent_control_status = $this->common->check_user_parent_control_status($user_id, $device_id);
             if ($user_parent_control_status == 1) {
 
-                $video_data = Video::where('status', 1)->where('video_type', 7)->whereRaw("FIND_IN_SET('$language_id', language_id)")->latest()->get();
+                $video_data = Video::where('status', 1)->where('approval', 1)->where('video_type', 7)->whereRaw("FIND_IN_SET('$language_id', language_id)")->latest()->get();
                 $tvshow_data = TVShow::where('status', 1)->where('video_type', 7)->whereRaw("FIND_IN_SET('$language_id', language_id)")->latest()->get();
             } else {
 
-                $video_data = Video::where('status', 1)->whereIn('video_type', [1, 6, 7])->whereRaw("FIND_IN_SET('$language_id', language_id)")->latest()->get();
+                $video_data = Video::where('status', 1)->where('approval', 1)->whereIn('video_type', [1, 6, 7])->whereRaw("FIND_IN_SET('$language_id', language_id)")->latest()->get();
                 $tvshow_data = TVShow::where('status', 1)->whereIn('video_type', [2, 6, 7])->whereRaw("FIND_IN_SET('$language_id', language_id)")->latest()->get();
             }
 
@@ -2615,11 +2615,11 @@ class HomeController extends Controller
             $user_parent_control_status = $this->common->check_user_parent_control_status($user_id, $device_id);
             if ($user_parent_control_status == 1) {
 
-                $video_data = Video::where('status', 1)->where('video_type', 7)->whereRaw("FIND_IN_SET('$cast_id', cast_id)")->latest()->get();
+                $video_data = Video::where('status', 1)->where('approval', 1)->where('video_type', 7)->whereRaw("FIND_IN_SET('$cast_id', cast_id)")->latest()->get();
                 $tvshow_data = TVShow::where('status', 1)->where('video_type', 7)->whereRaw("FIND_IN_SET('$cast_id', cast_id)")->latest()->get();
             } else {
 
-                $video_data = Video::where('status', 1)->whereIn('video_type', [1, 6, 7])->whereRaw("FIND_IN_SET('$cast_id', cast_id)")->latest()->get();
+                $video_data = Video::where('status', 1)->where('approval', 1)->whereIn('video_type', [1, 6, 7])->whereRaw("FIND_IN_SET('$cast_id', cast_id)")->latest()->get();
                 $tvshow_data = TVShow::where('status', 1)->whereIn('video_type', [2, 6, 7])->whereRaw("FIND_IN_SET('$cast_id', cast_id)")->latest()->get();
             }
 
@@ -3036,7 +3036,7 @@ class HomeController extends Controller
 
                 if ($value['video_type'] == 1) {
 
-                    $Video = Video::where('id', $value['video_id'])->where('video_type', 1)->where('status', 1)->first();
+                    $Video = Video::where('id', $value['video_id'])->where('video_type', 1)->where('approval', 1)->where('status', 1)->first();
                     if ($Video != null && isset($Video)) {
 
                         $this->common->add_url_to_array(1, array($Video));
@@ -3068,7 +3068,7 @@ class HomeController extends Controller
 
                     if ($value['sub_video_type'] == 1) {
 
-                        $Video = Video::where('id', $value['video_id'])->where('status', 1)->where('video_type', $value['video_type'])->first();
+                        $Video = Video::where('id', $value['video_id'])->where('approval', 1)->where('status', 1)->where('video_type', $value['video_type'])->first();
                         if ($Video != null && isset($Video)) {
 
                             $this->common->add_url_to_array(1, array($Video));
@@ -3541,7 +3541,7 @@ class HomeController extends Controller
 
                     if ($data[$j]['video_type'] == 1) {
 
-                        $content_data = Video::where('id', $data[$j]['video_id'])->where('status', 1)->where('video_type', 1)->first();
+                        $content_data = Video::where('id', $data[$j]['video_id'])->where('approval', 1)->where('status', 1)->where('video_type', 1)->first();
                         if ($content_data != null && isset($content_data)) {
 
                             $this->common->add_url_to_array(1, array($content_data));
@@ -3587,7 +3587,7 @@ class HomeController extends Controller
 
                         if ($data[$j]['sub_video_type'] == 1) {
 
-                            $content_data = Video::where('id', $data[$j]['video_id'])->where('status', 1)->where('video_type', $data[$j]['video_type'])->first();
+                            $content_data = Video::where('id', $data[$j]['video_id'])->where('approval', 1)->where('status', 1)->where('video_type', $data[$j]['video_type'])->first();
                             if ($content_data != null && isset($content_data)) {
 
                                 $this->common->add_url_to_array(1, array($content_data));
@@ -4035,12 +4035,12 @@ class HomeController extends Controller
             $review_text     = $request['review_text'] ?? '';
 
             if ($video_type == 1) {
-                $content = Video::where('id', $video_id)->where('status', 1)->first();
+                $content = Video::where('id', $video_id)->where('approval', 1)->where('status', 1)->first();
             } elseif ($video_type == 2) {
                 $content = TVShow::where('id', $video_id)->where('status', 1)->first();
             } elseif ($video_type == 6 || $video_type == 7) {
                 if ($sub_video_type == 1) {
-                    $content = Video::where('id', $video_id)->where('status', 1)->first();
+                    $content = Video::where('id', $video_id)->where('approval', 1)->where('status', 1)->first();
                 } elseif ($sub_video_type == 2) {
                     $content = TVShow::where('id', $video_id)->where('status', 1)->first();
                 }

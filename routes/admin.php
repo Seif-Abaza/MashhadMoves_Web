@@ -150,6 +150,9 @@ Route::group(['middleware' => 'installation'], function () {
         Route::get('shorts-episode/status', [ShortsController::class, 'ShortsEpisodeStatus'])->name('shorts.episode.status');
         // Notification
         Route::resource('notification', NotificationController::class)->only(['index', 'store']);
+        Route::get('notifications/dropdown', [NotificationController::class, 'dropdown'])->name('notification.dropdown');
+        Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notification.read-all');
+        Route::post('notifications/read/{id}', [NotificationController::class, 'markRead'])->name('notification.read');
         // Reviews & Ratings
         Route::get('reviews', [ReviewController::class, 'index'])->name('reviews.index');
         // Referral & Earn

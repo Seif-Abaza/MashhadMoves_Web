@@ -24,6 +24,7 @@ import '../provider/connectivityprovider.dart';
 import '../provider/playerprovider.dart';
 import '../routes/routes_constant.dart';
 import '../tv/tv_playback_controls.dart';
+import '../tv/tv_player_keys.dart';
 import '../utils/color.dart';
 import '../utils/constant.dart';
 import '../utils/playbacksource.dart';
@@ -1425,6 +1426,38 @@ class _PlayerVideoState extends State<PlayerVideo>
                 kIsWeb || Constant.isTV
                 ? (node, event) {
                     if (event is! KeyDownEvent) return KeyEventResult.ignored;
+
+                    // TV remotes: OK toggles playback, arrows seek, back exits.
+                    if (Constant.isTV) {
+                      final TvPlayerAction? action =
+                          tvPlayerActionFor(event.logicalKey);
+                      if (action == null) return KeyEventResult.ignored;
+                      if (action == TvPlayerAction.back) {
+                        onBackPressed(false);
+                        return KeyEventResult.handled;
+                      }
+                      if (!_isControllerReady || !_shouldShowContentVideo) {
+                        return KeyEventResult.ignored;
+                      }
+                      switch (action) {
+                        case TvPlayerAction.togglePlayPause:
+                          playPausePlayer(
+                            !_videoPlayerController.value.isPlaying,
+                          );
+                          break;
+                        case TvPlayerAction.seekForward:
+                          _seekForward();
+                          break;
+                        case TvPlayerAction.seekBackward:
+                          _seekBackward();
+                          break;
+                        case TvPlayerAction.back:
+                          break;
+                      }
+                      _showControlsAnimated();
+                      return KeyEventResult.handled;
+                    }
+
                     // Space = play/pause
                     if (event.logicalKey == LogicalKeyboardKey.space) {
                       if (!_isControllerReady || !_shouldShowContentVideo) {
@@ -1676,6 +1709,7 @@ class _PlayerVideoState extends State<PlayerVideo>
 
                           // TV remote playback bar (D-pad seek, OK play/pause).
                           if (Constant.isTV &&
+                              _showControls &&
                               _isControllerReady &&
                               !_hasPlaybackError)
                             Positioned(

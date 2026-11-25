@@ -18,7 +18,7 @@ use App\Http\Controllers\Api\Producer\VideoController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::group(['middleware' => 'apipurchasecode'], function () {
+Route::group(['middleware' => ['api.baseurl', 'apipurchasecode']], function () {
     Route::group(['middleware' => 'apiauthtoken'], function () {
 
         // ---------------- UsersController ----------------

@@ -24,7 +24,7 @@
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <i class="fa-solid fa-bell"></i>{{ __('label.notifications') }}
                     @if($data->total() > 0)
-                        <button type="button" class="btn btn-sm btn-primary" onclick="read_all_notifications()">{{ __('label.mark_all_as_read') }}</button>
+                        <button type="button" class="btn btn-default mw-120" onclick="read_all_notifications()">{{ __('label.mark_all_as_read') }}</button>
                     @endif
                 </div>
                 <div class="card-body">

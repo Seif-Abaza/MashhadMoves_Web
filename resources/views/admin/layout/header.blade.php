@@ -26,6 +26,21 @@
             </div>
         @endif
 
+        <!-- Theme Switcher -->
+        <div class="theme-switcher" role="group" aria-label="Dashboard theme">
+            <button type="button" data-theme-set="light" aria-pressed="false" title="Light Mode" aria-label="Light Mode">
+                <span class="theme-icon" aria-hidden="true">&#9788;</span>
+                <span class="theme-label">Light</span>
+            </button>
+            <button type="button" data-theme-set="dark" aria-pressed="false" title="Dark Mode" aria-label="Dark Mode">
+                <span class="theme-icon" aria-hidden="true">&#9790;</span>
+                <span class="theme-label">Dark</span>
+            </button>
+        </div>
+
+        <!-- Notifications -->
+        @include('admin.layout.notification_bell')
+
         <!-- Language -->
         <div class="dropdown dropright">
             <a href="#" class="btn head-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="{{ __('label.language') ?? 'Language' }}">

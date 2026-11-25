@@ -6,6 +6,21 @@
     <meta charset="utf-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    <!-- Theme boot: applied before CSS paint to prevent flashing -->
+    <script>
+        (function () {
+            try {
+                var pref = localStorage.getItem('mm-admin-theme') || 'system';
+                if (pref === 'system') {
+                    pref = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+                }
+                document.documentElement.setAttribute('data-theme', pref);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+
     <!-- Tab Icon -->
     <link rel="shortcut icon" href="{{ Tab_Icon() }}">
 
@@ -16,6 +31,7 @@
     <link href="{{ asset('assets/css/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/toastr.min.css') }}" rel="stylesheet" type="text/css">
     <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/themes.css') }}" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" />
 
@@ -225,6 +241,8 @@
         });
     </script>
 
+    <script src="{{ asset('assets/js/theme-manager.js') }}"></script>
+    <script src="{{ asset('assets/js/admin-notifications.js') }}"></script>
     @yield('pagescript')
 </body>
 

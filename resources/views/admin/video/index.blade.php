@@ -65,10 +65,11 @@
                             </select>
                         </div>
                         <div class="sorting w-50 pl-0">
-                            <select class="form-control" id="input_status">
-                                <option value="all">{{__('label.all_status')}}</option>
-                                <option value="0">{{__('label.hide')}}</option>
-                                <option value="1">{{__('label.show')}}</option>
+                            <select class="form-control" id="input_approval">
+                                <option value="all">{{__('label.all_approval')}}</option>
+                                <option value="0">{{__('label.pending')}}</option>
+                                <option value="1">{{__('label.approved')}}</option>
+                                <option value="2">{{__('label.rejected')}}</option>
                             </select>
                         </div>
                     </div>
@@ -185,7 +186,7 @@
                         d.input_producer = $('#input_producer').val();
                         d.input_premium  = $('#input_premium').val();
                         d.input_rent     = $('#input_rent').val();
-                        d.input_status   = $('#input_status').val();
+                        d.input_approval = $('#input_approval').val();
                     },
                 },
                 columns: [
@@ -206,7 +207,7 @@
             });
 
             $('#input_search').keyup(function () { table.draw(); });
-            $('#input_producer, #input_premium, #input_rent, #input_status').change(function () { table.draw(); });
+            $('#input_producer, #input_premium, #input_rent, #input_approval').change(function () { table.draw(); });
 
             /* Releases modal — delegated for dynamically rendered rows */
             $(document).on('click', '.releases_modal', function () {

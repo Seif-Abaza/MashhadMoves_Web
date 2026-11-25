@@ -26,6 +26,18 @@
             </div>
         @endif
 
+        <!-- Theme Switcher -->
+        <div class="theme-switcher" role="group" aria-label="Dashboard theme">
+            <button type="button" data-theme-set="light" aria-pressed="false" title="Light Mode" aria-label="Light Mode">
+                <span class="theme-icon" aria-hidden="true">&#9788;</span>
+                <span class="theme-label">Light</span>
+            </button>
+            <button type="button" data-theme-set="dark" aria-pressed="false" title="Dark Mode" aria-label="Dark Mode">
+                <span class="theme-icon" aria-hidden="true">&#9790;</span>
+                <span class="theme-label">Dark</span>
+            </button>
+        </div>
+
         <!-- Notifications -->
         <a href="{{ route('producer.notification.index') }}" class="btn head-btn mr-2" title="{{ __('label.notifications') }}">
             <i class="fa-solid fa-bell fa-xl primary-color"></i>
