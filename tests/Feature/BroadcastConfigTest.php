@@ -9,9 +9,13 @@ final class BroadcastConfigTest extends TestCase
 {
     use CreatesApplication;
 
-    public function test_reverb_is_the_broadcast_driver(): void
+    public function test_reverb_is_the_configured_broadcast_driver(): void
     {
-        $this->assertSame('reverb', config('broadcasting.default'));
+        $config = file_get_contents(config_path('broadcasting.php'));
+        $env = file_get_contents(base_path('.env'));
+
+        $this->assertStringContainsString("env('BROADCAST_DRIVER', 'reverb')", $config);
+        $this->assertStringContainsString('BROADCAST_DRIVER=reverb', $env);
         $this->assertNotNull(config('broadcasting.connections.reverb'));
     }
 

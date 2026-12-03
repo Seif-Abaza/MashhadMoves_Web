@@ -7,6 +7,7 @@ use App\Models\Message;
 use App\Models\MessageAttachment;
 use App\Models\Producer;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -71,6 +72,10 @@ final class MessageSchemaTest extends TestCase
 
     public function test_broadcast_channel_authorization_scopes_producers(): void
     {
+        config()->set('broadcasting.default', 'reverb');
+        Broadcast::purge();
+        require base_path('routes/channels.php');
+
         DB::table('tbl_general_setting')->updateOrInsert(['key' => 'app_logo'], ['value' => '']);
         DB::table('tbl_general_setting')->updateOrInsert(['key' => 'app_logo_storage_type'], ['value' => '1']);
         DB::table('tbl_general_setting')->updateOrInsert(['key' => 'panel_normal_no_img'], ['value' => '']);
