@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Broadcast;
 | Channel authorization callbacks decide who may listen to a private
 | channel. The internal messaging module uses one private channel per
 | conversation; admins may listen to all, producers only to their own.
+| Pusher-compatible drivers strip the "private-" prefix before matching.
 |
 */
 
@@ -20,7 +21,7 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
     return (int) $user->id === (int) $id;
 });
 
-Broadcast::channel('private-conversation.{id}', function ($user, $id, $socketId = null) {
+Broadcast::channel('conversation.{id}', function ($user, $id) {
     if ($user instanceof Admin) {
         return ['id' => $user->id, 'name' => $user->user_name];
     }
