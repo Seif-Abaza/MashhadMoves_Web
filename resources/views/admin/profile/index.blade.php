@@ -32,13 +32,13 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.user_name')}}<span class="text-danger">*</span></label>
-                                    <input type="text" name="user_name" value="{{ $data->user_name }}" class="form-control" placeholder="{{__('label.user_name_here')}}" autofocus>
+                                    <input type="text" name="user_name" value="{{ $data->user_name }}" class="dl-input" placeholder="{{__('label.user_name_here')}}" autofocus>
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.email')}}<span class="text-danger">*</span></label>
-                                    <input type="email" name="email" value="{{ $data->email }}" class="form-control" placeholder="{{__('label.email_here')}}">
+                                    <input type="email" name="email" value="{{ $data->email }}" class="dl-input" placeholder="{{__('label.email_here')}}">
                                 </div>
                             </div>
                         </div>
@@ -61,7 +61,7 @@
                                 <div class="form-group">
                                     <label>{{__('label.current_password')}}<span class="text-danger">*</span></label>
                                     <div class="input-group">
-                                        <input type="password" id="current_password" name="current_password" class="form-control" placeholder="{{__('label.current_password_here')}}">
+                                        <input type="password" id="current_password" name="current_password" class="dl-input" placeholder="{{__('label.current_password_here')}}">
                                         <div class="input-group-append">
                                             <button type="button" class="btn btn-outline-secondary px-3" onclick="togglePassword('current_password', this)">
                                                 <i class="fa-solid fa-eye"></i>
@@ -76,7 +76,7 @@
                                 <div class="form-group">
                                     <label>{{__('label.new_password')}}<span class="text-danger">*</span></label>
                                     <div class="input-group">
-                                        <input type="password" id="new_password" name="new_password" class="form-control" placeholder="{{__('label.new_password_here')}}">
+                                        <input type="password" id="new_password" name="new_password" class="dl-input" placeholder="{{__('label.new_password_here')}}">
                                         <div class="input-group-append">
                                             <button type="button" class="btn btn-outline-secondary px-3" onclick="togglePassword('new_password', this)">
                                                 <i class="fa-solid fa-eye"></i>
@@ -89,7 +89,7 @@
                                 <div class="form-group">
                                     <label>{{__('label.confirm_password')}}<span class="text-danger">*</span></label>
                                     <div class="input-group">
-                                        <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="{{__('label.confirm_password_here')}}">
+                                        <input type="password" id="confirm_password" name="confirm_password" class="dl-input" placeholder="{{__('label.confirm_password_here')}}">
                                         <div class="input-group-append">
                                             <button type="button" class="btn btn-outline-secondary px-3" onclick="togglePassword('confirm_password', this)">
                                                 <i class="fa-solid fa-eye"></i>

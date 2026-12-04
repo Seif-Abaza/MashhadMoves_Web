@@ -64,7 +64,7 @@
                 <div class="card-body p-0">
                     <div id="message-app"
                          data-conversation-id="{{ $conversation->id }}"
-                         data-channel="{{ 'private-conversation.'.$conversation->id }}"
+                         data-channel="{{ 'conversation.'.$conversation->id }}"
                          data-portal="producer"
                          data-current-user-id="{{ Auth()->guard('producer')->id() }}"
                          data-poll-url="{{ route('producer.message.poll', $conversation) }}"
@@ -88,12 +88,12 @@
 
 @section('pagescript')
     <script>
-        window.MessagingSeed = {!! json_encode($seed, JSON_UNESCAPED_SLASHES) !!};
+        window.MessagingSeed = {!! json_encode($seed, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) !!};
         // Chatty thread rendering (Chat.start) and multi-file input (fileinput()) are initialised by messaging.js.
         window.MessagingApp.init({
             portal: 'producer',
             conversationId: {{ $conversation->id }},
-            channel: @json('private-conversation.'.$conversation->id),
+            channel: @json('conversation.'.$conversation->id),
             currentUserId: {{ Auth()->guard('producer')->id() }}
         });
     </script>

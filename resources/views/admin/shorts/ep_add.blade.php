@@ -40,13 +40,13 @@
                             <div class="col-md-8">
                                 <div class="form-group">
                                     <label>{{__('label.name')}}<span class="text-danger">*</span></label>
-                                    <input name="name" type="text" class="form-control" placeholder="{{__('label.name_here')}}" autofocus>
+                                    <input name="name" type="text" class="dl-input" placeholder="{{__('label.name_here')}}" autofocus>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label>{{__('label.season')}}<span class="text-danger">*</span></label>
-                                    <select class="form-control" name="season_id">
+                                    <select class="dl-input" name="season_id">
                                         <option value="">{{__('label.select_season')}}</option>
                                         @foreach ($season as $key => $value)
                                             <option value="{{ $value->id }}">{{ $value->name }}</option>
@@ -66,7 +66,7 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.video_upload_type')}}<span class="text-danger">*</span></label>
-                                    <select name="video_upload_type" id="video_upload_type" class="form-control">
+                                    <select name="video_upload_type" id="video_upload_type" class="dl-input">
                                         <option value="server_video">{{__('label.server_video')}}</option>
                                         <option value="external">{{__('label.external_url')}}</option>
                                     </select>
@@ -105,7 +105,7 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.video_duration')}}</label>
-                                    <input type="text" id="timePicker" name="video_duration" placeholder="{{__('label.video_duration')}}" class="form-control">
+                                    <input type="text" id="timePicker" name="video_duration" placeholder="{{__('label.video_duration')}}" class="dl-input">
                                 </div>
                             </div>
                         </div>
@@ -116,22 +116,22 @@
                                     <div id="filelist"></div>
                                     <div id="container" style="position: relative;">
                                         <div class="form-group d-flex align-items-center">
-                                            <input type="file" id="uploadFile" name="uploadFile" style="position: relative; z-index: 1;" class="form-control mr-4">
+                                            <input type="file" id="uploadFile" name="uploadFile" style="position: relative; z-index: 1;" class="dl-input mr-4">
                                             <a id="upload" class="btn upload-btn py-2">{{__('label.upload_files')}}</a>
                                         </div>
-                                        <input type="hidden" name="video" id="mp3_file_name" class="form-control">
+                                        <input type="hidden" name="video" id="mp3_file_name" class="dl-input">
                                     </div>
                                 </div>
                             </div>
                             <div class="col-lg-6 s3_video_box">
                                 <div class="form-group">
                                     <label>{{__('label.upload_video')}}<span class="text-danger">*</span></label>
-                                    <input type="file" name="video" class="form-control" accept=".mp4">
+                                    <input type="file" name="video" class="dl-input" accept=".mp4">
                                 </div>
                             </div>
                             <div class="form-group col-lg-6 url_box_main">
                                 <label>{{__('label.url')}}<span class="text-danger">*</span></label>
-                                <input name="video_url" type="url" class="form-control" placeholder="{{__('label.enter_video_url')}}">
+                                <input name="video_url" type="url" class="dl-input" placeholder="{{__('label.enter_video_url')}}">
                             </div>
                         </div>
                     </div>
@@ -147,7 +147,7 @@
                                     <div class="col-md-12">
                                         <div class="form-group">
                                             <label>{{__('label.description')}}</label>
-                                            <textarea name="description" class="form-control" rows="5" id="description" placeholder="{{__('label.description_here')}}"></textarea>
+                                            <textarea name="description" class="dl-input" rows="5" id="description" placeholder="{{__('label.description_here')}}"></textarea>
                                         </div>
                                     </div>
                                 </div>

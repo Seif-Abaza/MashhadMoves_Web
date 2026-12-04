@@ -50,13 +50,13 @@
                                     <div class="col-md-12">
                                         <div class="form-group">
                                             <label>{{__('label.title')}}<span class="text-danger">*</span></label>
-                                            <input name="title" type="text" class="form-control" value="{{ $data->title }}" placeholder="{{__('label.title_here')}}" autofocus>
+                                            <input name="title" type="text" class="dl-input" value="{{ $data->title }}" placeholder="{{__('label.title_here')}}" autofocus>
                                         </div>
                                     </div>
                                     <div class="col-md-12">
                                         <div class="form-group">
                                             <label>{{__('label.sub_title')}}<span class="text-danger">*</span></label>
-                                            <input name="page_subtitle" type="text" class="form-control" value="{{ $data->page_subtitle }}" placeholder="{{__('label.sub_title_here')}}">
+                                            <input name="page_subtitle" type="text" class="dl-input" value="{{ $data->page_subtitle }}" placeholder="{{__('label.sub_title_here')}}">
                                         </div>
                                     </div>
                                 </div>
@@ -78,7 +78,7 @@
                             <div class="col-md-12">
                                 <div class="form-group">
                                     <label>{{__('label.description')}}<span class="text-danger">*</span></label>
-                                    <textarea class="form-control" name="description" id="summernote">{{ $data->description }}</textarea>
+                                    <textarea class="dl-input" name="description" id="summernote">{{ $data->description }}</textarea>
                                 </div>
                             </div>
                         </div>

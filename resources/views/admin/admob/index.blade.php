@@ -108,19 +108,19 @@
                             <div class="col-12 col-sm-6 col-md-4">
                                 <div class="form-group">
                                     <label>{{__('label.banner_ad_id')}}</label>
-                                    <input type="text" name="banner_adid" class="form-control" placeholder="{{__('label.id_here')}}" value="{{$result['banner_adid']}}">
+                                    <input type="text" name="banner_adid" class="dl-input" placeholder="{{__('label.id_here')}}" value="{{$result['banner_adid']}}">
                                 </div>
                             </div>
                             <div class="col-12 col-sm-6 col-md-4">
                                 <div class="form-group">
                                     <label>{{__('label.interstital_ad_id')}}</label>
-                                    <input type="text" name="interstital_adid" class="form-control" placeholder="{{__('label.id_here')}}" value="{{$result['interstital_adid']}}">
+                                    <input type="text" name="interstital_adid" class="dl-input" placeholder="{{__('label.id_here')}}" value="{{$result['interstital_adid']}}">
                                 </div>
                             </div>
                             <div class="col-12 col-sm-6 col-md-4">
                                 <div class="form-group">
                                     <label>{{__('label.reward_ad_id')}}</label>
-                                    <input type="text" name="reward_adid" class="form-control" placeholder="{{__('label.id_here')}}" value="{{$result['reward_adid']}}">
+                                    <input type="text" name="reward_adid" class="dl-input" placeholder="{{__('label.id_here')}}" value="{{$result['reward_adid']}}">
                                 </div>
                             </div>
 
@@ -133,13 +133,13 @@
                             <div class="col-12 col-sm-6 col-md-4">
                                 <div class="form-group">
                                     <label>{{__('label.interstital_ad_click')}}</label>
-                                    <input type="text" name="interstital_adclick" class="form-control" placeholder="{{__('label.click_here')}}" value="{{$result['interstital_adclick']}}">
+                                    <input type="text" name="interstital_adclick" class="dl-input" placeholder="{{__('label.click_here')}}" value="{{$result['interstital_adclick']}}">
                                 </div>
                             </div>
                             <div class="col-12 col-sm-6 col-md-4">
                                 <div class="form-group">
                                     <label>{{__('label.reward_ad_click')}}</label>
-                                    <input type="text" name="reward_adclick" class="form-control" placeholder="{{__('label.click_here')}}" value="{{$result['reward_adclick']}}">
+                                    <input type="text" name="reward_adclick" class="dl-input" placeholder="{{__('label.click_here')}}" value="{{$result['reward_adclick']}}">
                                 </div>
                             </div>
                         </div>
@@ -207,19 +207,19 @@
                             <div class="col-12 col-sm-6 col-md-4">
                                 <div class="form-group">
                                     <label>{{__('label.banner_ad_id')}}</label>
-                                    <input type="text" name="ios_banner_adid" class="form-control" placeholder="{{__('label.id_here')}}" value="{{$result['ios_banner_adid']}}">
+                                    <input type="text" name="ios_banner_adid" class="dl-input" placeholder="{{__('label.id_here')}}" value="{{$result['ios_banner_adid']}}">
                                 </div>
                             </div>
                             <div class="col-12 col-sm-6 col-md-4">
                                 <div class="form-group">
                                     <label>{{__('label.interstital_ad_id')}}</label>
-                                    <input type="text" name="ios_interstital_adid" class="form-control" placeholder="{{__('label.id_here')}}" value="{{$result['ios_interstital_adid']}}">
+                                    <input type="text" name="ios_interstital_adid" class="dl-input" placeholder="{{__('label.id_here')}}" value="{{$result['ios_interstital_adid']}}">
                                 </div>
                             </div>
                             <div class="col-12 col-sm-6 col-md-4">
                                 <div class="form-group">
                                     <label>{{__('label.reward_ad_id')}}</label>
-                                    <input type="text" name="ios_reward_adid" class="form-control" placeholder="{{__('label.id_here')}}" value="{{$result['ios_reward_adid']}}">
+                                    <input type="text" name="ios_reward_adid" class="dl-input" placeholder="{{__('label.id_here')}}" value="{{$result['ios_reward_adid']}}">
                                 </div>
                             </div>
 
@@ -232,13 +232,13 @@
                             <div class="col-12 col-sm-6 col-md-4">
                                 <div class="form-group">
                                     <label>{{__('label.interstital_ad_click')}}</label>
-                                    <input type="text" name="ios_interstital_adclick" class="form-control" placeholder="{{__('label.click_here')}}" value="{{$result['ios_interstital_adclick']}}">
+                                    <input type="text" name="ios_interstital_adclick" class="dl-input" placeholder="{{__('label.click_here')}}" value="{{$result['ios_interstital_adclick']}}">
                                 </div>
                             </div>
                             <div class="col-12 col-sm-6 col-md-4">
                                 <div class="form-group">
                                     <label>{{__('label.reward_ad_click')}}</label>
-                                    <input type="text" name="ios_reward_adclick" class="form-control" placeholder="{{__('label.click_here')}}" value="{{$result['ios_reward_adclick']}}">
+                                    <input type="text" name="ios_reward_adclick" class="dl-input" placeholder="{{__('label.click_here')}}" value="{{$result['ios_reward_adclick']}}">
                                 </div>
                             </div>
                         </div>

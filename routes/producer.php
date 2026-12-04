@@ -63,10 +63,10 @@ Route::group(['middleware' => 'installation'], function () {
         Route::get('video/{type_id}', [VideoController::class, 'index'])->name('video.index');
         // Reviews for one of this producer's videos
         Route::get('reviews/{video_id}/{type_id}', [ReviewController::class, 'index'])->name('reviews.index');
-        // Route::get('video/add/{type_id}', [VideoController::class, 'create'])->name('video.add');
-        // Route::post('video/save', [VideoController::class, 'store'])->name('video.store');
-        // Route::get('video/edit/{video_id}/{type_id}', [VideoController::class, 'edit'])->name('video.edit');
-        // Route::post('video/update/{video_id}', [VideoController::class, 'update'])->name('video.update');
+        Route::get('video/add/{type_id}', [VideoController::class, 'create'])->name('video.add');
+        Route::post('video/save', [VideoController::class, 'store'])->name('video.store');
+        Route::get('video/edit/{video_id}/{type_id}', [VideoController::class, 'edit'])->name('video.edit');
+        Route::post('video/update/{video_id}', [VideoController::class, 'update'])->name('video.update');
         Route::get('video/details/{id}', [VideoController::class, 'videoDetails'])->name('video.details');
         Route::post('video/serachname/{txtVal}', [VideoController::class, 'SerachName'])->name('video.serach.name');
         Route::post('video/getdata/{id}', [VideoController::class, 'GetData'])->name('video.getdata');

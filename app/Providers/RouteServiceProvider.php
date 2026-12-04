@@ -69,5 +69,10 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by(optional($request->user())->id ?: $request->ip());
         });
+
+        RateLimiter::for('pairing', function (Request $request) {
+            return Limit::perMinute((int) config('devices.pairing.rate_limit_per_minute', 10))
+                ->by($request->ip());
+        });
     }
 }

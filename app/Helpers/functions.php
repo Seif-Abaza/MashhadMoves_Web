@@ -2,11 +2,23 @@
 
 use App\Models\Common;
 use App\Models\General_Setting;
+use App\Models\Producer;
 use App\Models\Storage_Setting;
 use App\Models\Type;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Storage;
+
+
+// Producer / cast type catalogue (shared by admin, signup, profile and API).
+function producer_types(): array
+{
+    return array_values((new Producer)->type_producer ?? []);
+}
+function producer_type_validation_rule(): string
+{
+    return 'required|in:'.implode(',', producer_types());
+}
 
 // Setting
 function Setting_Data($key = "")

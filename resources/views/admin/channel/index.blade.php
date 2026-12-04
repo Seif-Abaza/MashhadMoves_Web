@@ -34,7 +34,7 @@
                                     <div class="col-md-12">
                                         <div class="form-group">
                                             <label>{{__('label.name')}}<span class="text-danger">*</span></label>
-                                            <input type="text" value="" name="name" class="form-control" placeholder="{{__('label.enter_name')}}" autofocus>
+                                            <input type="text" value="" name="name" class="dl-input" placeholder="{{__('label.enter_name')}}" autofocus>
                                         </div>
                                     </div>
                                 </div>
@@ -93,7 +93,7 @@
                 <div class="card-body">
                     <div class="page-search p-0">
                         <div class="input-group">
-                            <input type="text" id="input_search" class="form-control" placeholder="{{__('label.search')}}" aria-label="Search" aria-describedby="basic-addon1">
+                            <input type="text" id="input_search" class="dl-input" placeholder="{{__('label.search')}}" aria-label="Search" aria-describedby="basic-addon1">
                         </div>
                     </div>
 
@@ -134,7 +134,7 @@
                                     <div class="col-md-8">
                                         <div class="form-group">
                                             <label>{{__('label.name')}}<span class="text-danger">*</span></label>
-                                            <input type="text" name="name" id="edit_name" class="form-control" placeholder="{{__('label.enter_name')}}">
+                                            <input type="text" name="name" id="edit_name" class="dl-input" placeholder="{{__('label.enter_name')}}">
                                         </div>
                                     </div>
                                     <div class="col-md-4">

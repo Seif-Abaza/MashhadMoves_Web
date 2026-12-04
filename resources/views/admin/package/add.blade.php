@@ -35,7 +35,7 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.name')}}<span class="text-danger">*</span></label>
-                                    <input name="name" type="text" class="form-control" placeholder="{{__('label.name_here')}}" autofocus>
+                                    <input name="name" type="text" class="dl-input" placeholder="{{__('label.name_here')}}" autofocus>
                                 </div>
                             </div>
                             <div class="col-md-3">
@@ -56,13 +56,13 @@
                             <div class="col-md-3 price_group">
                                 <div class="form-group">
                                     <label>{{__('label.price')}}<span class="text-danger">*</span></label>
-                                    <input name="price" type="number" class="form-control" placeholder="{{__('label.price_here')}}">
+                                    <input name="price" type="number" class="dl-input" placeholder="{{__('label.price_here')}}">
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.no_of_device_sync')}}<span class="text-danger">*</span></label>
-                                    <input name="no_of_device_sync" type="number" value="1" min="1" class="form-control" placeholder="{{__('label.no_of_device_sync_here')}}">
+                                    <input name="no_of_device_sync" type="number" value="1" min="1" class="dl-input" placeholder="{{__('label.no_of_device_sync_here')}}">
                                 </div>
                             </div>
                         </div>
@@ -70,7 +70,7 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.package_time')}}<span class="text-danger">*</span></label>
-                                    <select class="form-control" id="validity_type" name="type">
+                                    <select class="dl-input" id="validity_type" name="type">
                                         <option value="">{{__('label.select_type')}}</option>
                                         <option value="Day">{{__('label.day')}}</option>
                                         <option value="Week">{{__('label.week')}}</option>
@@ -81,7 +81,7 @@
                             </div>
                             <div class="col-md-3 mt-3 package_time">
                                 <div class="form-group">
-                                    <select class="form-control mt-2" name="time">
+                                    <select class="dl-input mt-2" name="time">
                                         <option value="">{{__('label.select_number')}}</option>
                                         @for($i = 1; $i <= 12; $i++)
                                             <option value="{{$i}}">{{$i}}</option>
@@ -124,19 +124,19 @@
                             <div class="col-md-3 mt-3">
                                 <div class="form-group">
                                     <label>{{__('label.android_product_package')}}</label>
-                                    <input name="android_product_package" type="text" class="form-control" placeholder="{{__('label.android_package_here')}}">
+                                    <input name="android_product_package" type="text" class="dl-input" placeholder="{{__('label.android_package_here')}}">
                                 </div>
                             </div>
                             <div class="col-md-3 mt-3">
                                 <div class="form-group">
                                     <label>{{__('label.ios_product_package')}}</label>
-                                    <input name="ios_product_package" type="text" class="form-control" placeholder="{{__('label.ios_package_here')}}">
+                                    <input name="ios_product_package" type="text" class="dl-input" placeholder="{{__('label.ios_package_here')}}">
                                 </div>
                             </div>
                             <div class="col-md-3 mt-3">
                                 <div class="form-group">
                                     <label>{{__('label.web_product_package')}}</label>
-                                    <input name="web_product_package" type="text" class="form-control" placeholder="{{__('label.web_package_here')}}">
+                                    <input name="web_product_package" type="text" class="dl-input" placeholder="{{__('label.web_package_here')}}">
                                 </div>
                             </div>
                         </div>

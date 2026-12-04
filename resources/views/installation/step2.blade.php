@@ -31,13 +31,13 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{__('label.user_name')}}<span class="text-danger">*</span></label>
-                                    <input type="text" name="user_name" value="{{ $user_name }}" class="form-control" placeholder="{{__('label.user_name_here')}}" autofocus>
+                                    <input type="text" name="user_name" value="{{ $user_name }}" class="dl-input" placeholder="{{__('label.user_name_here')}}" autofocus>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{__('label.purchase_code')}}<span class="text-danger">*</span></label>
-                                    <input type="text" name="purchase_code" value="{{ $purchase_code }}" class="form-control" placeholder="{{__('label.purchase_code_here')}}">
+                                    <input type="text" name="purchase_code" value="{{ $purchase_code }}" class="dl-input" placeholder="{{__('label.purchase_code_here')}}">
                                 </div>
                             </div>
                         </div>

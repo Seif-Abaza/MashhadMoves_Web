@@ -69,7 +69,7 @@
                                 <div class="bn-form-row">
                                     <div class="bn-field subvideo_type">
                                         <label>{{__('label.sub_video_type')}}</label>
-                                        <select class="form-control" name="subvideo_type" id="subvideo_type">
+                                        <select class="dl-input" name="subvideo_type" id="subvideo_type">
                                             <option value="" selected disabled>{{__('label.select_type')}}</option>
                                             <option value="1">{{__('label.video')}}</option>
                                             <option value="2">{{__('label.show')}}</option>
@@ -77,7 +77,7 @@
                                     </div>
                                     <div class="bn-field option_class_video">
                                         <label>{{__('label.video')}}</label>
-                                        <select class="form-control" name="video_id" id="video_id">
+                                        <select class="dl-input" name="video_id" id="video_id">
                                             <option selected disabled>{{__('label.select_video')}}</option>
                                             @foreach ($video as $key => $value)
                                                 <option value="{{ $value->id }}">{{ $value->name }}</option>

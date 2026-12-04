@@ -9,11 +9,13 @@ use App\Models\Onboarding_Screen;
 use App\Models\Smtp_Setting;
 use App\Models\Social_Link;
 use App\Models\Storage_Setting;
+use App\Services\IpfsConfigService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Exception;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 
 class AppSettingController extends Controller
 {
@@ -41,11 +43,14 @@ class AppSettingController extends Controller
 
                 $params['smtp'] = Smtp_Setting::latest()->first();
                 $params['storage'] = Storage_Setting();
+                $params['ipfs'] = app(IpfsConfigService::class)->all();
 
                 if (Demo_Mode() == 0) {
                     $params['data']['vapid_key'] = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
                     $params['data']['vdocipher_api_secret_key'] = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
                     $params['data']['web_client_id'] = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
+                    $params['data']['telegram_bot_token'] = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
+                    $params['data']['whatsapp_token'] = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
 
                     $params['smtp']['protocol'] = "xxxxxx";
                     $params['smtp']['host'] = "xxxx.xxxx.xxxx";
@@ -245,6 +250,92 @@ class AppSettingController extends Controller
             return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
         }
     }
+    /** Telegram OTP gateway credentials and channel selection. */
+    public function saveMessaging(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'telegram_enabled' => 'nullable|in:0,1',
+                'telegram_bot_token' => 'nullable|string|max:500',
+                'telegram_bot_name' => 'nullable|string|max:255',
+                'telegram_user_id' => 'nullable|string|max:255',
+                'telegram_api_url' => 'nullable|url|max:500',
+            ]);
+            if ($validator->fails()) {
+                return response()->json(['status' => 400, 'errors' => $validator->errors()->all()]);
+            }
+
+            $keys = [
+                'telegram_enabled',
+                'telegram_bot_name',
+                'telegram_user_id',
+                'telegram_api_url',
+            ];
+            foreach ($keys as $key) {
+                if ($request->exists($key)) {
+                    General_Setting::updateOrInsert(
+                        ['key' => $key],
+                        ['value' => (string) $request->input($key)],
+                    );
+                }
+            }
+
+            if ($request->exists('telegram_bot_token') && $request->telegram_bot_token !== '') {
+                General_Setting::updateOrInsert(
+                    ['key' => 'telegram_token_encrypted'],
+                    ['value' => '1'],
+                );
+                General_Setting::updateOrInsert(
+                    ['key' => 'telegram_bot_token'],
+                    ['value' => Crypt::encryptString($request->telegram_bot_token)],
+                );
+            }
+
+            return response()->json(['status' => 200, 'success' => __('label.setting_save')]);
+        } catch (Exception $e) {
+            return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
+        }
+    }
+
+    /** IPFS endpoints and identity exposed to Mobile and Studio. */
+    public function saveIpfs(Request $request, IpfsConfigService $service)
+    {
+        try {
+            $urlKeys = ['ipfs_api_url', 'ipfs_gateway_url', 'vp_ipfs_gateway_url'];
+            $rules = [];
+            foreach ($service->keys() as $key) {
+                $rules[$key] = in_array($key, $urlKeys, true)
+                    ? ['nullable', 'string', 'max:500', function ($attribute, $value, $fail) {
+                        if ($value !== '' && filter_var($value, FILTER_VALIDATE_URL) === false) {
+                            $fail(__('validation.url'));
+                        }
+                    }]
+                    : 'nullable|string|max:500';
+            }
+
+            $validator = Validator::make($request->all(), $rules);
+            if ($validator->fails()) {
+                return response()->json([
+                    'status' => 400, 'errors' => $validator->errors()->all(),
+                ]);
+            }
+
+            $values = [];
+            foreach ($service->keys() as $key) {
+                if ($request->exists($key)) {
+                    $values[$key] = $request->input($key);
+                }
+            }
+            $service->save($values);
+
+            return response()->json([
+                'status' => 200, 'success' => __('label.setting_save'),
+            ]);
+        } catch (Exception $e) {
+            return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
+        }
+    }
+
     public function smtpSave(Request $request)
     {
         try {

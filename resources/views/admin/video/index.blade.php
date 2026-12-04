@@ -37,10 +37,10 @@
                     <!-- Filters Row 1 -->
                     <div class="page-search p-0">
                         <div class="input-group">
-                            <input type="text" id="input_search" class="form-control" placeholder="{{__('label.search')}}" aria-label="Search">
+                            <input type="text" id="input_search" class="dl-input" placeholder="{{__('label.search')}}" aria-label="Search">
                         </div>
                         <div class="sorting w-50">
-                            <select class="form-control" id="input_producer">
+                            <select class="dl-input" id="input_producer">
                                 <option value="0" selected>{{__('label.all_producer')}}</option>
                                 @foreach ($producer as $p)
                                     <option value="{{ $p['id'] }}">{{ $p['user_name'] }}</option>
@@ -52,20 +52,20 @@
                     <!-- Filters Row 2 -->
                     <div class="page-search p-0 my-2">
                         <div class="sorting w-50 mr-2 p-0">
-                            <select class="form-control" id="input_premium">
+                            <select class="dl-input" id="input_premium">
                                 <option value="all">{{__('label.all_video')}}</option>
                                 <option value="0">{{__('label.non_premium')}}</option>
                                 <option value="1">{{__('label.premium')}}</option>
                             </select>
                         </div>
                         <div class="sorting w-50 mr-2 p-0">
-                            <select class="form-control" id="input_rent">
+                            <select class="dl-input" id="input_rent">
                                 <option value="0">{{__('label.all_video')}}</option>
                                 <option value="1">{{__('label.rent_video')}}</option>
                             </select>
                         </div>
                         <div class="sorting w-50 pl-0">
-                            <select class="form-control" id="input_approval">
+                            <select class="dl-input" id="input_approval">
                                 <option value="all">{{__('label.all_approval')}}</option>
                                 <option value="0">{{__('label.pending')}}</option>
                                 <option value="1">{{__('label.approved')}}</option>
@@ -133,7 +133,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.type')}}<span class="text-danger">*</span></label>
-                                            <select class="form-control" name="type_id" id="type_id">
+                                            <select class="dl-input" name="type_id" id="type_id">
                                                 <option value="">{{__('label.select_type')}}</option>
                                                 @foreach ($releases_type as $value)
                                                     <option value="{{ $value->id }}" data-type="{{ $value->type }}">{{ $value->name }}</option>
@@ -144,7 +144,7 @@
                                     <div class="col-md-6 channel_list">
                                         <div class="form-group">
                                             <label>{{__('label.channel')}}<span class="text-danger">*</span></label>
-                                            <select class="form-control" name="channel_id" id="channel_id" style="width:100%!important;">
+                                            <select class="dl-input" name="channel_id" id="channel_id" style="width:100%!important;">
                                                 <option value="">{{__('label.select_channel')}}</option>
                                                 @foreach ($channel_list as $value)
                                                     <option value="{{ $value->id }}">{{ $value->name }}</option>

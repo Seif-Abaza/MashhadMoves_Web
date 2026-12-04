@@ -27,6 +27,7 @@ return [
 
     'modules' => [
         'dashboard'                 => ['can_view'],
+        'messages'                  => ['can_view', 'can_create', 'can_edit'],
         'type'                      => ['can_view', 'can_create', 'can_edit', 'can_delete', 'can_status', 'can_sort'],
         'category'                  => ['can_view', 'can_create', 'can_edit', 'can_delete', 'can_status', 'can_sort'],
         'language'                  => ['can_view', 'can_create', 'can_edit', 'can_delete', 'can_status', 'can_sort'],
@@ -67,6 +68,7 @@ return [
         'admob_setting'             => ['can_view', 'can_edit'],
         'role'                      => ['can_view', 'can_create', 'can_edit', 'can_delete'],
         'system_user'               => ['can_view', 'can_create', 'can_edit', 'can_delete'],
+        'device_analytics'          => ['can_view'],
     ],
 
     /*
@@ -97,6 +99,7 @@ return [
         'admin.reviews'                     => 'review',
         'admin.review'                      => 'review',
         'admin.notification'                => 'notification',
+        'admin.message'                     => 'messages',
         'admin.ppv'                         => 'ppv',
         'admin.role'                        => 'role',
         'admin.coupon'                      => 'coupon',
@@ -116,5 +119,6 @@ return [
         'admin.user'                        => 'user',
         'admin.page'                        => 'page',
         'admin.dashboard'                   => 'dashboard',
+        'admin.device.analytics'            => 'device_analytics',
     ],
 ];

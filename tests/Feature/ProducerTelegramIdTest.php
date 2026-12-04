@@ -68,13 +68,24 @@ final class ProducerTelegramIdTest extends TestCase
         });
 
         DB::table('tbl_producer')->insert([
-            'id' => 1,
-            'user_name' => 'owner',
-            'full_name' => 'Owner',
-            'type' => 'Producer',
-            'email' => 'owner@example.com',
-            'mobile_number' => '1000000001',
-            'status' => 1,
+            [
+                'id' => 1,
+                'user_name' => 'owner',
+                'full_name' => 'Owner',
+                'type' => 'Producer',
+                'email' => 'owner@example.com',
+                'mobile_number' => '1000000001',
+                'status' => 1,
+            ],
+            [
+                'id' => 2,
+                'user_name' => 'other',
+                'full_name' => 'Other',
+                'type' => 'Producer',
+                'email' => 'other@example.com',
+                'mobile_number' => '1000000002',
+                'status' => 1,
+            ],
         ]);
 
         Auth::guard('producer')->login(Producer::findOrFail(1));
@@ -114,5 +125,42 @@ final class ProducerTelegramIdTest extends TestCase
 
         $this->assertIsArray($response->json('errors'));
         $this->assertNotSame('@owner', DB::table('tbl_producer')->where('id', 1)->value('telegram_id'));
+    }
+
+    public function test_legacy_producer_without_type_can_save_telegram_id(): void
+    {
+        DB::table('tbl_producer')->where('id', 1)->update(['type' => null]);
+
+        $response = $this->post(route('producer.profile.store'), [
+            'id' => 1,
+            'user_name' => 'owner',
+            'full_name' => 'Owner',
+            'email' => 'owner@example.com',
+            'mobile_number' => '1000000001',
+            'telegram_id' => '1743894073',
+        ]);
+
+        $response->assertOk()->assertJsonPath('status', 200);
+        $this->assertSame('1743894073', DB::table('tbl_producer')->where('id', 1)->value('telegram_id'));
+    }
+
+    public function test_profile_save_ignores_client_supplied_foreign_id(): void
+    {
+        Auth::guard('producer')->login(Producer::findOrFail(2));
+
+        $response = $this->post(route('producer.profile.store'), [
+            'id' => 1,
+            'user_name' => 'other',
+            'full_name' => 'Other',
+            'type' => 'Producer',
+            'email' => 'other@example.com',
+            'mobile_number' => '1000000002',
+            'telegram_id' => '5555555555',
+        ]);
+
+        $response->assertOk()->assertJsonPath('status', 200);
+        $this->assertSame('owner', DB::table('tbl_producer')->where('id', 1)->value('user_name'));
+        $this->assertNull(DB::table('tbl_producer')->where('id', 1)->value('telegram_id'));
+        $this->assertSame('5555555555', DB::table('tbl_producer')->where('id', 2)->value('telegram_id'));
     }
 }

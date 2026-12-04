@@ -31,17 +31,17 @@
                         <div class="form-row">
                             <div class="form-group col-md-6">
                                 <label>{{ __('label.role_name') }} <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" name="name" value="{{ old('name', $role->name ?? '') }}" placeholder="{{ __('label.name_here') }}" required>
+                                <input type="text" class="dl-input" name="name" value="{{ old('name', $role->name ?? '') }}" placeholder="{{ __('label.name_here') }}" required>
                             </div>
                             <div class="form-group col-md-6">
                                 <label>{{ __('label.description') }} <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" name="description" value="{{ old('description', $role->description ?? '') }}" placeholder="{{ __('label.description_here') }}" required>
+                                <input type="text" class="dl-input" name="description" value="{{ old('description', $role->description ?? '') }}" placeholder="{{ __('label.description_here') }}" required>
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group col-md-6">
                                 <label>{{ __('label.status') }}</label>
-                                <select class="form-control" name="status">
+                                <select class="dl-input" name="status">
                                     <option value="1" {{ (string) old('status', $role->status ?? 1) === '1' ? 'selected' : '' }}>{{ __('label.active') }}</option>
                                     <option value="0" {{ (string) old('status', $role->status ?? 1) === '0' ? 'selected' : '' }}>{{ __('label.inactive') }}</option>
                                 </select>

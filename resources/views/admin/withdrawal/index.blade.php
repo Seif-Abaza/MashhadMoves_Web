@@ -59,7 +59,7 @@
                 <div class="card-body">
                     <div class="page-search p-0">
                         <div class="sorting w-50 mr-2 px-0">
-                            <select class="form-control select2" id="input_producer">
+                            <select class="dl-input select2" id="input_producer">
                                 <option value="all">{{__('label.all_producer')}}</option>
                                 @foreach($producer as $value)
                                     <option value="{{$value->id}}">{{$value->full_name}}</option>
@@ -67,7 +67,7 @@
                             </select>
                         </div>
                         <div class="sorting w-50 px-0">
-                            <select class="form-control" id="input_status">
+                            <select class="dl-input" id="input_status">
                                 <option value="all">{{__('label.all_status')}}</option>
                                 <option value="0">{{__('label.pending')}}</option>
                                 <option value="1">{{__('label.completed')}}</option>

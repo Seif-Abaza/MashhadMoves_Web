@@ -65,6 +65,7 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'authadmin' => \App\Http\Middleware\AuthAdmin::class,
         'api.baseurl' => \App\Http\Middleware\ApiBaseUrl::class,
+        'device.token' => \App\Http\Middleware\DeviceTokenGuard::class,
         'permission' => \App\Http\Middleware\CheckPermission::class,
         'checkadmin' => \App\Http\Middleware\CheckAccess::class,
         'installation' => \App\Http\Middleware\Installation::class,

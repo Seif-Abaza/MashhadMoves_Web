@@ -117,7 +117,7 @@
                                                 <input type='file' name="panel_landscape_no_img" class="imageUpload" accept=".png, .jpg, .jpeg .webp" hidden/>
                                                 <label class="avatar-preview landscape-preview">
                                                     <img src="{{ $result['panel_landscape_no_img'] }}" class="imagePreview" id="imagePreviewLandscape"/>
-                                                    <input type="hidden" class="form-control" id="landscape_tmdb" name="landscape_tmdb">
+                                                    <input type="hidden" class="dl-input" id="landscape_tmdb" name="landscape_tmdb">
                                                 </label>
                                             </div>
                                         </div>

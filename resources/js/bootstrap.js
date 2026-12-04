@@ -14,19 +14,16 @@ window.axios = require('axios');
 
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
-/**
- * Echo exposes an expressive API for subscribing to channels and listening
- * for events that are broadcast by Laravel. Echo and event broadcasting
- * allows your team to easily build robust real-time web applications.
- */
+import Echo from 'laravel-echo';
 
-// import Echo from 'laravel-echo';
+window.Pusher = require('pusher-js');
 
-// window.Pusher = require('pusher-js');
-
-// window.Echo = new Echo({
-//     broadcaster: 'pusher',
-//     key: process.env.MIX_PUSHER_APP_KEY,
-//     cluster: process.env.MIX_PUSHER_APP_CLUSTER,
-//     forceTLS: true
-// });
+window.Echo = new Echo({
+    broadcaster: 'reverb',
+    key: import.meta.env.VITE_REVERB_APP_KEY ?? process.env.MIX_REVERB_APP_KEY,
+    wsHost: import.meta.env.VITE_REVERB_HOST ?? process.env.MIX_REVERB_HOST,
+    wsPort: import.meta.env.VITE_REVERB_PORT ?? process.env.MIX_REVERB_PORT,
+    wssPort: import.meta.env.VITE_REVERB_PORT ?? process.env.MIX_REVERB_PORT,
+    forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? process.env.MIX_REVERB_SCHEME) === 'https',
+    enabledTransports: ['ws', 'wss'],
+});

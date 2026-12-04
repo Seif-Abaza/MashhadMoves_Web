@@ -4,16 +4,19 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasFactory;
+    use HasApiTokens, HasFactory;
 
     protected $table = 'tbl_user';
     protected $guarded = array();
 
     protected $hidden = [
         'password',
+        'remember_token',
+        'parent_control_password',
     ];
 
     protected $casts = [
@@ -32,5 +35,6 @@ class User extends Authenticatable
         'reference_code'          => 'string',
         'wallet_amount'           => 'integer',
         'status'                  => 'integer',
+        'verification_required'   => 'integer',
     ];
 }

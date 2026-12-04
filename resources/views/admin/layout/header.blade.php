@@ -51,11 +51,8 @@
                 <a class="dropdown-item assest-color" href="{{ route('change.language', ['locale' => 'en']) }}">
                     <i class="fa-solid fa-circle-dot fa-xs mr-2"></i> English
                 </a>
-                <a class="dropdown-item assest-color" href="{{ route('change.language', ['locale' => 'hi']) }}">
-                    <i class="fa-solid fa-circle-dot fa-xs mr-2"></i> Hindi
-                </a>
-                <a class="dropdown-item assest-color" href="{{ route('change.language', ['locale' => 'fr']) }}">
-                    <i class="fa-solid fa-circle-dot fa-xs mr-2"></i> French
+                <a class="dropdown-item assest-color" href="{{ route('change.language', ['locale' => 'ar']) }}">
+                    <i class="fa-solid fa-circle-dot fa-xs mr-2"></i> Arabic
                 </a>
             </div>
         </div>

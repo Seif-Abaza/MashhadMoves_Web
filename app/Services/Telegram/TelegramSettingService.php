@@ -47,6 +47,8 @@ final class TelegramSettingService
 
     private function raw(string $key): string
     {
-        return (string) (Setting_Data($key) ?? '');
+        $value = Setting_Data($key);
+
+        return is_scalar($value) ? (string) $value : '';
     }
 }

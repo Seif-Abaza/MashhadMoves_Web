@@ -32,10 +32,10 @@
                 <div class="card-body">
                     <div class="page-search p-0">
                         <div class="input-group">
-                            <input type="text" id="input_search" class="form-control" placeholder="{{__('label.search')}}" aria-label="Search">
+                            <input type="text" id="input_search" class="dl-input" placeholder="{{__('label.search')}}" aria-label="Search">
                         </div>
                         <div class="sorting w-50">
-                            <select class="form-control" name="input_type" id="input_type">
+                            <select class="dl-input" name="input_type" id="input_type">
                                 <option value="all">{{__('label.all_time')}}</option>
                                 <option value="today">{{__('label.today')}}</option>
                                 <option value="month">{{__('label.month')}}</option>

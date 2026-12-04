@@ -53,10 +53,10 @@
                     <form action="{{ route('admin.producer.content', ['producer_id' => $producer_id, 'content_type' => $content_type]) }}" method="GET" id="pc-filter-form">
                         <div class="page-search p-0">
                             <div class="input-group">
-                                <input type="text" id="input_search" value="{{ request('input_search') }}" class="form-control" placeholder="{{__('label.search')}}" aria-label="Search">
+                                <input type="text" id="input_search" value="{{ request('input_search') }}" class="dl-input" placeholder="{{__('label.search')}}" aria-label="Search">
                             </div>
                             <div class="sorting w-50">
-                                <select class="form-control" name="input_status" onchange="document.getElementById('pc-filter-form').submit()">
+                                <select class="dl-input" name="input_status" onchange="document.getElementById('pc-filter-form').submit()">
                                     <option value="all" {{ request('input_status', 'all') == 'all' ? 'selected' : '' }}>{{__('label.all_status')}}</option>
                                     <option value="1"   {{ request('input_status') === '1' ? 'selected' : '' }}>{{__('label.show')}}</option>
                                     <option value="0"   {{ request('input_status') === '0' ? 'selected' : '' }}>{{__('label.hide')}}</option>
@@ -66,7 +66,7 @@
                         <div class="page-search p-0 mt-2">
                             @if($content_type == 1 || $content_type == 2)
                                 <div class="sorting w-50 p-0">
-                                    <select class="form-control" name="input_rent" onchange="document.getElementById('pc-filter-form').submit()">
+                                    <select class="dl-input" name="input_rent" onchange="document.getElementById('pc-filter-form').submit()">
                                         <option value="0" {{ request('input_rent', '0') == '0' ? 'selected' : '' }}>{{__('label.all_video')}}</option>
                                         <option value="1" {{ request('input_rent') == '1' ? 'selected' : '' }}>{{__('label.rent_video')}}</option>
                                     </select>
@@ -74,7 +74,7 @@
                             @endif
                             @if($content_type == 1)
                                 <div class="sorting w-50">
-                                    <select class="form-control" name="input_premimum" onchange="document.getElementById('pc-filter-form').submit()">
+                                    <select class="dl-input" name="input_premimum" onchange="document.getElementById('pc-filter-form').submit()">
                                         <option value="all" {{ request('input_premimum', 'all') == 'all' ? 'selected' : '' }}>{{__('label.all_video')}}</option>
                                         <option value="0"   {{ request('input_premimum') === '0' ? 'selected' : '' }}>{{__('label.non_premium')}}</option>
                                         <option value="1"   {{ request('input_premimum') === '1' ? 'selected' : '' }}>{{__('label.premium')}}</option>

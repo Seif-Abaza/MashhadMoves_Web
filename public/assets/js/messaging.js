@@ -18,8 +18,28 @@
         pollTimer: null,
         audio: null,
         audioUnlocked: false,
-        objectUrls: []
+        objectUrls: [],
+        composer: null
     };
+
+    // Chatty schedules its tag chain with window.setTimeout. Track those timer
+    // ids so a re-render can cancel the previous chain instead of interleaving.
+    var chattyTimers = [];
+    var originalSetTimeout = window.setTimeout;
+    window.setTimeout = function (fn, delay) {
+        var id = originalSetTimeout.apply(window, arguments);
+        if (fn && fn.name === 'nextTag') {
+            chattyTimers.push(id);
+        }
+        return id;
+    };
+
+    function clearChattyTimers() {
+        $.each(chattyTimers, function (_, id) {
+            window.clearTimeout(id);
+        });
+        chattyTimers = [];
+    }
 
     function escapeHtml(value) {
         return String(value == null ? '' : value)
@@ -105,21 +125,15 @@
                 (message.is_read ? escapeHtml('Read') : escapeHtml('Unread')) + '</small>');
         }
 
+        // Chatty treats 0 as falsy and falls back to 1000ms, so use 1ms.
         return {
             type: 'msg',
             'chat-msg': parts.join('<br>'),
-            delay: 0
+            delay: 1
         };
     }
 
-    function renderThread() {
-        if (typeof Chat === 'undefined' || !Chat.start) {
-            return;
-        }
-
-        var tags = $.map(state.seed, messageTag);
-        Chat.start($('#chat-context'), tags);
-
+    function alignBubbles() {
         $('#chat .chat-response').each(function (index) {
             var message = state.seed[index];
             if (!message) {
@@ -131,19 +145,27 @@
                 $(this).removeClass('user').addClass('robot');
             }
         });
+    }
 
+    function renderThread() {
+        if (typeof Chat === 'undefined' || !Chat.start) {
+            return;
+        }
+
+        clearChattyTimers();
+        var tags = $.map(state.seed, messageTag);
+        Chat.start($('#chat-context'), tags);
+        alignBubbles();
         injectComposer();
         bindComposer();
     }
 
     function injectComposer() {
         var control = $('#ui-control');
-        var form = $('#reply_form');
-        if (control.length && form.length) {
-            control.append(form.detach());
-        }
-        if (control.length && $('#file-previews').length) {
-            control.append($('#file-previews').detach());
+        if (control.length && state.composer && state.composer.length) {
+            // Append a fresh clone each render. The original stays detached, so
+            // Chatty's context.empty() can never destroy the composer.
+            control.append(state.composer.clone());
         }
     }
 
@@ -234,6 +256,8 @@
         window.setTimeout(clearPreviews, 0);
     });
 
+    $(document).on('ChatResponseLoaded', '#ui-options', alignBubbles);
+
     function sendFromComposer() {
         var text = $.trim($('#response-text').val() || '');
         var form = $('#reply_form')[0];
@@ -310,9 +334,7 @@
                     return;
                 }
                 if (response && response.status === 200 && response.message) {
-                    if (upsertMessage(normalizeServerMessage(response.message))) {
-                        renderThread();
-                    }
+                    upsertMessage(normalizeServerMessage(response.message));
                 } else if (response && response.errors) {
                     if (window.toastr) {
                         window.toastr.error($.isArray(response.errors) ? response.errors.join(', ') : String(response.errors));
@@ -382,6 +404,16 @@
         }
     }
 
+    function echoConnected() {
+        try {
+            return !!(window.Echo && window.Echo.connector && window.Echo.connector.pusher
+                && window.Echo.connector.pusher.connection
+                && window.Echo.connector.pusher.connection.state === 'connected');
+        } catch (error) {
+            return false;
+        }
+    }
+
     function updateBadges() {
         if (!state.unreadUrl) {
             return;
@@ -428,7 +460,7 @@
             }
             state.pollTimer = window.setInterval(function () {
                 updateBadges();
-                if (!state.echoChannel) {
+                if (!echoConnected()) {
                     pollMessages();
                 }
             }, 10000);
@@ -490,6 +522,7 @@
             state.pollUrl = data.pollUrl || '';
             state.unreadUrl = data.unreadUrl || '';
             state.seed = Array.isArray(window.MessagingSeed) ? window.MessagingSeed : [];
+            state.composer = $('#reply_form').detach();
 
             state.lastId = 0;
             $.each(state.seed, function (_, message) {

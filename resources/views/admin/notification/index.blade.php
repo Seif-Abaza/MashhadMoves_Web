@@ -36,7 +36,7 @@
                                     <div class="col-md-12">
                                         <div class="form-group">
                                             <label>{{__('label.title')}}<span class="text-danger">*</span></label>
-                                            <input name="title" type="text" class="form-control" placeholder="{{__('label.title_here')}}" autofocus>
+                                            <input name="title" type="text" class="dl-input" placeholder="{{__('label.title_here')}}" autofocus>
                                         </div>
                                     </div>
                                 </div>
@@ -44,7 +44,7 @@
                                     <div class="col-md-12">
                                         <div class="form-group">
                                             <label>{{__('label.message')}}<span class="text-danger">*</span></label>
-                                            <textarea class="form-control" rows="2" name="message" placeholder="{{__('label.description_here')}}"></textarea>
+                                            <textarea class="dl-input" rows="2" name="message" placeholder="{{__('label.description_here')}}"></textarea>
                                         </div>
                                     </div>
                                 </div>
@@ -77,7 +77,7 @@
                 <div class="card-body">
                     <div class="page-search p-0">
                         <div class="input-group">
-                            <input type="text" id="input_search" class="form-control" placeholder="{{__('label.search')}}" aria-label="Search">
+                            <input type="text" id="input_search" class="dl-input" placeholder="{{__('label.search')}}" aria-label="Search">
                         </div>
                     </div>
 
