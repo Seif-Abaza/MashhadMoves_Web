@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Services\Telegram\TelegramChannel;
 use App\Services\Telegram\TelegramManager;
 use App\Services\Telegram\TelegramSettingService;
 use Illuminate\Bus\Queueable;
@@ -48,6 +49,6 @@ class SendAdminTelegramAlert implements ShouldQueue
             'Read & reply: '.$link,
         ]);
 
-        $telegram->driver()->sendMessage($chatId, $text);
+        app(TelegramChannel::class)->send($chatId, $text);
     }
 }

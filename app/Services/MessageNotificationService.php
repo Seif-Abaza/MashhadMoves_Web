@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Events\MessageSent;
 use App\Jobs\SendAdminTelegramAlert;
+use App\Jobs\SendProducerTelegramAlert;
 use App\Mail\ProducerMessageMail;
 use App\Models\Message;
 use App\Services\Telegram\TelegramSettingService;
@@ -21,6 +22,10 @@ final class MessageNotificationService
 
             if ($producer && ! empty($producer->email)) {
                 Mail::to($producer->email)->queue(new ProducerMessageMail($message->conversation, $message));
+            }
+
+            if ($producer && ! empty($producer->telegram_id)) {
+                Bus::dispatch(new SendProducerTelegramAlert($message->conversation, $message));
             }
 
             return;

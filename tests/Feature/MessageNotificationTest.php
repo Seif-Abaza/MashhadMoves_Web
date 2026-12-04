@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Events\MessageRead;
 use App\Events\MessageSent;
 use App\Jobs\SendAdminTelegramAlert;
+use App\Jobs\SendProducerTelegramAlert;
 use App\Mail\ProducerMessageMail;
 use App\Models\Conversation;
 use App\Models\Message;
@@ -31,6 +32,7 @@ final class MessageNotificationTest extends TestCase
         Schema::table('tbl_producer', function (Blueprint $table): void {
             $table->string('full_name')->nullable();
             $table->string('email')->nullable();
+            $table->string('telegram_id')->nullable();
         });
 
         DB::table('tbl_admin')->insert([
@@ -116,5 +118,22 @@ final class MessageNotificationTest extends TestCase
         app(MessageNotificationService::class)->notify($this->message('producer'));
 
         Bus::assertNotDispatched(SendAdminTelegramAlert::class);
+    }
+
+    public function test_admin_message_dispatches_producer_telegram_job_only_when_id_is_saved(): void
+    {
+        Mail::fake();
+        Bus::fake();
+
+        app(MessageNotificationService::class)->notify($this->message('admin'));
+
+        Bus::assertNotDispatched(SendProducerTelegramAlert::class);
+        Mail::assertQueued(ProducerMessageMail::class);
+
+        DB::table('tbl_producer')->where('id', 1)->update(['telegram_id' => '1743894073']);
+
+        app(MessageNotificationService::class)->notify($this->message('admin'));
+
+        Bus::assertDispatched(SendProducerTelegramAlert::class);
     }
 }

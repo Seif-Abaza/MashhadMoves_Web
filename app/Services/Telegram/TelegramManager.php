@@ -21,7 +21,9 @@ class TelegramManager extends Manager
 
     public function createApiDriver(): ApiDriver
     {
-        return new ApiDriver($this->app->make(TelegramSettingService::class)->apiUrl());
+        $settings = $this->container->make(TelegramSettingService::class);
+
+        return new ApiDriver(rtrim($settings->apiUrl(), '/').'/'.$settings->token());
     }
 
     public function createNullDriver(): NullDriver
