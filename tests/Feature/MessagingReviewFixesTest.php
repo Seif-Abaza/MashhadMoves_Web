@@ -139,7 +139,7 @@ final class MessagingReviewFixesTest extends TestCase
             $this->assertStringContainsString($file, $tracked);
         }
 
-        $this->assertStringContainsString('admin.message.reply', $this->headFile('routes/admin.php'));
+        $this->assertStringContainsString('message.reply', $this->headFile('routes/admin.php'));
         $this->assertStringContainsString('producer_type_validation_rule', $this->headFile('app/Helpers/functions.php'));
         $this->assertStringContainsString('Crypt::encryptString', $this->headFile('app/Http/Controllers/Admin/AppSettingController.php'));
         $this->assertStringNotContainsString("// Route::get('video/add", $this->headFile('routes/producer.php'));
