@@ -4,5 +4,5 @@ namespace App\Services\Telegram\Contracts;
 
 interface TelegramDriver
 {
-    public function sendMessage(string $chatId, string $text): bool;
+    public function sendMessage(string $chatId, string $text, bool $retry = true): bool;
 }

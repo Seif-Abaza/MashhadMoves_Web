@@ -12,11 +12,15 @@ final class ApiDriver implements TelegramDriver
     {
     }
 
-    public function sendMessage(string $chatId, string $text): bool
+    public function sendMessage(string $chatId, string $text, bool $retry = true): bool
     {
-        $response = Http::timeout(10)
-            ->retry(2, 500, null, false)
-            ->post(rtrim($this->apiUrl, '/').'/sendMessage', [
+        $request = Http::timeout(10);
+
+        if ($retry) {
+            $request->retry(2, 500, null, false);
+        }
+
+        $response = $request->post(rtrim($this->apiUrl, '/').'/sendMessage', [
                 'chat_id' => $chatId,
                 'text' => e($text),
                 'parse_mode' => 'HTML',
