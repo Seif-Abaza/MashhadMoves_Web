@@ -50,7 +50,9 @@ Route::group(['middleware' => 'installation'], function () {
         Route::get('message/{conversation}', [MessageController::class, 'show'])->name('message.show');
         Route::post('message', [MessageController::class, 'store'])->name('message.store');
         Route::post('message/{conversation}/read', [MessageController::class, 'markRead'])->name('message.markRead');
-        Route::get('message/attachment/{attachment}/download', [MessageController::class, 'download'])->name('message.attachment.download');
+        Route::get('message/attachment/{attachment}/download', [MessageController::class, 'download'])
+            ->middleware('signed')
+            ->name('message.attachment.download');
         // Profile
         Route::resource('profile', ProfileController::class)->only(['index', 'store']);
         // Change Password

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Producer;
 
 use App\Events\MessageRead;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreMessageRequest;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\MessageAttachment;
@@ -36,14 +37,8 @@ class MessageController extends Controller
         return view('producer.message.show', compact('conversation', 'messages'));
     }
 
-    public function store(Request $request)
+    public function store(StoreMessageRequest $request)
     {
-        $request->validate([
-            'body' => 'required_without:files|string|max:5000',
-            'files' => 'nullable|array|max:10',
-            'files.*' => 'file|mimes:jpg,jpeg,png,webp,mp4,webm,mp3,wav,ogg|max:20480',
-        ]);
-
         $producerId = (int) Auth()->guard('producer')->id();
 
         $admin = \App\Models\Admin::where('status', 1)->first();
