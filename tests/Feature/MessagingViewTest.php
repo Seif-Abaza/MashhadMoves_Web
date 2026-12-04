@@ -2,12 +2,20 @@
 
 namespace Tests\Feature;
 
+use App\Models\Admin;
+use App\Models\Conversation;
+use App\Models\Message;
+use App\Models\Producer;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\CreatesApplication;
+use Tests\Support\CreatesMinimalContentSchema;
 
 final class MessagingViewTest extends TestCase
 {
-    use CreatesApplication;
+    use CreatesApplication, CreatesMinimalContentSchema;
 
     private const ASSETS = [
         'assets/plugins/chatty/chatModule.js',
@@ -17,6 +25,39 @@ final class MessagingViewTest extends TestCase
         'assets/js/velocity-shim.js',
         'assets/js/messaging.js',
     ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->createMinimalContentSchema();
+
+        Schema::table('tbl_producer', function (Blueprint $table): void {
+            $table->string('full_name')->nullable();
+            $table->string('email')->nullable();
+            $table->string('telegram_id')->nullable();
+        });
+
+        DB::table('tbl_admin')->insert([
+            'id' => 1, 'user_name' => 'admin', 'email' => 'admin@admin.com', 'status' => 1,
+        ]);
+        Producer::insert([
+            ['id' => 1, 'user_name' => 'owner', 'full_name' => 'Owner', 'email' => 'owner@example.com', 'status' => 1],
+        ]);
+        DB::table('tbl_general_setting')->updateOrInsert(['key' => 'app_logo'], ['value' => '']);
+        DB::table('tbl_general_setting')->updateOrInsert(['key' => 'app_logo_storage_type'], ['value' => '1']);
+        DB::table('tbl_general_setting')->updateOrInsert(['key' => 'telegram_user_id'], ['value' => '1743894073']);
+
+        $conversation = Conversation::create(['admin_id' => 1, 'producer_id' => 1, 'status' => 1]);
+        Message::create([
+            'conversation_id' => $conversation->id,
+            'sender_type' => 'producer',
+            'sender_id' => 1,
+            'body' => '<script>alert(1)</script>',
+            'is_read' => 0,
+        ]);
+
+        $this->actingAs(Admin::findOrFail(1), 'admin');
+    }
 
     public function test_layouts_load_messaging_plugin_assets(): void
     {
@@ -60,5 +101,19 @@ final class MessagingViewTest extends TestCase
         foreach (['MessageSent', 'MessageRead', 'MessagingPolling', 'message.mp3', 'textContent'] as $needle) {
             $this->assertStringContainsString($needle, $js);
         }
+    }
+
+    public function test_admin_thread_view_renders_chatty_composer_and_escaped_body(): void
+    {
+        $conversation = Conversation::firstOrFail();
+        $html = $this->get(route('admin.message.show', $conversation))->assertOk()->getContent();
+
+        foreach (['id="message-app"', 'data-portal="admin"', 'id="chat-context"', 'id="file-previews"',
+            'Chat.start', 'fileinput(', 'MessagingApp.init', route('admin.message.reply', $conversation)] as $needle) {
+            $this->assertStringContainsString($needle, $html);
+        }
+
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
     }
 }
