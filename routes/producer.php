@@ -12,11 +12,13 @@
 */
 
 use App\Http\Controllers\Producer\WithdrawalController;
+use App\Http\Controllers\Producer\MessageController;
 use App\Http\Controllers\Producer\ChangePasswordController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Producer\LoginController;
 use App\Http\Controllers\Producer\DashboardController;
 use App\Http\Controllers\Producer\ProfileController;
+use App\Http\Controllers\Producer\ReviewController;
 use App\Http\Controllers\Producer\NotificationController;
 use App\Http\Controllers\Producer\ChannelController;
 use App\Http\Controllers\Producer\VideoController;
@@ -29,6 +31,8 @@ Route::group(['middleware' => 'installation'], function () {
     // Login-Logout
     Route::get('login', [LoginController::class, 'login'])->name('producer.login');
     Route::post('login', [LoginController::class, 'save_login'])->name('producer.save.login');
+    Route::get('signup', [LoginController::class, 'signup'])->name('producer.signup');
+    Route::post('signup', [LoginController::class, 'save_signup'])->name('producer.save.signup');
     Route::get('logout', [LoginController::class, 'logout'])->name('producer.logout');
 
     Route::group(['middleware' => 'authproducer', 'as' => 'producer.'], function () {
@@ -39,6 +43,14 @@ Route::group(['middleware' => 'installation'], function () {
         Route::get('notification', [NotificationController::class, 'index'])->name('notification.index');
         Route::post('notification/read/{id}', [NotificationController::class, 'read'])->name('notification.read');
         Route::post('notification/read-all', [NotificationController::class, 'readAll'])->name('notification.read-all');
+        // Messages
+        Route::get('message', [MessageController::class, 'index'])->name('message.index');
+        Route::get('message/unread-count', [MessageController::class, 'unreadCount'])->name('message.unreadCount');
+        Route::get('message/{conversation}/poll', [MessageController::class, 'poll'])->name('message.poll');
+        Route::get('message/{conversation}', [MessageController::class, 'show'])->name('message.show');
+        Route::post('message', [MessageController::class, 'store'])->name('message.store');
+        Route::post('message/{conversation}/read', [MessageController::class, 'markRead'])->name('message.markRead');
+        Route::get('message/attachment/{attachment}/download', [MessageController::class, 'download'])->name('message.attachment.download');
         // Profile
         Route::resource('profile', ProfileController::class)->only(['index', 'store']);
         // Change Password
@@ -47,10 +59,12 @@ Route::group(['middleware' => 'installation'], function () {
         Route::resource('channel', ChannelController::class)->only(['index']);
         // Video
         Route::get('video/{type_id}', [VideoController::class, 'index'])->name('video.index');
-        Route::get('video/add/{type_id}', [VideoController::class, 'create'])->name('video.add');
-        Route::post('video/save', [VideoController::class, 'store'])->name('video.store');
-        Route::get('video/edit/{video_id}/{type_id}', [VideoController::class, 'edit'])->name('video.edit');
-        Route::post('video/update/{video_id}', [VideoController::class, 'update'])->name('video.update');
+        // Reviews for one of this producer's videos
+        Route::get('reviews/{video_id}/{type_id}', [ReviewController::class, 'index'])->name('reviews.index');
+        // Route::get('video/add/{type_id}', [VideoController::class, 'create'])->name('video.add');
+        // Route::post('video/save', [VideoController::class, 'store'])->name('video.store');
+        // Route::get('video/edit/{video_id}/{type_id}', [VideoController::class, 'edit'])->name('video.edit');
+        // Route::post('video/update/{video_id}', [VideoController::class, 'update'])->name('video.update');
         Route::get('video/details/{id}', [VideoController::class, 'videoDetails'])->name('video.details');
         Route::post('video/serachname/{txtVal}', [VideoController::class, 'SerachName'])->name('video.serach.name');
         Route::post('video/getdata/{id}', [VideoController::class, 'GetData'])->name('video.getdata');

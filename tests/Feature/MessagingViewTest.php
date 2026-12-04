@@ -8,6 +8,7 @@ use App\Models\Message;
 use App\Models\Producer;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\CreatesApplication;
@@ -35,6 +36,11 @@ final class MessagingViewTest extends TestCase
             $table->string('full_name')->nullable();
             $table->string('email')->nullable();
             $table->string('telegram_id')->nullable();
+        });
+
+        Schema::table('tbl_notification', function (Blueprint $table): void {
+            $table->unsignedInteger('producer_id')->default(0);
+            $table->unsignedTinyInteger('is_read')->default(0);
         });
 
         DB::table('tbl_admin')->insert([
@@ -112,6 +118,32 @@ final class MessagingViewTest extends TestCase
             'Chat.start', 'fileinput(', 'MessagingApp.init', route('admin.message.reply', $conversation)] as $needle) {
             $this->assertStringContainsString($needle, $html);
         }
+
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
+    }
+
+    public function test_producer_thread_view_renders_chatty_composer_and_escaped_body(): void
+    {
+        Auth::guard('admin')->logout();
+        Auth::guard('producer')->login(Producer::findOrFail(1));
+
+        $conversation = Conversation::firstOrFail();
+        $html = $this->get(route('producer.message.show', $conversation))->assertOk()->getContent();
+
+        foreach (['id="message-app"', 'data-portal="producer"', 'id="chat-context"', 'id="file-previews"',
+            'Chat.start', 'fileinput(', 'MessagingApp.init', route('producer.message.store')] as $needle) {
+            $this->assertStringContainsString($needle, $html);
+        }
+    }
+
+    public function test_message_body_is_escaped_in_thread_view(): void
+    {
+        Auth::guard('admin')->logout();
+        Auth::guard('producer')->login(Producer::findOrFail(1));
+
+        $html = $this->get(route('producer.message.show', Conversation::firstOrFail()))
+            ->assertOk()->getContent();
 
         $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
         $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
