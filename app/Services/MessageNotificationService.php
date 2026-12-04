@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Events\MessageSent;
 use App\Jobs\SendAdminTelegramAlert;
 use App\Jobs\SendProducerTelegramAlert;
 use App\Mail\ProducerMessageMail;
@@ -13,9 +12,13 @@ use Illuminate\Support\Facades\Mail;
 
 final class MessageNotificationService
 {
+    public function __construct(private readonly MessageBroadcastService $broadcast)
+    {
+    }
+
     public function notify(Message $message): void
     {
-        broadcast(new MessageSent($message));
+        $this->broadcast->broadcastSent($message);
 
         if ($message->sender_type === 'admin') {
             $producer = $message->conversation->producer;

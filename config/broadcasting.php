@@ -40,6 +40,10 @@ return [
                 'port' => env('REVERB_PORT', 8080),
                 'scheme' => env('REVERB_SCHEME', 'http'),
                 'useTLS' => env('REVERB_SCHEME', 'http') === 'https',
+                'timeout' => (int) env('REVERB_TIMEOUT', 2),
+            ],
+            'client_options' => [
+                'connect_timeout' => (int) env('REVERB_CONNECT_TIMEOUT', 1),
             ],
         ],
 

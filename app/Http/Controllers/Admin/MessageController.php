@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Events\MessageRead;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreConversationRequest;
 use App\Http\Requests\StoreMessageRequest;
@@ -10,6 +9,7 @@ use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\MessageAttachment;
 use App\Models\Producer;
+use App\Services\MessageBroadcastService;
 use App\Services\MessageNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,6 +18,12 @@ use Illuminate\Support\Str;
 
 class MessageController extends Controller
 {
+    public function __construct(
+        private readonly MessageBroadcastService $broadcast,
+        private readonly MessageNotificationService $notifications,
+    ) {
+    }
+
     public function index()
     {
         $conversations = Conversation::forAdmin((int) Auth()->guard('admin')->id())
@@ -97,7 +103,7 @@ class MessageController extends Controller
 
         foreach ($unread as $message) {
             $message->forceFill(['is_read' => 1, 'read_at' => now()])->save();
-            broadcast(new MessageRead($message, 'admin'));
+            $this->broadcast->broadcastRead($message, 'admin');
         }
 
         return response()->json(['status' => 200, 'marked' => $unread->count()]);
@@ -194,7 +200,7 @@ class MessageController extends Controller
 
         $conversation->forceFill(['status' => 1, 'last_message_at' => now()])->save();
 
-        app(MessageNotificationService::class)->notify($message);
+        $this->notifications->notify($message);
 
         return $message;
     }

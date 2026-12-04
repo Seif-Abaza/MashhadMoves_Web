@@ -23,25 +23,11 @@
             <div class="card custom-border-card">
                 <div class="card-header"><i class="fa-solid fa-envelope fa-xl menu-icon"></i>{{__('label.inbox')}} <span class="badge badge-danger" data-message-unread></span></div>
                 <div class="card-body">
-                    <form id="new_message_form" action="{{ route('producer.message.store') }}" enctype="multipart/form-data"
-                          data-show-template="{{ route('producer.message.show', '__ID__') }}">
-                        @csrf
-                        <div class="form-row">
-                            <div class="col-md-8">
-                                <div class="form-group">
-                                    <textarea name="body" class="dl-input" rows="2" placeholder="{{__('label.type_message')}}" required></textarea>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <input type="file" name="files[]" multiple data-messaging-files
-                                           accept=".png,.jpg,.jpeg,.webp,.mp4,.webm,.mp3,.wav,.ogg">
-                                    <div id="file-previews" class="messaging-file-previews"></div>
-                                </div>
-                            </div>
+                    <div class="form-row">
+                        <div class="col-md-4">
+                            <a href="{{ route('producer.message.create') }}" class="btn btn-default mw-120">{{__('label.add_message')}}</a>
                         </div>
-                        <button type="button" class="btn btn-default mw-120" onclick="start_message()"><i class="fa-solid fa-paper-plane"></i>{{__('label.send')}}</button>
-                    </form>
+                    </div>
 
                     <div class="table-responsive mt-3">
                         <table class="table table-striped table-bordered" id="message-table">
@@ -79,40 +65,4 @@
             </div>
         </div>
     </div>
-@endsection
-
-@section('pagescript')
-    <script>
-        $('input[data-messaging-files]').fileinput({
-            title: 'Attach files',
-            multipleText: '{0} files',
-            showMultipleNames: true,
-            buttonClass: 'btn btn-default'
-        });
-
-        function start_message() {
-            var form = document.getElementById('new_message_form');
-            $("#dvloader").show();
-            $.ajax({
-                type: 'POST',
-                url: form.action,
-                data: new FormData(form),
-                cache: false,
-                contentType: false,
-                processData: false,
-                success: function (resp) {
-                    $("#dvloader").hide();
-                    if (resp.status == 200 && resp.conversation_id) {
-                        window.location.href = form.dataset.showTemplate.replace('__ID__', resp.conversation_id);
-                    } else {
-                        toastr.error(resp.errors || resp.success);
-                    }
-                },
-                error: function (xhr, status, error) {
-                    $("#dvloader").hide();
-                    toastr.error(error, status);
-                }
-            });
-        }
-    </script>
 @endsection

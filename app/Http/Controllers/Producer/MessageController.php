@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Producer;
 
-use App\Events\MessageRead;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreMessageRequest;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\MessageAttachment;
 use App\Models\Producer;
+use App\Services\MessageBroadcastService;
 use App\Services\MessageNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +16,12 @@ use Illuminate\Support\Facades\Storage;
 
 class MessageController extends Controller
 {
+    public function __construct(
+        private readonly MessageBroadcastService $broadcast,
+        private readonly MessageNotificationService $notifications,
+    ) {
+    }
+
     public function index()
     {
         $producerId = (int) Auth()->guard('producer')->id();
@@ -26,6 +32,11 @@ class MessageController extends Controller
             ->get();
 
         return view('producer.message.index', compact('conversations'));
+    }
+
+    public function create()
+    {
+        return view('producer.message.create');
     }
 
     public function show(Conversation $conversation)
@@ -77,7 +88,7 @@ class MessageController extends Controller
 
         $conversation->forceFill(['status' => 1, 'last_message_at' => now()])->save();
 
-        app(MessageNotificationService::class)->notify($message);
+        $this->notifications->notify($message);
 
         return response()->json([
             'status' => 200,
@@ -98,7 +109,7 @@ class MessageController extends Controller
 
         foreach ($unread as $message) {
             $message->forceFill(['is_read' => 1, 'read_at' => now()])->save();
-            broadcast(new MessageRead($message, 'producer'));
+            $this->broadcast->broadcastRead($message, 'producer');
         }
 
         return response()->json(['status' => 200, 'marked' => $unread->count()]);

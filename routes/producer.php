@@ -46,6 +46,7 @@ Route::group(['middleware' => 'installation'], function () {
         // Messages
         Route::get('message', [MessageController::class, 'index'])->name('message.index');
         Route::get('message/unread-count', [MessageController::class, 'unreadCount'])->name('message.unreadCount');
+        Route::get('message/create', [MessageController::class, 'create'])->name('message.create');
         Route::get('message/{conversation}/poll', [MessageController::class, 'poll'])->name('message.poll');
         Route::get('message/{conversation}', [MessageController::class, 'show'])->name('message.show');
         Route::post('message', [MessageController::class, 'store'])->name('message.store');

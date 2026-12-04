@@ -254,11 +254,11 @@
     <script>
         window.Echo = new Echo({
             broadcaster: 'reverb',
-            key: '{{ env('REVERB_APP_KEY') }}',
-            wsHost: '{{ env('REVERB_HOST') }}',
-            wsPort: {{ env('REVERB_PORT') }},
-            wssPort: {{ env('REVERB_PORT') }},
-            forceTLS: '{{ env('REVERB_SCHEME') }}' === 'https',
+            key: @json(config('broadcasting.connections.reverb.key')),
+            wsHost: @json(config('broadcasting.connections.reverb.options.host')),
+            wsPort: @json((int) config('broadcasting.connections.reverb.options.port')),
+            wssPort: @json((int) config('broadcasting.connections.reverb.options.port')),
+            forceTLS: @json((bool) config('broadcasting.connections.reverb.options.useTLS')),
             enabledTransports: ['ws', 'wss'],
         });
     </script>
