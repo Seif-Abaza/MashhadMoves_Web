@@ -63,6 +63,7 @@
                         <span>{{__('label.channels')}}</span>
                     </a>
                 </li>
+
             </ul>
         </li>
 
@@ -96,61 +97,61 @@
                 <?php $type = Get_Type_List(); ?>
                 @foreach($type as $value)
 
-                    @if($value['type'] == 1)
-                        <li class="side_line {{ request('type_id') == $value['id'] ? 'active' : '' }}">
+                @if($value['type'] == 1)
+                <li class="side_line {{ request('type_id') == $value['id'] ? 'active' : '' }}">
+                    <a href="{{ route('admin.video.index', ['type_id' => $value['id'] ]) }}" class="dropdown-item">
+                        <i class="fa-solid fa-video fa-xl submenu-icon"></i>
+                        <span>{{ $value['name'] }}</span>
+                    </a>
+                </li>
+                @endif
+
+                @if($value['type'] == 2)
+                <li class="side_line {{ request('type_id') == $value['id'] ? 'active' : '' }}">
+                    <a href="{{ route('admin.tvshow.index', ['type_id' => $value['id'] ]) }}" class="dropdown-item">
+                        <i class="fa-solid fa-tv fa-xl submenu-icon"></i>
+                        <span>{{ $value['name'] }}</span>
+                    </a>
+                </li>
+                @endif
+
+                @if($value['type'] == 5 || $value['type'] == 6 || $value['type'] == 7)
+                <li class="dropdown {{ request('type_id') == $value['id'] ? 'active' : '' }}">
+                    <a href="javascript:void(0);" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        @if($value['type'] == 5)
+                        <i class="fa-solid fa-clapperboard fa-xl submenu-icon"></i>
+                        @elseif($value['type'] == 6)
+                        <i class="fa-solid fa-film fa-xl submenu-icon"></i>
+                        @elseif($value['type'] == 7)
+                        <i class="fa-solid fa-children fa-xl submenu-icon"></i>
+                        @endif
+                        <span>{{ $value['name'] }}</span>
+                    </a>
+                    <ul class="dropdown-menu side-submenu {{ request('type_id') == $value['id'] ? 'show' : '' }}">
+                        <li class="side_line {{ request('type_id') == $value['id'] && request()->routeIs('admin.video*') ? 'active' : '' }}">
                             <a href="{{ route('admin.video.index', ['type_id' => $value['id'] ]) }}" class="dropdown-item">
                                 <i class="fa-solid fa-video fa-xl submenu-icon"></i>
-                                <span>{{ $value['name'] }}</span>
+                                <span>{{__('label.movies')}}</span>
                             </a>
                         </li>
-                    @endif
-
-                    @if($value['type'] == 2)
-                        <li class="side_line {{ request('type_id') == $value['id'] ? 'active' : '' }}">
+                        <li class="side_line {{ request('type_id') == $value['id'] && request()->routeIs('admin.tvshow*') ? 'active' : '' }}">
                             <a href="{{ route('admin.tvshow.index', ['type_id' => $value['id'] ]) }}" class="dropdown-item">
                                 <i class="fa-solid fa-tv fa-xl submenu-icon"></i>
-                                <span>{{ $value['name'] }}</span>
+                                <span>{{__('label.tv_show')}}</span>
                             </a>
                         </li>
-                    @endif
+                    </ul>
+                </li>
+                @endif
 
-                    @if($value['type'] == 5 || $value['type'] == 6 || $value['type'] == 7)
-                        <li class="dropdown {{ request('type_id') == $value['id'] ? 'active' : '' }}">
-                            <a href="javascript:void(0);" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                @if($value['type'] == 5)
-                                    <i class="fa-solid fa-clapperboard fa-xl submenu-icon"></i>
-                                @elseif($value['type'] == 6)
-                                    <i class="fa-solid fa-film fa-xl submenu-icon"></i>
-                                @elseif($value['type'] == 7)
-                                    <i class="fa-solid fa-children fa-xl submenu-icon"></i>
-                                @endif
-                                <span>{{ $value['name'] }}</span>
-                            </a>
-                            <ul class="dropdown-menu side-submenu {{ request('type_id') == $value['id'] ? 'show' : '' }}">
-                                <li class="side_line {{ request('type_id') == $value['id'] && request()->routeIs('admin.video*') ? 'active' : '' }}">
-                                    <a href="{{ route('admin.video.index', ['type_id' => $value['id'] ]) }}" class="dropdown-item">
-                                        <i class="fa-solid fa-video fa-xl submenu-icon"></i>
-                                        <span>{{__('label.movies')}}</span>
-                                    </a>
-                                </li>
-                                <li class="side_line {{ request('type_id') == $value['id'] && request()->routeIs('admin.tvshow*') ? 'active' : '' }}">
-                                    <a href="{{ route('admin.tvshow.index', ['type_id' => $value['id'] ]) }}" class="dropdown-item">
-                                        <i class="fa-solid fa-tv fa-xl submenu-icon"></i>
-                                        <span>{{__('label.tv_show')}}</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                    @endif
-
-                    @if($value['type'] == 8)
-                        <li class="side_line {{ request('type_id') == $value['id'] ? 'active' : '' }}">
-                            <a href="{{ route('admin.shorts.index', ['type_id' => $value['id'] ]) }}" class="dropdown-item">
-                                <i class="fa-solid fa-bolt fa-xl submenu-icon"></i>
-                                <span>{{ $value['name'] }}</span>
-                            </a>
-                        </li>
-                    @endif
+                @if($value['type'] == 8)
+                <li class="side_line {{ request('type_id') == $value['id'] ? 'active' : '' }}">
+                    <a href="{{ route('admin.shorts.index', ['type_id' => $value['id'] ]) }}" class="dropdown-item">
+                        <i class="fa-solid fa-bolt fa-xl submenu-icon"></i>
+                        <span>{{ $value['name'] }}</span>
+                    </a>
+                </li>
+                @endif
                 @endforeach
             </ul>
         </li>
@@ -204,7 +205,7 @@
                         <span>{{__('label.reviews')}}</span>
                         @php $pending_reviews = \Illuminate\Support\Facades\DB::table('tbl_review')->where('status', 0)->count(); @endphp
                         @if($pending_reviews > 0)
-                            <span class="badge badge-warning text-dark ml-2" style="font-size:12px;">{{ $pending_reviews }}</span>
+                        <span class="badge badge-warning text-dark ml-2" style="font-size:12px;">{{ $pending_reviews }}</span>
                         @endif
                     </a>
                 </li>
@@ -212,6 +213,23 @@
                     <a href="{{ route('admin.refer-earn.index') }}" class="dropdown-item">
                         <i class="fa-solid fa-gift fa-xl submenu-icon"></i>
                         <span>{{__('label.refer_earn')}}</span>
+                    </a>
+                </li>
+            </ul>
+        </li>
+
+        <p class="partition"><span>{{__('label.messages_and_ticketing')}}</span></p>
+
+        <li class="dropdown {{ request()->routeIs('admin.message*') ? 'active' : '' }}">
+            <a href="javascript:void(0);" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="fa-solid fa-envelope fa-xl menu-icon"></i>
+                <span>{{__('label.messages_and_ticketing')}}</span>
+            </a>
+            <ul class="dropdown-menu side-submenu {{ request()->routeIs('admin.message*') ? 'show' : '' }}">
+                <li class="side_line {{ request()->routeIs('admin.message.index') ? 'active' : '' }}">
+                    <a href="{{ route('admin.message.index') }}" class="dropdown-item">
+                        <i class="fa-solid fa-inbox fa-xl submenu-icon"></i>
+                        <span>{{__('label.module_messages')}}</span>
                     </a>
                 </li>
             </ul>
@@ -348,6 +366,12 @@
                     <a href="{{ route('admin.system-user.index') }}" class="dropdown-item">
                         <i class="fa-solid fa-users-gear fa-xl submenu-icon"></i>
                         <span>{{__('label.system_users')}}</span>
+                    </a>
+                </li>
+                <li class="side_line {{ request()->routeIs('admin.device.analytics*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.device.analytics.index') }}" class="dropdown-item">
+                        <i class="fa-solid fa-mobile-screen-button fa-xl submenu-icon"></i>
+                        <span>{{__('label.device_analytics')}}</span>
                     </a>
                 </li>
             </ul>

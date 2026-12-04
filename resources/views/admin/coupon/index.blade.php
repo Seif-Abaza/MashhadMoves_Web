@@ -32,32 +32,32 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.title')}}<span class="text-danger">*</span></label>
-                                    <input name="title" type="text" class="form-control" placeholder="{{__('label.title_here')}}">
+                                    <input name="title" type="text" class="dl-input" placeholder="{{__('label.title_here')}}">
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.coupon_code')}}</label>
-                                    <input name="code" type="text" class="form-control" placeholder="{{__('label.coupon_code_here')}}" style="text-transform:uppercase;">
+                                    <input name="code" type="text" class="dl-input" placeholder="{{__('label.coupon_code_here')}}" style="text-transform:uppercase;">
                                     <small class="text-muted">{{__('label.coupon_code_help')}}</small>
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.start_date')}}<span class="text-danger">*</span></label>
-                                    <input name="start_date" type="date" class="form-control" min="<?= date('Y-m-d'); ?>">
+                                    <input name="start_date" type="date" class="dl-input" min="<?= date('Y-m-d'); ?>">
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.end_date')}}<span class="text-danger">*</span></label>
-                                    <input name="end_date" type="date" class="form-control" min="<?= date('Y-m-d'); ?>">
+                                    <input name="end_date" type="date" class="dl-input" min="<?= date('Y-m-d'); ?>">
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.amount_type')}}</label>
-                                    <select class="form-control" name="discount_type" id="discount_type">
+                                    <select class="dl-input" name="discount_type" id="discount_type">
                                         <option value="1">{{__('label.price')}}</option>
                                         <option value="2">{{__('label.percentage')}}</option>
                                     </select>
@@ -66,13 +66,13 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.price')}} / {{__('label.percentage')}}<span class="text-danger">*</span></label>
-                                    <input name="discount_value" type="number" class="form-control" placeholder="{{__('label.please_enter_price_percentage')}}" min="0" step="0.01">
+                                    <input name="discount_value" type="number" class="dl-input" placeholder="{{__('label.please_enter_price_percentage')}}" min="0" step="0.01">
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.coupon_type')}}<span class="text-danger">*</span></label>
-                                    <select class="form-control" name="applicable_for" id="applicable_for">
+                                    <select class="dl-input" name="applicable_for" id="applicable_for">
                                         <option value="0">{{__('label.coupon_type_both')}}</option>
                                         <option value="1">{{__('label.coupon_type_subscription')}}</option>
                                         <option value="2">{{__('label.coupon_type_rental')}}</option>
@@ -82,7 +82,7 @@
                             <div class="col-md-3 package_id_wrap" style="display:none;">
                                 <div class="form-group">
                                     <label>{{__('label.package')}}</label>
-                                    <select class="form-control" name="package_id" id="package_id">
+                                    <select class="dl-input" name="package_id" id="package_id">
                                         <option value="">{{__('label.all')}}</option>
                                         @foreach($packages as $pkg)
                                             <option value="{{ $pkg->id }}">{{ $pkg->name }}</option>
@@ -93,7 +93,7 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.is_use')}}</label>
-                                    <select class="form-control" name="is_single_use">
+                                    <select class="dl-input" name="is_single_use">
                                         <option value="0">{{__('label.multiple_use')}}</option>
                                         <option value="1">{{__('label.single_use')}}</option>
                                     </select>
@@ -102,7 +102,7 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.usage_per_user')}}</label>
-                                    <input name="usage_per_user" type="number" min="0" class="form-control" placeholder="{{__('label.usage_per_user_here')}}">
+                                    <input name="usage_per_user" type="number" min="0" class="dl-input" placeholder="{{__('label.usage_per_user_here')}}">
                                     <small class="text-muted">{{__('label.usage_per_user_help')}}</small>
                                 </div>
                             </div>
@@ -124,14 +124,14 @@
                             <div class="col-md-3 use_limit_wrap" style="display:none;">
                                 <div class="form-group">
                                     <label>{{__('label.use_limit')}}<span class="text-danger">*</span></label>
-                                    <input name="usage_limit" type="number" min="1" class="form-control" placeholder="{{__('label.use_limit_here')}}">
+                                    <input name="usage_limit" type="number" min="1" class="dl-input" placeholder="{{__('label.use_limit_here')}}">
                                     <small class="text-muted">{{__('label.use_limit_help')}}</small>
                                 </div>
                             </div>
                             <div class="col-md-12">
                                 <div class="form-group">
                                     <label>{{__('label.description')}}</label>
-                                    <textarea name="description" class="form-control" rows="2" placeholder="{{__('label.description_here')}}"></textarea>
+                                    <textarea name="description" class="dl-input" rows="2" placeholder="{{__('label.description_here')}}"></textarea>
                                 </div>
                             </div>
                         </div>
@@ -151,7 +151,7 @@
                 <div class="card-body">
                     <div class="page-search p-0">
                         <div class="input-group">
-                            <input type="text" id="input_search" class="form-control" placeholder="{{__('label.search')}}" aria-label="Search" aria-describedby="basic-addon1">
+                            <input type="text" id="input_search" class="dl-input" placeholder="{{__('label.search')}}" aria-label="Search" aria-describedby="basic-addon1">
                         </div>
                     </div>
 
@@ -195,31 +195,31 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.title')}}<span class="text-danger">*</span></label>
-                                            <input type="text" name="title" id="edit_title" class="form-control" placeholder="{{__('label.title_here')}}">
+                                            <input type="text" name="title" id="edit_title" class="dl-input" placeholder="{{__('label.title_here')}}">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.coupon_code')}}</label>
-                                            <input type="text" name="code" id="edit_code" class="form-control" placeholder="{{__('label.coupon_code_here')}}" style="text-transform:uppercase;">
+                                            <input type="text" name="code" id="edit_code" class="dl-input" placeholder="{{__('label.coupon_code_here')}}" style="text-transform:uppercase;">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.start_date')}}<span class="text-danger">*</span></label>
-                                            <input name="start_date" type="date" id="edit_start_date" class="form-control">
+                                            <input name="start_date" type="date" id="edit_start_date" class="dl-input">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.end_date')}}<span class="text-danger">*</span></label>
-                                            <input name="end_date" type="date" id="edit_end_date" class="form-control">
+                                            <input name="end_date" type="date" id="edit_end_date" class="dl-input">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.amount_type')}}</label>
-                                            <select class="form-control" name="discount_type" id="edit_discount_type">
+                                            <select class="dl-input" name="discount_type" id="edit_discount_type">
                                                 <option value="1">{{__('label.price')}}</option>
                                                 <option value="2">{{__('label.percentage')}}</option>
                                             </select>
@@ -228,13 +228,13 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.price')}} / {{__('label.percentage')}}<span class="text-danger">*</span></label>
-                                            <input name="discount_value" type="number" id="edit_discount_value" class="form-control" placeholder="{{__('label.please_enter_price_percentage')}}" min="0" step="0.01">
+                                            <input name="discount_value" type="number" id="edit_discount_value" class="dl-input" placeholder="{{__('label.please_enter_price_percentage')}}" min="0" step="0.01">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.coupon_type')}}<span class="text-danger">*</span></label>
-                                            <select class="form-control" name="applicable_for" id="edit_applicable_for">
+                                            <select class="dl-input" name="applicable_for" id="edit_applicable_for">
                                                 <option value="0">{{__('label.coupon_type_both')}}</option>
                                                 <option value="1">{{__('label.coupon_type_subscription')}}</option>
                                                 <option value="2">{{__('label.coupon_type_rental')}}</option>
@@ -244,7 +244,7 @@
                                     <div class="col-md-6 edit_package_id_wrap" style="display:none;">
                                         <div class="form-group">
                                             <label>{{__('label.package')}}</label>
-                                            <select class="form-control" name="package_id" id="edit_package_id">
+                                            <select class="dl-input" name="package_id" id="edit_package_id">
                                                 <option value="">{{__('label.all')}}</option>
                                                 @foreach($packages as $pkg)
                                                     <option value="{{ $pkg->id }}">{{ $pkg->name }}</option>
@@ -255,7 +255,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.is_use')}}</label>
-                                            <select class="form-control" name="is_single_use" id="edit_is_single_use">
+                                            <select class="dl-input" name="is_single_use" id="edit_is_single_use">
                                                 <option value="0">{{__('label.multiple_use')}}</option>
                                                 <option value="1">{{__('label.single_use')}}</option>
                                             </select>
@@ -264,7 +264,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.usage_per_user')}}</label>
-                                            <input name="usage_per_user" type="number" min="0" id="edit_usage_per_user" class="form-control" placeholder="{{__('label.usage_per_user_here')}}">
+                                            <input name="usage_per_user" type="number" min="0" id="edit_usage_per_user" class="dl-input" placeholder="{{__('label.usage_per_user_here')}}">
                                             <small class="text-muted">{{__('label.usage_per_user_help')}}</small>
                                         </div>
                                     </div>
@@ -286,21 +286,21 @@
                                     <div class="col-md-6 edit_use_limit_wrap" style="display:none;">
                                         <div class="form-group">
                                             <label>{{__('label.use_limit')}}<span class="text-danger">*</span></label>
-                                            <input name="usage_limit" type="number" min="1" id="edit_usage_limit" class="form-control" placeholder="{{__('label.use_limit_here')}}">
+                                            <input name="usage_limit" type="number" min="1" id="edit_usage_limit" class="dl-input" placeholder="{{__('label.use_limit_here')}}">
                                             <small class="text-muted">{{__('label.use_limit_help')}}</small>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.used_count')}}</label>
-                                            <input type="text" id="edit_used_count" class="form-control" readonly disabled>
+                                            <input type="text" id="edit_used_count" class="dl-input" readonly disabled>
                                             <small class="text-muted">{{__('label.used_count_help')}}</small>
                                         </div>
                                     </div>
                                     <div class="col-md-12">
                                         <div class="form-group">
                                             <label>{{__('label.description')}}</label>
-                                            <textarea name="description" id="edit_description" class="form-control" rows="2" placeholder="{{__('label.description_here')}}"></textarea>
+                                            <textarea name="description" id="edit_description" class="dl-input" rows="2" placeholder="{{__('label.description_here')}}"></textarea>
                                         </div>
                                     </div>
                                 </div>

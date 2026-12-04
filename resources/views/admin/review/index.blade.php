@@ -83,10 +83,10 @@
                 <div class="card-body">
                     <div class="page-search p-0">
                         <div class="input-group">
-                            <input type="text" id="input_search" class="form-control" placeholder="{{__('label.search')}}" aria-label="Search">
+                            <input type="text" id="input_search" class="dl-input" placeholder="{{__('label.search')}}" aria-label="Search">
                         </div>
                         <div class="sorting w-50">
-                            <select class="form-control" id="input_status">
+                            <select class="dl-input" id="input_status">
                                 <option value="">{{__('label.all_status')}}</option>
                                 <option value="0">{{__('label.pending')}}</option>
                                 <option value="1">{{__('label.approved')}}</option>

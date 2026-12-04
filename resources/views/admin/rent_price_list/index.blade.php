@@ -32,25 +32,25 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.price')}}<span class="text-danger">*</span></label>
-                                    <input type="number" name="price" class="form-control" placeholder="{{__('label.price_here')}}" autofocus>
+                                    <input type="number" name="price" class="dl-input" placeholder="{{__('label.price_here')}}" autofocus>
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.android_product_package')}}</label>
-                                    <input name="android_product_package" type="text" class="form-control" placeholder="{{__('label.android_package_here')}}">
+                                    <input name="android_product_package" type="text" class="dl-input" placeholder="{{__('label.android_package_here')}}">
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.ios_product_package')}}</label>
-                                    <input name="ios_product_package" type="text" class="form-control" placeholder="{{__('label.ios_package_here')}}">
+                                    <input name="ios_product_package" type="text" class="dl-input" placeholder="{{__('label.ios_package_here')}}">
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label>{{__('label.web_price_id_stripe_only')}}</label>
-                                    <input name="web_price_id" type="text" class="form-control" placeholder="{{__('label.web_price_id_here')}}">
+                                    <input name="web_price_id" type="text" class="dl-input" placeholder="{{__('label.web_price_id_here')}}">
                                 </div>
                             </div>
                         </div>
@@ -70,7 +70,7 @@
                 <div class="card-body">
                     <div class="page-search p-0">
                         <div class="input-group">
-                            <input type="text" id="input_search" class="form-control" placeholder="{{__('label.search')}}" aria-label="Search" aria-describedby="basic-addon1">
+                            <input type="text" id="input_search" class="dl-input" placeholder="{{__('label.search')}}" aria-label="Search" aria-describedby="basic-addon1">
                         </div>
                     </div>
 
@@ -107,25 +107,25 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.price')}}<span class="text-danger">*</span></label>
-                                            <input type="number" name="price" id="edit_price_val" class="form-control" placeholder="{{__('label.price_here')}}">
+                                            <input type="number" name="price" id="edit_price_val" class="dl-input" placeholder="{{__('label.price_here')}}">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.android_product_package')}}</label>
-                                            <input type="text" name="android_product_package" id="edit_android_product_package" class="form-control" placeholder="{{__('label.android_package_here')}}">
+                                            <input type="text" name="android_product_package" id="edit_android_product_package" class="dl-input" placeholder="{{__('label.android_package_here')}}">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.ios_product_package')}}</label>
-                                            <input type="text" name="ios_product_package" id="edit_ios_product_package" class="form-control" placeholder="{{__('label.ios_package_here')}}">
+                                            <input type="text" name="ios_product_package" id="edit_ios_product_package" class="dl-input" placeholder="{{__('label.ios_package_here')}}">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.web_price_id_stripe_only')}}</label>
-                                            <input type="text" name="web_price_id" id="edit_web_price_id" class="form-control" placeholder="{{__('label.web_price_id_here')}}">
+                                            <input type="text" name="web_price_id" id="edit_web_price_id" class="dl-input" placeholder="{{__('label.web_price_id_here')}}">
                                         </div>
                                     </div>
                                 </div>

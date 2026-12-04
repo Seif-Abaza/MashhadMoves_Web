@@ -9,6 +9,7 @@ use App\Models\Device_Sync;
 use App\Models\Device_Watching;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Models\UserCrewFilm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
@@ -604,7 +605,21 @@ class UserController extends Controller
                 $user_data['expiry_date'] = $this->common->get_active_package_expiry_date($user_data['id']);
                 $user_data['upcoming_package'] = $this->common->upcoming_packages($user_data['id']);
 
-                return $this->common->API_Response(200, __('api_msg.data_retrieved'), array($user_data));
+                // Films this user may download because they worked on them.
+                // This is the single source of truth for the app's download UI.
+                $profile = $user_data->toArray();
+                $profile['crew_films'] = UserCrewFilm::where('user_id', $user_id)
+                    ->orderBy('video_type')
+                    ->orderBy('video_id')
+                    ->get(['video_id', 'video_type'])
+                    ->map(fn ($film): array => [
+                        'video_id' => (int) $film->video_id,
+                        'video_type' => (int) $film->video_type,
+                    ])
+                    ->values()
+                    ->all();
+
+                return $this->common->API_Response(200, __('api_msg.data_retrieved'), array($profile));
             } else {
                 return $this->common->API_Response(400, __('api_msg.data_not_found'));
             }
@@ -691,6 +706,9 @@ class UserController extends Controller
                 }
                 if (isset($request['parent_control_password']) && $request['parent_control_password'] != '') {
                     $array['parent_control_password'] = $request['parent_control_password'];
+                }
+                if (isset($request['type']) && $request['type'] != '') {
+                    $array['type'] = $request['type'];
                 }
 
                 User::where('id', $user_id)->update($array);

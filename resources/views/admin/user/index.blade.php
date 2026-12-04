@@ -30,10 +30,10 @@
                 <div class="card-body">
                     <div class="page-search p-0">
                         <div class="input-group">
-                            <input type="text" id="input_search" class="form-control" placeholder="{{__('label.search')}}" aria-label="Search" aria-describedby="basic-addon1">
+                            <input type="text" id="input_search" class="dl-input" placeholder="{{__('label.search')}}" aria-label="Search" aria-describedby="basic-addon1">
                         </div>
                         <div class="sorting w-50">
-                            <select class="form-control" name="input_login_type" id="input_login_type">
+                            <select class="dl-input" name="input_login_type" id="input_login_type">
                                 <option value="all">{{__('label.all_type')}}</option>
                                 <option value="1">{{__('label.otp')}}</option>
                                 <option value="2">{{__('label.google')}}</option>
@@ -42,7 +42,7 @@
                             </select>
                         </div>
                         <div class="sorting w-50">
-                            <select class="form-control" name="input_type" id="input_type">
+                            <select class="dl-input" name="input_type" id="input_type">
                                 <option value="all">{{__('label.all_time')}}</option>
                                 <option value="today">{{__('label.today')}}</option>
                                 <option value="month">{{__('label.month')}}</option>

@@ -26,7 +26,7 @@
                 <div class="card-body">
                     <div class="page-search p-0">
                         <div class="input-group">
-                            <input type="text" id="input_search" class="form-control" placeholder="{{__('label.search')}}" aria-label="Search">
+                            <input type="text" id="input_search" class="dl-input" placeholder="{{__('label.search')}}" aria-label="Search">
                         </div>
                     </div>
 

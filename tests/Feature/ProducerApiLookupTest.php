@@ -28,11 +28,13 @@ class ProducerApiLookupTest extends TestCase
         parent::setUp();
         $this->createProducerApiSchema();
 
-        // Production tbl_type has sort_order; the shared test schema predates
-        // it, so add it here for the documented web ordering.
-        Schema::table('tbl_type', function ($table) {
-            $table->unsignedInteger('sort_order')->default(0);
-        });
+        // Production tbl_type has sort_order. The shared test schema now
+        // includes it, but keep this defensive for older schema variants.
+        if (! Schema::hasColumn('tbl_type', 'sort_order')) {
+            Schema::table('tbl_type', function ($table) {
+                $table->unsignedInteger('sort_order')->default(0);
+            });
+        }
 
         // Common::getImage() consults panel placeholders via Setting_Data().
         Schema::dropIfExists('tbl_general_setting');

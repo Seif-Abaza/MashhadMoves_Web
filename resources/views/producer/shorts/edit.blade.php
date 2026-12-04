@@ -29,7 +29,7 @@
             </div>
 
             <form id="edit_shorts" enctype="multipart/form-data">
-                <input type="hidden" name="id" class="form-control" value="{{ $data->id }}" id="id">
+                <input type="hidden" name="id" class="dl-input" value="{{ $data->id }}" id="id">
                 <input type="hidden" name="type_id" value="{{ $type['id'] }}">
                 <input type="hidden" name="video_type" value="{{ $type['type'] }}">
                 <input type="hidden" name="old_trailer_type" value="{{ $data->trailer_type }}">
@@ -46,7 +46,7 @@
                             <div class="col-md-8">
                                 <div class="form-group">
                                     <label>{{__('label.name')}}<span class="text-danger">*</span></label>
-                                    <input type="text" name="name" value="{{ $data->name }}" class="form-control" placeholder="{{__('label.name_here')}}" autofocus>
+                                    <input type="text" name="name" value="{{ $data->name }}" class="dl-input" placeholder="{{__('label.name_here')}}" autofocus>
                                 </div>
                             </div>
                         </div>
@@ -62,7 +62,7 @@
                                 <div class="form-group">
                                     <?php $x = explode(",", $data->category_id); ?>
                                     <label>{{__('label.category')}}</label>
-                                    <select class="form-control" name="category_id[]" multiple id="category_id">
+                                    <select class="dl-input" name="category_id[]" multiple id="category_id">
                                         @foreach ($category as $key => $value)
                                         <option value="{{$value->id}}" {{(in_array($value->id, $x)) ? 'selected' : ''}}>
                                             {{ $value->name }}
@@ -75,7 +75,7 @@
                                 <div class="form-group">
                                     <?php $y = explode(",", $data->language_id); ?>
                                     <label>{{__('label.language')}}</label>
-                                    <select class="form-control" name="language_id[]" id="language_id" multiple>
+                                    <select class="dl-input" name="language_id[]" id="language_id" multiple>
                                         @foreach ($language as $key => $value)
                                         <option value="{{$value->id}}" {{(in_array($value->id, $y)) ? 'selected' : ''}}>
                                             {{ $value->name }}
@@ -90,7 +90,7 @@
                                 <?php $z = explode(",", $data->cast_id); ?>
                                 <div class="form-group">
                                     <label>{{__('label.cast')}}</label>
-                                    <select class="form-control" name="cast_id[]" multiple id="cast_id">
+                                    <select class="dl-input" name="cast_id[]" multiple id="cast_id">
                                         @foreach ($cast as $key => $value)
                                         <option value="{{ $value->id}}" {{(in_array($value->id, $z)) ? 'selected' : ''}}>
                                             {{ $value->name }}
@@ -155,7 +155,7 @@
                         <div class="form-row">
                             <div class="form-group col-lg-4">
                                 <label>{{__('label.trailer_type')}}<span class="text-danger">*</span></label>
-                                <select name="trailer_type" id="trailer_type" class="form-control">
+                                <select name="trailer_type" id="trailer_type" class="dl-input">
                                     <option value="server_video" {{ $data->trailer_type == "server_video" ? 'selected' : ''}}>{{__('label.server_video')}}</option>
                                     <option value="external" {{ $data->trailer_type == "external" ? 'selected' : ''}}>{{__('label.external_url')}}</option>
                                 </select>
@@ -166,10 +166,10 @@
                                     <div id="filelist5"></div>
                                     <div id="container5" style="position: relative;">
                                         <div class="form-group d-flex align-items-center">
-                                            <input type="file" id="uploadFile5" name="uploadFile5" style="position: relative; z-index: 1;" class="form-control mr-4">
+                                            <input type="file" id="uploadFile5" name="uploadFile5" style="position: relative; z-index: 1;" class="dl-input mr-4">
                                             <a id="upload5" class="btn upload-btn py-2">{{__('label.upload_files')}}</a>
                                         </div>
-                                        <input type="hidden" name="trailer" id="mp3_file_name5" class="form-control">
+                                        <input type="hidden" name="trailer" id="mp3_file_name5" class="dl-input">
                                         <label class="text-gray">@if($data->trailer_type == 'server_video'){{{$data->trailer_url}}}@endif</label>
                                     </div>
                                 </div>
@@ -177,13 +177,13 @@
                             <div class="col-lg-6 s3_trailer_box">
                                 <div class="form-group">
                                     <label>{{__('label.trailer')}}<span class="text-danger">*</span></label>
-                                    <input type="file" name="trailer" class="form-control" accept=".mp4">
+                                    <input type="file" name="trailer" class="dl-input" accept=".mp4">
                                     <label class="text-gray mt-2">@if($data->trailer_type == 'server_video'){{$data->trailer_url}}@endif</label>
                                 </div>
                             </div>
                             <div class="form-group col-lg-6 trailer_url_box">
                                 <label>{{__('label.trailer')}}<span class="text-danger">*</span></label>
-                                <input name="trailer_url" value="@if($data->trailer_type != 'server_video'){{{$data->trailer_url}}}@endif" type="url" class="form-control" placeholder="{{__('label.trailer_url')}}">
+                                <input name="trailer_url" value="@if($data->trailer_type != 'server_video'){{{$data->trailer_url}}}@endif" type="url" class="dl-input" placeholder="{{__('label.trailer_url')}}">
                             </div>
                         </div>
                     </div>
@@ -199,7 +199,7 @@
                                     <div class="col-md-12">
                                         <div class="form-group">
                                             <label>{{__('label.description')}}</label>
-                                            <textarea name="description" class="form-control" rows="5" id="description" placeholder="{{__('label.description_here')}}">{{ $data->description }}</textarea>
+                                            <textarea name="description" class="dl-input" rows="5" id="description" placeholder="{{__('label.description_here')}}">{{ $data->description }}</textarea>
                                         </div>
                                     </div>
                                 </div>

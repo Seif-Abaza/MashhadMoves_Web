@@ -41,7 +41,7 @@ Route::group(['middleware' => 'installation'], function () {
     Route::get('page/{page_name}', [PageController::class, 'page_view'])->name('page.view');
     // Change Language
     Route::get('/lang/{locale}', function ($locale) {
-        if (in_array($locale, ['en', 'hi', 'fr'])) {
+        if (in_array($locale, ['en', 'ar'])) {
             session(['locale' => $locale]);
             App::setLocale($locale);
         }

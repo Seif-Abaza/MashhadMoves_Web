@@ -10,67 +10,29 @@
             <div class="dl-left-overlay"></div>
             <div class="dl-left-glow"></div>
 
-            <div class="dl-left-topbar">
-                <div class="dl-left-brand">
-                    <div class="dl-left-brand-img-wrap">
-                        <img src="{{ Tab_Icon() }}" alt="{{ App_Name() }}" oncontextmenu="return false;">
-                    </div>
-                </div>
-                @if(env('DEMO_MODE') == 'ON')
-                    <div class="dl-live-pill">
-                        <div class="dl-live-dot"></div>
-                        <span>{{ env('VERSION') }}</span>
-                    </div>
-                @endif
-            </div>
-
             <div class="dl-left-body">
                 <h1 class="dl-left-headline">
-                    Stream Live.<br>
-                    Earn More.<br>
-                    <em>Scale Fast.</em>
+                    Mashhad Moves.<br>
+                    it's Dream and now<br>
+                    <em>it'll be Real.</em>
                 </h1>
 
                 <p class="dl-left-sub">
-                    One powerful dashboard to manage all your live streams, content, subscribers, and revenue in real time.
+                    it's the Help Platform for a lot of people.
                 </p>
 
-                <div class="dl-chips">
-                    <div class="dl-chip"><i class="fa-solid fa-users"></i> User Management</div>
-                    <div class="dl-chip"><i class="fa-solid fa-chart-line"></i> Analytics</div>
-                    <div class="dl-chip"><i class="fa-solid fa-money-bill-wave"></i> Revenue Tracking</div>
-                    <div class="dl-chip"><i class="fa-solid fa-film"></i> Video & Shorts</div>
-                    <div class="dl-chip"><i class="fa-solid fa-video"></i> Live Streaming</div>
-                </div>
-
-                <div class="dl-stats">
-                    <div class="dl-stat-item">
-                        <span class="dl-stat-val">24/7</span>
-                        <span class="dl-stat-label">Uptime</span>
-                    </div>
-                    <div class="dl-stat-divider"></div>
-                    <div class="dl-stat-item">
-                        <span class="dl-stat-val">HD</span>
-                        <span class="dl-stat-label">Quality</span>
-                    </div>
-                    <div class="dl-stat-divider"></div>
-                    <div class="dl-stat-item">
-                        <span class="dl-stat-val">∞</span>
-                        <span class="dl-stat-label">Streams</span>
-                    </div>
-                    <div class="dl-stat-divider"></div>
-                    <div class="dl-stat-item">
-                        <span class="dl-stat-val">S3</span>
-                        <span class="dl-stat-label">Storage</span>
-                    </div>
-                </div>
             </div>
         </div>
 
         <div class="dl-right">
             <div class="dl-right-inner">
                 <div class="dl-app-brand">
-                    <div class="dl-app-brand-name">{{ App_Name() }}</div>
+                    <!-- <div class="dl-app-brand-name">{{ App_Name() }}</div> -->
+                    <div class="dl-topbar">
+                        <div class="dl-brand-img-wrap">
+                                <img src="{{ Tab_Icon() }}" alt="{{ App_Name() }}" oncontextmenu="return false;">
+                        </div>
+                    </div>
                     <div class="dl-app-brand-panel">
                         Admin Panel
                     </div>
@@ -124,8 +86,8 @@
             @if(env('DEMO_MODE') == 'ON')
                 <div class="dl-footer">
                     <span class="dl-footer-label">Powered by</span>
-                    <a class="dl-dt-mark" href="https://divinetechs.com" target="_blank" rel="noopener" title="DivineTechs">
-                        <span class="dl-dt-name">DivineTechs • All rights reserved.</span>
+                    <a class="dl-dt-mark" href="" target="_blank" rel="noopener" title="DivineTechs">
+                        <span class="dl-dt-name">{{ env('POWERED_BY') }}.</span>
                     </a>
                 </div>
             @endif

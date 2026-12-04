@@ -33,19 +33,19 @@
 
                     <div class="page-search p-0">
                         <div class="input-group">
-                            <input type="text" id="input_search" class="form-control" placeholder="{{__('label.search')}}" aria-label="Search">
+                            <input type="text" id="input_search" class="dl-input" placeholder="{{__('label.search')}}" aria-label="Search">
                         </div>
                     </div>
 
                     <div class="page-search p-0 my-2">
                         <div class="sorting w-50 mr-2 p-0">
-                            <select class="form-control" id="input_rent">
+                            <select class="dl-input" id="input_rent">
                                 <option value="0">{{__('label.all_video')}}</option>
                                 <option value="1">{{__('label.rent_video')}}</option>
                             </select>
                         </div>
                         <div class="sorting w-50 pl-0">
-                            <select class="form-control" id="input_status">
+                            <select class="dl-input" id="input_status">
                                 <option value="all">{{__('label.all_status')}}</option>
                                 <option value="0">{{__('label.hide')}}</option>
                                 <option value="1">{{__('label.show')}}</option>
@@ -88,7 +88,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.type')}}<span class="text-danger">*</span></label>
-                                            <select class="form-control" name="type_id" id="type_id">
+                                            <select class="dl-input" name="type_id" id="type_id">
                                                 <option value="">{{__('label.select_type')}}</option>
                                                 @foreach ($releases_type as $rv)
                                                     <option value="{{ $rv->id }}" data-type="{{ $rv->type }}">{{ $rv->name }}</option>
@@ -99,7 +99,7 @@
                                     <div class="col-md-6 channel_list">
                                         <div class="form-group">
                                             <label>{{__('label.channel')}}<span class="text-danger">*</span></label>
-                                            <select class="form-control" name="channel_id" id="channel_id" style="width:100%!important;">
+                                            <select class="dl-input" name="channel_id" id="channel_id" style="width:100%!important;">
                                                 <option value="">{{__('label.select_channel')}}</option>
                                                 @foreach ($channel_list as $cv)
                                                     <option value="{{ $cv->id }}">{{ $cv->name }}</option>

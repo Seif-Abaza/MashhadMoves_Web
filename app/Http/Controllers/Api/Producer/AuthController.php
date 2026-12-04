@@ -41,13 +41,28 @@ class AuthController extends Controller
         // dummy. This removes the timing oracle while bodies stay identical.
         $passwordMatches = Hash::check($candidate, $hash);
 
-        if (! $producer
+        if (
+            ! $producer
             || ! is_string($password)
             || ! $hasRealHash
             || ! $passwordMatches
-            || (int) $producer->status !== 1) {
+            || (int) $producer->status !== 1
+        ) {
             return $this->invalidCredentials();
         }
+
+        if ($request->has('from')) {
+            $from = $request->input('from');
+            if ($from === 'studio') {
+                if (!in_array($producer->type, ['Producer', 'Director'], true)) {
+                    return response()->json([
+                        'status' => 403,
+                        'message' => __('api_msg.not_cast_member'),
+                    ], 403);
+                }
+            }
+        }
+
 
         $token = $producer->createToken('studio', ['producer:upload']);
         $expiryMinutes = (int) config('producer_api.token_expiry_minutes', 720);
@@ -65,6 +80,8 @@ class AuthController extends Controller
                 'id' => $producer->id,
                 'name' => $producer->full_name ?: $producer->user_name,
                 'email' => $producer->email,
+                // Producers are cast members; expose their cast type to clients.
+                'type' => $producer->type,
             ],
         ]);
     }

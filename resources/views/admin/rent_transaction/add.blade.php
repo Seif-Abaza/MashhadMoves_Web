@@ -36,7 +36,7 @@
                         <div class="form-row">
                             <div class="col-md-8">
                                 <div class="form-group mb-0">
-                                    <input name="name" type="text" class="form-control" id="name" placeholder="{{__('label.search_user_name_or_mobile')}}" autocomplete="off">
+                                    <input name="name" type="text" class="dl-input" id="name" placeholder="{{__('label.search_user_name_or_mobile')}}" autocomplete="off">
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -59,25 +59,25 @@
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label>{{__('label.name')}}</label>
-                                        <input name="full_name" type="text" class="form-control" readonly value="{{$user->full_name ?? '-'}}">
+                                        <input name="full_name" type="text" class="dl-input" readonly value="{{$user->full_name ?? '-'}}">
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label>{{__('label.mobile_number')}}</label>
-                                        <input name="mobile_number" type="text" class="form-control" readonly value="{{$user->mobile_number ?? '-'}}">
+                                        <input name="mobile_number" type="text" class="dl-input" readonly value="{{$user->mobile_number ?? '-'}}">
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label>{{__('label.email')}}</label>
-                                        <input name="email" type="text" class="form-control" readonly value="{{$user->email ?? '-'}}">
+                                        <input name="email" type="text" class="dl-input" readonly value="{{$user->email ?? '-'}}">
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label>{{__('label.rent_videos')}}</label>
-                                        <select name="rent_video_id" class="form-control" id="rent_video_id">
+                                        <select name="rent_video_id" class="dl-input" id="rent_video_id">
                                             <option value="">{{__('label.select_video')}}</option>
                                             @foreach($rent_video as $row)
                                                 <option value="{{$row->id}}">{{$row->name}} - {{$row->rent_price_list->price ?? 0}}</option>
@@ -88,7 +88,7 @@
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label>{{__('label.rent_tvshows')}}</label>
-                                        <select name="rent_show_id" class="form-control" id="rent_show_id">
+                                        <select name="rent_show_id" class="dl-input" id="rent_show_id">
                                             <option value="">{{__('label.select_show')}}</option>
                                             @foreach($rent_tv_show as $row)
                                                 <option value="{{$row->id}}">{{$row->name}} - {{$row->rent_price_list->price ?? 0}}</option>

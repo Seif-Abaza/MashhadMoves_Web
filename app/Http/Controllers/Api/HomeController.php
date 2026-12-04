@@ -42,6 +42,7 @@ use App\Models\Review;
 use App\Models\Video;
 use App\Models\Video_Watch;
 use App\Models\View;
+use App\Services\IpfsConfigService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -78,7 +79,14 @@ class HomeController extends Controller
     {
         try {
 
-            $list = General_Setting::select('key', 'value')->get();
+            // Gateway credentials are server-only; never expose them to app clients.
+            // IPFS keys are appended below from the resolved config service.
+            $list = General_Setting::select('key', 'value')
+                ->whereNotIn('key', array_merge([
+                    'telegram_bot_token', 'whatsapp_token', 'whatsapp_phone_number_id',
+                    'vdocipher_api_secret_key', 'onesignal_rest_key', 'admob_api_key',
+                ], config('ipfs.keys', [])))
+                ->get();
             $storage_type = General_Setting::where('key', 'app_logo_storage_type')->first();
 
             foreach ($list as $key => $value) {
@@ -93,9 +101,10 @@ class HomeController extends Controller
 
             $list = $list->concat([
                 ['key' => 'api_base_url', 'value' => config('client_endpoints.api_base_url')],
-                ['key' => 'ipfs_api_url', 'value' => config('client_endpoints.ipfs_api_url')],
-                ['key' => 'ipfs_gateway_url', 'value' => config('client_endpoints.ipfs_gateway_url')],
             ]);
+            foreach (app(IpfsConfigService::class)->all() as $key => $value) {
+                $list->push(['key' => $key, 'value' => $value]);
+            }
 
             return $this->common->API_Response(200, __('api_msg.data_retrieved'), $list);
         } catch (Exception $e) {
@@ -4204,6 +4213,121 @@ class HomeController extends Controller
             }
         } elseif ($videoType == 8) {
             Shorts::where('id', $videoId)->update(['avg_rating' => $avg, 'total_review' => $count]);
+        }
+    }
+
+    public function typeSections()
+    {
+        try {
+            $data = Type::where('status', 1)
+                ->orderBy('sort_order', 'asc')
+                ->latest()
+                ->get();
+
+            if ($data->isEmpty()) {
+                return $this->common->API_Response(400, __('api_msg.data_not_found'));
+            }
+
+            $this->common->imageNameToUrl($data, 'icon', 'type', 'normal');
+
+            $sections = $data->map(function ($type) {
+                return [
+                    'id' => (string) $type->id,
+                    'name' => $type->name,
+                    'type' => (int) $type->type,
+                    'icon' => $type->icon,
+                    'sort_order' => (int) $type->sort_order,
+                ];
+            })->values()->all();
+
+            return $this->common->API_Response(
+                200,
+                __('api_msg.data_retrieved'),
+                $sections
+            );
+        } catch (Exception $e) {
+            return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Clean, whitelisted home sections for the branded Mobile & TV screens.
+     *
+     * Reuses section_list() so the (complex) per-video_type content resolution
+     * stays in one place; this method only narrows the payload to the fields
+     * the apps actually render. No internal flags/storage columns leak out.
+     */
+    public function homeSections(Request $request)
+    {
+        try {
+            $request->merge([
+                'is_home_screen' => $request->input('is_home_screen', 1),
+                'type_id' => $request->input('type_id', 0),
+                'page_no' => $request->input('page_no', 1),
+            ]);
+
+            // section_list() returns a plain array (API_Response), not a
+            // JsonResponse, so consume it directly.
+            $raw = $this->section_list($request);
+            if (! is_array($raw) || ($raw['status'] ?? 0) != 200) {
+                return $this->common->API_Response(400, __('api_msg.data_not_found'));
+            }
+
+            $sections = [];
+            foreach (($raw['result'] ?? []) as $section) {
+                $items = [];
+                foreach (($section['data'] ?? []) as $item) {
+                    $items[] = [
+                        'id' => (string) ($item['id'] ?? ''),
+                        'title' => (string) ($item['name'] ?? ''),
+                        'poster_url' => $item['thumbnail'] ?? null,
+                        'backdrop_url' => $item['landscape'] ?? null,
+                        'video_type' => (int) ($item['video_type'] ?? 0),
+                        'sub_video_type' => (int) ($item['sub_video_type'] ?? 0),
+                        'type_id' => (int) ($item['type_id'] ?? 0),
+                        'duration_seconds' => (int) ($item['video_duration'] ?? 0),
+                        'category_name' => (string) ($item['category_name'] ?? ''),
+                        'is_premium' => (int) ($item['is_premium'] ?? 0) === 1,
+                        'is_rent' => (int) ($item['is_rent'] ?? 0) === 1,
+                    ];
+                }
+
+                $sections[] = [
+                    'id' => (int) ($section['id'] ?? 0),
+                    'title' => (string) ($section['title'] ?? ''),
+                    'short_title' => (string) ($section['short_title'] ?? ''),
+                    'screen_layout' => (string) ($section['screen_layout'] ?? ''),
+                    'video_type' => (int) ($section['video_type'] ?? 0),
+                    'sub_video_type' => (int) ($section['sub_video_type'] ?? 0),
+                    'type_id' => (int) ($section['type_id'] ?? 0),
+                    'section_type' => (int) ($section['section_type'] ?? 0),
+                    'no_of_content' => (int) ($section['no_of_content'] ?? 0),
+                    'view_all' => (int) ($section['view_all'] ?? 0),
+                    'is_title' => (int) ($section['is_title'] ?? 0),
+                    'sort_order' => (int) ($section['sort_order'] ?? 0),
+                    'items' => $items,
+                ];
+            }
+
+            return $this->common->API_Response(
+                200,
+                __('api_msg.data_retrieved'),
+                $sections
+            );
+        } catch (Exception $e) {
+            return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
+        }
+    }
+
+    /** IPFS settings for Mobile and Studio, including all .env-backed values. */
+    public function ipfsConfig()
+    {
+        try {
+            return response()->json(
+                array_merge(['status' => 200], app(IpfsConfigService::class)->all())
+            );
+        } catch (Exception $e) {
+            return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
         }
     }
 }

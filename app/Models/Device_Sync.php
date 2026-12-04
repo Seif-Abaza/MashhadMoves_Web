@@ -12,6 +12,11 @@ class Device_Sync extends Model
     protected $table = 'tbl_device_sync';
     protected $guarded = array();
 
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
     protected $casts = [
         'id'           => 'integer',
         'user_id'      => 'integer',

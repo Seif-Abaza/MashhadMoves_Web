@@ -28,13 +28,13 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{__('label.admin_email')}}<span class="text-danger">*</span></label>
-                                    <input type="text" name="email" class="form-control" placeholder="{{__('label.admin@admin.com')}}" autofocus>
+                                    <input type="text" name="email" class="dl-input" placeholder="{{__('label.admin@admin.com')}}" autofocus>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{__('label.password')}}<span class="text-danger">*</span></label>
-                                    <input type="password" name="password" class="form-control" placeholder="{{__('label.admin')}}">
+                                    <input type="password" name="password" class="dl-input" placeholder="{{__('label.admin')}}">
                                 </div>
                             </div>
                         </div>

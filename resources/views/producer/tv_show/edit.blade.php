@@ -29,7 +29,7 @@
             </div>
 
             <form id="edit_TVShow" enctype="multipart/form-data">
-                <input type="hidden" name="id" class="form-control" value="{{$data->id}}" id="id">
+                <input type="hidden" name="id" class="dl-input" value="{{$data->id}}" id="id">
                 <input type="hidden" name="type_id" value="{{$type['id']}}">
                 <input type="hidden" name="video_type" value="{{$type['type']}}">
                 <input type="hidden" name="old_trailer_type" value="{{$data->trailer_type}}">
@@ -49,7 +49,7 @@
                             <div class="col-md-8">
                                 <div class="form-group">
                                     <label>{{__('label.name')}}<span class="text-danger">*</span></label>
-                                    <input type="text" name="name" value="{{$data->name}}" class="form-control" placeholder="{{__('label.name_here')}}" autofocus>
+                                    <input type="text" name="name" value="{{$data->name}}" class="dl-input" placeholder="{{__('label.name_here')}}" autofocus>
                                 </div>
                             </div>
                         </div>
@@ -62,7 +62,7 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <input type="text" name="Tmdb_id" id="Tmdb_id" class="form-control" placeholder="{{__('label.enter_tmdb_tv_show_id_eg')}}">
+                                    <input type="text" name="Tmdb_id" id="Tmdb_id" class="dl-input" placeholder="{{__('label.enter_tmdb_tv_show_id_eg')}}">
                                     <label class="mt-1 text-gray">{{__('label.tmdb_notes')}} <a href="https://www.reddit.com/r/jellyfin/comments/xf8uvg/where_to_find_tmdb_id/" target="_blank" class="btn-link">{{__('label.click_here')}}</a> </label>
                                 </div>
                             </div>
@@ -87,7 +87,7 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <input type="text" name="name" value="{{$data->name}}" id="Tmdb_name" list="Tmdb_name_list" class="form-control" placeholder="{{__('label.tvshow_name_here')}}">
+                                    <input type="text" name="name" value="{{$data->name}}" id="Tmdb_name" list="Tmdb_name_list" class="dl-input" placeholder="{{__('label.tvshow_name_here')}}">
                                     <datalist id="Tmdb_name_list"></datalist>
                                 </div>
                             </div>
@@ -105,7 +105,7 @@
                                 <div class="form-group">
                                     <?php $x = explode(",", $data->category_id); ?>
                                     <label>{{__('label.category')}}</label>
-                                    <select class="form-control" name="category_id[]" multiple id="category_id">
+                                    <select class="dl-input" name="category_id[]" multiple id="category_id">
                                         @foreach ($category as $key => $value)
                                         <option value="{{$value->id}}" {{ (in_array($value->id, $x)) ? 'selected' : '' }}>
                                             {{ $value->name }}
@@ -118,7 +118,7 @@
                                 <div class="form-group">
                                     <?php $y = explode(",", $data->language_id); ?>
                                     <label>{{__('label.language')}}</label>
-                                    <select class="form-control" name="language_id[]" id="language_id" multiple>
+                                    <select class="dl-input" name="language_id[]" id="language_id" multiple>
                                         @foreach ($language as $key => $value)
                                         <option value="{{$value->id}}" {{ (in_array($value->id, $y)) ? 'selected' : '' }}>
                                             {{ $value->name }}
@@ -133,7 +133,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{__('label.channel')}}<span class="text-danger">*</span></label>
-                                    <select class="form-control" name="channel_id" id="channel_id">
+                                    <select class="dl-input" name="channel_id" id="channel_id">
                                         <option value=""> {{__('label.select_channel')}}</option>
                                         @foreach ($channel as $key => $value)
                                         <option value="{{$value->id}}" {{ $data->channel_id == $value->id ? 'selected' : ''}}>
@@ -148,7 +148,7 @@
                                 <?php $z = explode(",", $data->cast_id); ?>
                                 <div class="form-group">
                                     <label>{{__('label.cast')}}</label>
-                                    <select class="form-control" name="cast_id[]" multiple id="cast_id">
+                                    <select class="dl-input" name="cast_id[]" multiple id="cast_id">
                                         @foreach ($cast as $key => $value)
                                         <option value="{{ $value->id}}" {{ (in_array($value->id, $z)) ? 'selected' : '' }}>
                                             {{ $value->name }}
@@ -160,7 +160,7 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label>{{__('label.release_date')}}</label>
-                                    <input name="release_date" value="{{$data->release_date}}" type="date" class="form-control" id="release_date">
+                                    <input name="release_date" value="{{$data->release_date}}" type="date" class="dl-input" id="release_date">
                                 </div>
                             </div>
                             <div class="col-md-2">
@@ -219,7 +219,7 @@
                         <div class="form-row">
                             <div class="form-group col-lg-4">
                                 <label>{{__('label.trailer_type')}}</label>
-                                <select name="trailer_type" id="trailer_type" class="form-control">
+                                <select name="trailer_type" id="trailer_type" class="dl-input">
                                     <option value="server_video" {{ $data->trailer_type == "server_video" ? 'selected' : ''}}>{{__('label.server_video')}}</option>
                                     <option value="external" {{ $data->trailer_type == "external" ? 'selected' : ''}}>{{__('label.external_url')}}</option>
                                     <option value="youtube" {{ $data->trailer_type == "youtube" ? 'selected' : ''}}>{{__('label.youtube')}}</option>
@@ -231,10 +231,10 @@
                                     <div id="filelist5"></div>
                                     <div id="container5" style="position: relative;">
                                         <div class="form-group d-flex align-items-center">
-                                            <input type="file" id="uploadFile5" name="uploadFile5" style="position: relative; z-index: 1;" class="form-control mr-4">
+                                            <input type="file" id="uploadFile5" name="uploadFile5" style="position: relative; z-index: 1;" class="dl-input mr-4">
                                             <a id="upload5" class="btn upload-btn py-2">{{__('label.upload_files')}}</a>
                                         </div>
-                                        <input type="hidden" name="trailer" id="mp3_file_name5" class="form-control">
+                                        <input type="hidden" name="trailer" id="mp3_file_name5" class="dl-input">
                                         <label class="text-gray">@if($data->trailer_type == 'server_video'){{{$data->trailer_url}}}@endif</label>
                                     </div>
                                 </div>
@@ -242,13 +242,13 @@
                             <div class="col-lg-6 s3_trailer_box">
                                 <div class="form-group">
                                     <label>{{__('label.trailer')}}</label>
-                                    <input type="file" name="trailer" class="form-control" accept=".mp4">
+                                    <input type="file" name="trailer" class="dl-input" accept=".mp4">
                                     <label class="text-gray mt-2">@if($data->trailer_type == 'server_video'){{$data->trailer_url}}@endif</label>
                                 </div>
                             </div>
                             <div class="form-group col-lg-6 trailer_url_box">
                                 <label>{{__('label.trailer')}}</label>
-                                <input name="trailer_url" value="@if($data->trailer_type != 'server_video'){{{$data->trailer_url}}}@endif" type="url" class="form-control" placeholder="{{__('label.trailer_url')}}">
+                                <input name="trailer_url" value="@if($data->trailer_type != 'server_video'){{{$data->trailer_url}}}@endif" type="url" class="dl-input" placeholder="{{__('label.trailer_url')}}">
                             </div>
                         </div>
                     </div>
@@ -264,7 +264,7 @@
                                     <div class="col-md-12">
                                         <div class="form-group">
                                             <label>{{__('label.description')}}</label>
-                                            <textarea name="description" class="form-control" rows="2" id="description" placeholder="{{__('label.description_here')}}">{{$data->description}}</textarea>
+                                            <textarea name="description" class="dl-input" rows="2" id="description" placeholder="{{__('label.description_here')}}">{{$data->description}}</textarea>
                                         </div>
                                     </div>
                                 </div>
@@ -287,7 +287,7 @@
                                     <div class="col-md-4 rent_price">
                                         <div class="form-group">
                                             <label>{{__('label.price_list')}}<span class="text-danger">*</span></label>
-                                            <select class="form-control" name="price">
+                                            <select class="dl-input" name="price">
                                                 <option value="">{{__('label.select_price')}}</option>
                                                 @foreach ($rent_price_list as $key => $value)
                                                 <option value="{{$value->id}}" {{ $data->price == $value->id ? 'selected' : ''}}>
@@ -300,7 +300,7 @@
                                     <div class="col-md-4 rent_price">
                                         <div class="form-group">
                                             <label>{{__('label.rent_time_in_days')}}<span class="text-danger">*</span></label>
-                                            <input type="number" name="rent_day" value="{{$data->rent_day}}" class="form-control" placeholder="{{__('label.howmany_days')}}" min="0">
+                                            <input type="number" name="rent_day" value="{{$data->rent_day}}" class="dl-input" placeholder="{{__('label.howmany_days')}}" min="0">
                                         </div>
                                     </div>
                                 </div>
@@ -312,7 +312,7 @@
                                         <input type='file' name="thumbnail" class="imageUpload" accept=".png, .jpg, .jpeg" hidden/>
                                         <label class="avatar-preview">
                                             <img src="{{ $data->thumbnail }}" class="imagePreview" id="imagePreviewThumbnail"/>
-                                            <input type="hidden" class="form-control" id="thumbnail_tmdb" name="thumbnail_tmdb">
+                                            <input type="hidden" class="dl-input" id="thumbnail_tmdb" name="thumbnail_tmdb">
                                         </label>
                                     </div>
                                 </div>
@@ -324,7 +324,7 @@
                                         <input type='file' name="landscape" class="imageUpload" accept=".png, .jpg, .jpeg" hidden/>
                                         <label class="avatar-preview landscape-preview">
                                             <img src="{{ $data->landscape }}" class="imagePreview" id="imagePreviewLandscape"/>
-                                            <input type="hidden" class="form-control" id="landscape_tmdb" name="landscape_tmdb">
+                                            <input type="hidden" class="dl-input" id="landscape_tmdb" name="landscape_tmdb">
                                         </label>
                                     </div>
                                 </div>

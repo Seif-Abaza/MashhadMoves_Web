@@ -14,7 +14,9 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DeviceAnalyticsController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\TypeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\AvatarController;
@@ -62,6 +64,14 @@ Route::group(['middleware' => 'installation'], function () {
 
         // Dashboard
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        // Messages & Ticketing
+        Route::get('message/unread-count', [MessageController::class, 'unreadCount'])->name('message.unreadCount');
+        Route::resource('message', MessageController::class)->only(['index', 'create', 'store', 'show'])->parameters(['message' => 'conversation']);
+        Route::post('message/{conversation}/reply', [MessageController::class, 'reply'])->name('message.reply');
+        Route::post('message/{conversation}/read', [MessageController::class, 'markRead'])->name('message.markRead');
+        Route::get('message/{conversation}/poll', [MessageController::class, 'poll'])->name('message.poll');
+        // Device identity & pairing analytics
+        Route::get('device-analytics', [DeviceAnalyticsController::class, 'index'])->name('device.analytics.index');
         // Profile
         Route::resource('profile', ProfileController::class)->only(['index', 'store']);
         Route::post('profile/changepassword', [ProfileController::class, 'ChangePassword'])->name('profile.changepassword');
@@ -85,6 +95,7 @@ Route::group(['middleware' => 'installation'], function () {
         // User
         Route::resource('user', UserController::class)->only(['index', 'create', 'edit', 'store', 'update', 'show']);
         Route::get('user/dashboard/{id}', [UserController::class, 'dashboard'])->name('user.dashboard');
+        Route::post('user/set-as-cast/{id}', [UserController::class, 'setAsCast'])->name('user.set-as-cast');
         // Producer
         Route::resource('producer', ProducerController::class)->only(['index', 'create', 'store', 'edit', 'update', 'show']);
         Route::get('producer/content/{producer_id}/{content_type}', [ProducerController::class, 'content_index'])->name('producer.content');
@@ -198,6 +209,8 @@ Route::group(['middleware' => 'installation'], function () {
         Route::post('app-setting/vdocipher', [AppSettingController::class, 'vdocipher'])->name('appsetting.vdocipher');
         Route::post('app-setting/webclientid', [AppSettingController::class, 'webclientid'])->name('appsetting.webclientid');
         Route::post('app-setting/refer-and-earn', [AppSettingController::class, 'saveReferAndEarn'])->name('appsetting.referandearn');
+        Route::post('app-setting/messaging', [AppSettingController::class, 'saveMessaging'])->name('appsetting.messaging');
+        Route::post('app-setting/ipfs', [AppSettingController::class, 'saveIpfs'])->name('appsetting.ipfs');
         // Panel Setting
         Route::get('panel-setting', [PanelSettingController::class, 'index'])->name('panel.setting.index');
         Route::post('panel-setting/save', [PanelSettingController::class, 'save'])->name('panel.setting.save');
@@ -217,6 +230,9 @@ Route::group(['middleware' => 'installation'], function () {
 
         Route::group(['middleware' => 'checkadmin'], function () {
 
+            Route::get('message/attachment/{attachment}/download', [MessageController::class, 'download'])
+                ->middleware('signed')
+                ->name('message.attachment.download');
             // Type
             Route::resource('type', TypeController::class)->only(['destroy']);
             // Category

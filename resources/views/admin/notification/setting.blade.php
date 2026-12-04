@@ -33,13 +33,13 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{__('label.onesignal_app_id')}}<span class="text-danger">*</span></label>
-                                    <input name="onesignal_app_id" type="text" class="form-control" value="{{ $result['onesignal_app_id'] }}" placeholder="{{__('label.onesignal_app_id_here')}}" autofocus>
+                                    <input name="onesignal_app_id" type="text" class="dl-input" value="{{ $result['onesignal_app_id'] }}" placeholder="{{__('label.onesignal_app_id_here')}}" autofocus>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{__('label.onesignal_reset_key')}}<span class="text-danger">*</span></label>
-                                    <input name="onesignal_rest_key" type="text" class="form-control" value="{{ $result['onesignal_rest_key'] }}" placeholder="{{__('label.onesignal_reset_key_here')}}">
+                                    <input name="onesignal_rest_key" type="text" class="dl-input" value="{{ $result['onesignal_rest_key'] }}" placeholder="{{__('label.onesignal_reset_key_here')}}">
                                 </div>
                             </div>
                         </div>

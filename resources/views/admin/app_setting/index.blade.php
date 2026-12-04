@@ -29,6 +29,9 @@
                     <a class="nav-link" id="configrations-tab" data-toggle="tab" href="#configrations" role="tab" aria-controls="configrations" aria-selected="false">{{__('label.configrations')}}</a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link" id="otp-tab" data-toggle="tab" href="#otp" role="tab" aria-controls="otp" aria-selected="false">{{__('label.otp_gateways')}}</a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link" id="smtp-tab" data-toggle="tab" href="#smtp" role="tab" aria-controls="smtp" aria-selected="false">{{__('label.smtp')}}</a>
                 </li>
                 <li class="nav-item">
@@ -39,6 +42,9 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" id="awss3-tab" data-toggle="tab" href="#awss3" role="tab" aria-controls="awss3" aria-selected="false">{{__('label.storage')}}</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="ipfs-tab" data-toggle="tab" href="#ipfs" role="tab" aria-controls="ipfs" aria-selected="false">{{__('label.ipfs_configuration')}}</a>
                 </li>
             </ul>
 
@@ -55,35 +61,35 @@
                                         <div class="form-row">
                                             <div class="form-group col-md-4">
                                                 <label>{{__('label.app_name')}}</label>
-                                                <input type="text" name="app_name" value="{{$data['app_name']}}" class="form-control" placeholder="{{__('label.app_name_here')}}">
+                                                <input type="text" name="app_name" value="{{$data['app_name']}}" class="dl-input" placeholder="{{__('label.app_name_here')}}">
                                             </div>
                                             <div class="form-group col-md-4">
                                                 <label>{{__('label.app_version')}}</label>
-                                                <input type="text" name="app_version" value="{{$data['app_version']}}" class="form-control" placeholder="{{__('label.app_version_here')}}">
+                                                <input type="text" name="app_version" value="{{$data['app_version']}}" class="dl-input" placeholder="{{__('label.app_version_here')}}">
                                             </div>
                                             <div class="form-group col-md-4">
                                                 <label>{{__('label.author')}}</label>
-                                                <input type="text" name="author" value="{{$data['author']}}" class="form-control" placeholder="{{__('label.author_here')}}">
+                                                <input type="text" name="author" value="{{$data['author']}}" class="dl-input" placeholder="{{__('label.author_here')}}">
                                             </div>
                                         </div>
                                         <div class="form-row">
                                             <div class="form-group col-md-4">
                                                 <label>{{__('label.email')}} </label>
-                                                <input type="email" name="email"  value="{{$data['email']}}" class="form-control" placeholder="{{__('label.email_here')}}">
+                                                <input type="email" name="email"  value="{{$data['email']}}" class="dl-input" placeholder="{{__('label.email_here')}}">
                                             </div>
                                             <div class="form-group  col-md-4">
                                                 <label> {{__('label.contact')}} </label>
-                                                <input type="text" name="contact" value="{{$data['contact']}}" class="form-control" placeholder="{{__('label.contact_here')}}">
+                                                <input type="text" name="contact" value="{{$data['contact']}}" class="dl-input" placeholder="{{__('label.contact_here')}}">
                                             </div>
                                             <div class="form-group col-md-4">
                                                 <label>{{__('label.website')}}</label>
-                                                <input type="text" name="website" value="{{$data['website']}}" class="form-control" placeholder="{{__('label.website_here')}}">
+                                                <input type="text" name="website" value="{{$data['website']}}" class="dl-input" placeholder="{{__('label.website_here')}}">
                                             </div>
                                         </div>
                                         <div class="form-row">
                                             <div class="form-group col-md-12">
                                                 <label>{{__('label.app_description')}}</label>
-                                                <textarea name="app_desripation" rows="2" class="form-control" placeholder="{{__('label.description_here')}}">{{$data['app_desripation']}}</textarea>
+                                                <textarea name="app_desripation" rows="2" class="dl-input" placeholder="{{__('label.description_here')}}">{{$data['app_desripation']}}</textarea>
                                             </div>
                                         </div>
                                     </div>
@@ -114,7 +120,7 @@
                                 <div class="card-header"><i class="fa-solid fa-gear"></i>{{__('label.api_configrations')}}</div>
                                 <div class="card-body">
                                     <div class="input-group">
-                                        <input type="text" readonly value="{{url('/')}}/api/" name="api_path" class="form-control" id="api_path">
+                                        <input type="text" readonly value="{{url('/')}}/api/" name="api_path" class="dl-input" id="api_path">
                                         <button type="button" class="btn btn-default ml-2" style="border-radius: 10px;" onclick="Function_Api_path()" title="{{__('label.copy')}}">
                                             <i class="fa-solid fa-copy fa-xl"></i>
                                         </button>
@@ -145,7 +151,7 @@
                                                 </div>
                                                 <div class="form-group col-8 tmdb_api_key">
                                                     <label>{{__('label.tmdb_api_key')}}<span class="text-danger">*</span></label>
-                                                    <input type="text" name="tmdb_api_key" class="form-control" value="{{$data['tmdb_api_key']}}" placeholder="{{__('label.key_here')}}">
+                                                    <input type="text" name="tmdb_api_key" class="dl-input" value="{{$data['tmdb_api_key']}}" placeholder="{{__('label.key_here')}}">
                                                     <label class="mt-1 text-gray">{{__('label.tmdb_notes')}} <a href="https://developer.themoviedb.org/docs/getting-started" target="_blank" class="btn-link">{{__('label.click_here')}}</a></label>
                                                 </div>
                                             </div>
@@ -164,11 +170,11 @@
                                     <div class="form-row">
                                         <div class="form-group col-md-6">
                                             <label>{{__('label.purchase_code')}}</label>
-                                            <input type="text" class="form-control" value="{{env('PURCHASE_CODE')}}" readonly>
+                                            <input type="text" class="dl-input" value="{{env('PURCHASE_CODE')}}" readonly>
                                         </div>
                                         <div class="form-group col-md-6">
                                             <label> {{__('label.envato_name')}}</label>
-                                            <input type="text" class="form-control" value="{{env('BUYER_USERNAME')}}" readonly>
+                                            <input type="text" class="dl-input" value="{{env('BUYER_USERNAME')}}" readonly>
                                         </div>
                                     </div>
                                 </div>
@@ -180,7 +186,7 @@
                                         <div class="form-row">
                                             <div class="form-group col-12">
                                                 <label>{{__('label.commission')}}(%)</label>
-                                                <input type="number" value="{{ $data['commission'] }}" min="0" max="100" name="commission" class="form-control" placeholder="{{__('label.commission_here')}}">
+                                                <input type="number" value="{{ $data['commission'] }}" min="0" max="100" name="commission" class="dl-input" placeholder="{{__('label.commission_here')}}">
                                             </div>
                                         </div>
                                     </div>
@@ -214,7 +220,7 @@
                                         <div class="form-row">
                                             <div class="form-group col-md-12">
                                                 <label>{{__('label.api_secret_key')}}</label>
-                                                <input type="text" name="vdocipher_api_secret_key" class="form-control" value="{{ $data['vdocipher_api_secret_key'] }}" placeholder="{{__('label.key_here')}}">
+                                                <input type="text" name="vdocipher_api_secret_key" class="dl-input" value="{{ $data['vdocipher_api_secret_key'] }}" placeholder="{{__('label.key_here')}}">
                                             </div>
                                         </div>
                                     </div>
@@ -250,11 +256,11 @@
                                             <div class="form-row">
                                                 <div class="form-group col-md-6">
                                                     <label>{{__('label.parent_user_earn')}}</label>
-                                                    <input type="number" name="parent_user_earn" class="form-control" value="{{$data['parent_user_earn']}}" min="0" placeholder="0">
+                                                    <input type="number" name="parent_user_earn" class="dl-input" value="{{$data['parent_user_earn']}}" min="0" placeholder="0">
                                                 </div>
                                                 <div class="form-group col-md-6">
                                                     <label>{{__('label.child_user_earn')}}</label>
-                                                    <input type="number" name="child_user_earn" class="form-control" value="{{$data['child_user_earn']}}" min="0" placeholder="0">
+                                                    <input type="number" name="child_user_earn" class="dl-input" value="{{$data['child_user_earn']}}" min="0" placeholder="0">
                                                 </div>
                                             </div>
                                         </div>
@@ -277,7 +283,7 @@
                                             $token = env('DEMO_MODE') == 'ON' ? 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' : env('API_TOKEN');
                                         @endphp
                                         <div class="input-group">
-                                            <input type="text" readonly value="{{ $token }}" name="api_token" class="form-control" id="api_token">
+                                            <input type="text" readonly value="{{ $token }}" name="api_token" class="dl-input" id="api_token">
                                             <button type="button" class="btn btn-default ml-2" style="border-radius: 10px;" onclick="Function_Api_token()" title="{{__('label.copy')}}">
                                                 <i class="fa-solid fa-copy fa-xl"></i>
                                             </button>
@@ -299,11 +305,11 @@
                                         <div class="form-row">
                                             <div class="form-group col-md-6">
                                                 <label>{{__('label.currency_name')}}</label>
-                                                <input type="text" name="currency" class="form-control" value="{{ $data['currency'] }}" placeholder="{{__('label.currency_name_here')}}">
+                                                <input type="text" name="currency" class="dl-input" value="{{ $data['currency'] }}" placeholder="{{__('label.currency_name_here')}}">
                                             </div>
                                             <div class="form-group col-md-6">
                                                 <label> {{__('label.currency_code')}}</label>
-                                                <input type="text" name="currency_code" class="form-control" value="{{ $data['currency_code'] }}" placeholder="{{__('label.currency_code_here')}}">
+                                                <input type="text" name="currency_code" class="dl-input" value="{{ $data['currency_code'] }}" placeholder="{{__('label.currency_code_here')}}">
                                             </div>
                                         </div>
                                     </div>
@@ -321,11 +327,11 @@
                                         <div class="form-row">
                                             <div class="form-group col-md-12">
                                                 <label>{{__('label.playstore_url')}}</label>
-                                                <input type="text" name="playstore_url" class="form-control" value="{{ $data['playstore_url'] }}" placeholder="{{__('label.playstore_url_here')}}">
+                                                <input type="text" name="playstore_url" class="dl-input" value="{{ $data['playstore_url'] }}" placeholder="{{__('label.playstore_url_here')}}">
                                             </div>
                                             <div class="form-group col-md-12">
                                                 <label> {{__('label.appstore_url')}}</label>
-                                                <input type="text" name="appstore_url" class="form-control" value="{{ $data['appstore_url'] }}" placeholder="{{__('label.appstore_url_here')}}">
+                                                <input type="text" name="appstore_url" class="dl-input" value="{{ $data['appstore_url'] }}" placeholder="{{__('label.appstore_url_here')}}">
                                             </div>
                                         </div>
                                     </div>
@@ -342,7 +348,7 @@
                                     <div class="card-body pb-0">
                                         <div class="form-row">
                                             <div class="form-group col-md-12">
-                                                <input type="text" name="web_client_id" class="form-control" value="{{ $data['web_client_id'] }}" placeholder="{{__('label.id_here')}}">
+                                                <input type="text" name="web_client_id" class="dl-input" value="{{ $data['web_client_id'] }}" placeholder="{{__('label.id_here')}}">
                                             </div>
                                         </div>
                                     </div>
@@ -359,7 +365,7 @@
                                     <div class="card-body pb-0">
                                         <div class="form-row">
                                             <div class="form-group col-md-12">
-                                                <input type="text" name="vapid_key" class="form-control" value="{{$data['vapid_key']}}" placeholder="{{__('label.key_here')}}">
+                                                <input type="text" name="vapid_key" class="dl-input" value="{{$data['vapid_key']}}" placeholder="{{__('label.key_here')}}">
                                             </div>
                                         </div>
                                     </div>
@@ -376,7 +382,7 @@
                                     <div class="card-body pb-0">
                                         <div class="form-row">
                                             <div class="form-group col-md-12">
-                                                <input type="text" name="min_withdrawal_amount" class="form-control" value="{{$data['min_withdrawal_amount']}}" placeholder="{{__('label.amount_here')}}">
+                                                <input type="text" name="min_withdrawal_amount" class="dl-input" value="{{$data['min_withdrawal_amount']}}" placeholder="{{__('label.amount_here')}}">
                                             </div>
                                         </div>
                                     </div>
@@ -629,7 +635,7 @@
                                             </div>
                                             <div class="col-6 form-group no_of_device_sync">
                                                 <label>Number Of Device Sync<span class="text-danger">*</span></label>
-                                                <input type="number" name="no_of_device_sync" value="@if($data && isset($data['no_of_device_sync'])){{$data['no_of_device_sync']}}@endif" min="0" class="form-control" placeholder="Enter Number">
+                                                <input type="number" name="no_of_device_sync" value="@if($data && isset($data['no_of_device_sync'])){{$data['no_of_device_sync']}}@endif" min="0" class="dl-input" placeholder="Enter Number">
                                             </div>
                                         </div>
                                     </div>
@@ -729,6 +735,46 @@
                         </div>
                     </form>
                 </div>
+                <!-- OTP & Messaging Gateways -->
+                <div class="tab-pane fade" id="otp" role="tabpanel" aria-labelledby="otp-tab">
+                    <div class="card custom-border-card">
+                        <div class="card-header"><i class="fa-brands fa-telegram"></i>{{__('label.telegram_settings')}}</div>
+                        <form id="messaging_setting">
+                            <div class="card-body pb-0">
+                                <div class="form-row">
+                                    <div class="form-group col-md-4">
+                                        <label>{{__('label.telegram_bot_token')}}</label>
+                                        <input type="text" name="telegram_bot_token" class="dl-input" value="{{ $data['telegram_bot_token'] ?? '' }}" placeholder="{{__('label.telegram_bot_token')}}">
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        <label>{{__('label.telegram_bot_name')}}</label>
+                                        <input type="text" name="telegram_bot_name" class="dl-input" value="{{ $data['telegram_bot_name'] ?? '@mashhad_movies_bot' }}" placeholder="{{__('label.telegram_bot_name')}}">
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        <label>{{__('label.telegram_user_id')}}</label>
+                                        <input type="text" name="telegram_user_id" class="dl-input" value="{{ $data['telegram_user_id'] ?? '' }}" placeholder="{{__('label.telegram_user_id')}}">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-md-4">
+                                        <label>{{__('label.telegram_api_url')}}</label>
+                                        <input type="url" name="telegram_api_url" class="dl-input" value="{{ $data['telegram_api_url'] ?? '' }}">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                <div class="form-group col-md-4">
+                                    <label>{{__('label.telegram_otp')}}</label>
+                                    <div class="custom-control custom-switch mt-2">
+                                        <input type="hidden" name="telegram_enabled" value="0">
+                                        <input type="checkbox" name="telegram_enabled" id="telegram_enabled" class="custom-control-input" value="1" {{ ($data['telegram_enabled'] ?? 0) == 1 ? 'checked' : '' }}>
+                                        <label class="custom-control-label" for="telegram_enabled">{{__('label.otp_channel_telegram')}}</label>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
                 <!-- SMTP -->
                 <div class="tab-pane fade" id="smtp" role="tabpanel" aria-labelledby="smtp-tab">
                     <div class="card custom-border-card">
@@ -740,7 +786,7 @@
                                 <div class="form-row">
                                     <div class="form-group  col-md-3">
                                         <label>{{__('label.is_smtp_active')}}<span class="text-danger">*</span></label>
-                                        <select name="status" class="form-control">
+                                        <select name="status" class="dl-input">
                                             <option value="">{{__('label.select_status')}}</option>
                                             <option value="0" @if($smtp){{ $smtp->status == 0  ? 'selected' : ''}}@endif>{{__('label.no')}}</option>
                                             <option value="1" @if($smtp){{ $smtp->status == 1  ? 'selected' : ''}}@endif>{{__('label.yes')}}</option>
@@ -748,34 +794,34 @@
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label>{{__('label.host')}}<span class="text-danger">*</span></label>
-                                        <input type="text" name="host" class="form-control" value="@if($smtp){{$smtp->host}}@endif" placeholder="{{__('label.host_here')}}">
+                                        <input type="text" name="host" class="dl-input" value="@if($smtp){{$smtp->host}}@endif" placeholder="{{__('label.host_here')}}">
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label>{{__('label.port')}}<span class="text-danger">*</span></label>
-                                        <input type="text" name="port" class="form-control" value="@if($smtp){{$smtp->port}}@endif" placeholder="{{__('label.port_here')}}">
+                                        <input type="text" name="port" class="dl-input" value="@if($smtp){{$smtp->port}}@endif" placeholder="{{__('label.port_here')}}">
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label>{{__('label.protocol')}}<span class="text-danger">*</span></label>
-                                        <input type="text" name="protocol" class="form-control" value="@if($smtp){{$smtp->protocol}}@endif" placeholder="{{__('label.protocol_here')}}">
+                                        <input type="text" name="protocol" class="dl-input" value="@if($smtp){{$smtp->protocol}}@endif" placeholder="{{__('label.protocol_here')}}">
                                     </div>
                                 </div>
                                 <div class="form-row">
                                     <div class="form-group col-md-3">
                                         <label>{{__('label.user_name')}}<span class="text-danger">*</span></label>
-                                        <input type="text" name="user" class="form-control" value="@if($smtp){{$smtp->user}}@endif" placeholder="{{__('label.user_name_here')}}">
+                                        <input type="text" name="user" class="dl-input" value="@if($smtp){{$smtp->user}}@endif" placeholder="{{__('label.user_name_here')}}">
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label>{{__('label.password')}}<span class="text-danger">*</span></label>
-                                        <input type="password" name="pass" class="form-control" value="@if($smtp){{$smtp->pass}}@endif" placeholder="{{__('label.password_here')}}">
+                                        <input type="password" name="pass" class="dl-input" value="@if($smtp){{$smtp->pass}}@endif" placeholder="{{__('label.password_here')}}">
                                         <label class="mt-1 text-gray">{{__('label.search_for_better_result')}} <a href="https://support.google.com/mail/answer/185833?hl=en" target="_blank" class="btn-link">{{__('label.click_here')}}</a></label>
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label>{{__('label.from_name')}}<span class="text-danger">*</span></label>
-                                        <input type="text" name="from_name" class="form-control" value="@if($smtp){{$smtp->from_name}}@endif" placeholder="{{__('label.from_name_here')}}">
+                                        <input type="text" name="from_name" class="dl-input" value="@if($smtp){{$smtp->from_name}}@endif" placeholder="{{__('label.from_name_here')}}">
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label>{{__('label.from_email')}}<span class="text-danger">*</span></label>
-                                        <input type="text" name="from_email" class="form-control" value="@if($smtp){{$smtp->from_email}}@endif" placeholder="{{__('label.from_email_here')}}">
+                                        <input type="text" name="from_email" class="dl-input" value="@if($smtp){{$smtp->from_email}}@endif" placeholder="{{__('label.from_email_here')}}">
                                     </div>
                                 </div>
                             </div>
@@ -795,15 +841,15 @@
                                 <div class="row col-md-12">
                                     <div class="form-group col-md-3">
                                         <label>{{__('label.name')}}</label>
-                                        <input type="text" name="name[]" class="form-control" placeholder="{{__('label.name_here')}}">
+                                        <input type="text" name="name[]" class="dl-input" placeholder="{{__('label.name_here')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label>{{__('label.url')}}</label>
-                                        <input type="url" name="url[]" class="form-control" placeholder="{{__('label.url_here')}}">
+                                        <input type="url" name="url[]" class="dl-input" placeholder="{{__('label.url_here')}}">
                                     </div>  
                                     <div class="form-group col-md-3">
                                         <label>{{__('label.icon')}}</label>
-                                        <input type="file" name="image[]" class="form-control social_img" id="social_img" accept=".png, .jpg, .jpeg, .webp">
+                                        <input type="file" name="image[]" class="dl-input social_img" id="social_img" accept=".png, .jpg, .jpeg, .webp">
                                         <input type="hidden" name="old_image[]" value="">
                                     </div>
                                     <div class="form-group col-md-1">
@@ -825,15 +871,15 @@
                                         <div class="row col-lg-12">
                                             <div class="form-group col-md-3">
                                                 <label>{{__('label.name')}}</label>
-                                                <input type="text" name="name[]" value="{{ $social_link[$i]['name'] }}" class="form-control" placeholder="{{__('label.name_here')}}">
+                                                <input type="text" name="name[]" value="{{ $social_link[$i]['name'] }}" class="dl-input" placeholder="{{__('label.name_here')}}">
                                             </div>
                                             <div class="form-group col-md-4">
                                                 <label>{{__('label.url')}}</label>
-                                                <input type="url" name="url[]" value="{{ $social_link[$i]['url'] }}" class="form-control" placeholder="{{__('label.url_here')}}">
+                                                <input type="url" name="url[]" value="{{ $social_link[$i]['url'] }}" class="dl-input" placeholder="{{__('label.url_here')}}">
                                             </div>
                                             <div class="form-group col-md-3">
                                                 <label>{{__('label.icon')}}</label>
-                                                <input type="file" name="image[]" class="form-control social_img" id="social_img_{{$i}}" accept=".png, .jpg, .jpeg, .webp">
+                                                <input type="file" name="image[]" class="dl-input social_img" id="social_img_{{$i}}" accept=".png, .jpg, .jpeg, .webp">
                                                 <input type="hidden" name="old_image[]" value="{{ basename($social_link[$i]['image']) }}">
                                             </div>
                                             <div class="form-group col-md-1">
@@ -871,15 +917,15 @@
                                 <div class="row col-md-12">
                                     <div class="form-group col-md-4">
                                         <label>{{__('label.title')}}</label>
-                                        <input type="text" name="title[]" class="form-control" placeholder="{{__('label.title_here')}}">
+                                        <input type="text" name="title[]" class="dl-input" placeholder="{{__('label.title_here')}}">
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label>{{__('label.description')}}</label>
-                                        <input type="text" name="description[]" class="form-control" placeholder="{{__('label.description_here')}}">
+                                        <input type="text" name="description[]" class="dl-input" placeholder="{{__('label.description_here')}}">
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label>{{__('label.image')}}</label>
-                                        <input type="file" name="image[]" class="form-control on_boarding_img" id="on_boarding_img" accept=".png, .jpg, .jpeg, .webp">
+                                        <input type="file" name="image[]" class="dl-input on_boarding_img" id="on_boarding_img" accept=".png, .jpg, .jpeg, .webp">
                                         <input type="hidden" name="old_image[]" value="">
                                     </div>
                                     <div class="form-group col-md-1">
@@ -901,15 +947,15 @@
                                         <div class="row col-lg-12">
                                             <div class="form-group col-md-4">
                                                 <label>{{__('label.title')}}</label>
-                                                <input type="text" name="title[]" value="{{ $onboarding_screen[$i]['title'] }}" class="form-control" placeholder="{{__('label.title_here')}}">
+                                                <input type="text" name="title[]" value="{{ $onboarding_screen[$i]['title'] }}" class="dl-input" placeholder="{{__('label.title_here')}}">
                                             </div>
                                             <div class="form-group col-md-3">
                                                 <label>{{__('label.description')}}</label>
-                                                <input type="text" name="description[]" value="{{ $onboarding_screen[$i]['description'] }}" class="form-control" placeholder="{{__('label.description_here')}}">
+                                                <input type="text" name="description[]" value="{{ $onboarding_screen[$i]['description'] }}" class="dl-input" placeholder="{{__('label.description_here')}}">
                                             </div>
                                             <div class="form-group col-md-3">
                                                 <label>{{__('label.image')}}</label>
-                                                <input type="file" name="image[]" class="form-control on_boarding_img" id="on_boarding_img{{$i}}" accept=".png, .jpg, .jpeg, .webp">
+                                                <input type="file" name="image[]" class="dl-input on_boarding_img" id="on_boarding_img{{$i}}" accept=".png, .jpg, .jpeg, .webp">
                                                 <input type="hidden" name="old_image[]" value="{{ basename($onboarding_screen[$i]['image']) }}">
                                             </div>
                                             <div class="form-group col-md-1">
@@ -947,7 +993,7 @@
                                     <div class="col-md-4">
                                         <div class="form-group">
                                             <label>{{__('label.storage_type')}}<span class="text-danger">*</span></label>
-                                            <select class="form-control" name="storage_type" id="storage_type">
+                                            <select class="dl-input" name="storage_type" id="storage_type">
                                                 <option value="1" @if($storage){{ $storage['storage_type'] == "1" ? 'selected' : ''}}@endif>{{__('label.local_storage')}}</option>
                                                 <option value="2" @if($storage){{ $storage['storage_type'] == "2" ? 'selected' : ''}}@endif>{{__('label.aws_s3_storage')}}</option>
                                                 <option value="3" @if($storage){{ $storage['storage_type'] == "3" ? 'selected' : ''}}@endif>{{__('label.wasabi_storage')}}</option>
@@ -966,19 +1012,19 @@
                                     <div class="col-md-4 access_key">
                                         <div class="form-group">
                                             <label>{{__('label.access_key')}}<span class="text-danger">*</span></label>
-                                            <input type="text" name="s3_access_key" value="@if($storage){{$storage['s3_access_key']}}@endif"  class="form-control" placeholder="{{__('label.key_here')}}">
+                                            <input type="text" name="s3_access_key" value="@if($storage){{$storage['s3_access_key']}}@endif"  class="dl-input" placeholder="{{__('label.key_here')}}">
                                         </div>
                                     </div>
                                     <div class="col-md-4 secret_key">
                                         <div class="form-group">
                                             <label>{{__('label.secret_key')}}<span class="text-danger">*</span></label>
-                                            <input type="text" name="s3_secret_key" value="@if($storage){{$storage['s3_secret_key']}}@endif"  class="form-control" placeholder="{{__('label.key_here')}}">
+                                            <input type="text" name="s3_secret_key" value="@if($storage){{$storage['s3_secret_key']}}@endif"  class="dl-input" placeholder="{{__('label.key_here')}}">
                                         </div>
                                     </div>
                                     <div class="col-md-4 bucket_name">
                                         <div class="form-group">
                                             <label>{{__('label.bucket_name')}}<span class="text-danger">*</span></label>
-                                            <input type="text" name="s3_bucket_name" value="@if($storage){{$storage['s3_bucket_name']}}@endif"  class="form-control" placeholder="{{__('label.bucket_name_here')}}">
+                                            <input type="text" name="s3_bucket_name" value="@if($storage){{$storage['s3_bucket_name']}}@endif"  class="dl-input" placeholder="{{__('label.bucket_name_here')}}">
                                         </div>
                                     </div>
                                 </div>
@@ -986,13 +1032,13 @@
                                     <div class="col-md-4 region">
                                         <div class="form-group">
                                             <label>{{__('label.region')}}<span class="text-danger">*</span></label>
-                                            <input type="text" name="s3_region" value="@if($storage){{$storage['s3_region']}}@endif"  class="form-control" placeholder="{{__('label.region_here')}}">
+                                            <input type="text" name="s3_region" value="@if($storage){{$storage['s3_region']}}@endif"  class="dl-input" placeholder="{{__('label.region_here')}}">
                                         </div>
                                     </div>
                                     <div class="col-md-4 endpoint">
                                         <div class="form-group">
                                             <label>{{__('label.endpoint')}}<span class="text-danger">*</span></label>
-                                            <input type="text" name="s3_endpoint" value="@if($storage){{$storage['s3_endpoint']}}@endif"  class="form-control" placeholder="{{__('label.endpoint_here')}}">
+                                            <input type="text" name="s3_endpoint" value="@if($storage){{$storage['s3_endpoint']}}@endif"  class="dl-input" placeholder="{{__('label.endpoint_here')}}">
                                             <label class="mt-1 text-gray">{{__('label.aws_endpint_demo')}}</label>
                                         </div>
                                     </div>
@@ -1007,19 +1053,19 @@
                                     <div class="col-md-4 access_key">
                                         <div class="form-group">
                                             <label>{{__('label.access_key')}}<span class="text-danger">*</span></label>
-                                            <input type="text" name="wasabi_access_key" value="@if($storage){{$storage['wasabi_access_key']}}@endif"  class="form-control" placeholder="{{__('label.key_here')}}">
+                                            <input type="text" name="wasabi_access_key" value="@if($storage){{$storage['wasabi_access_key']}}@endif"  class="dl-input" placeholder="{{__('label.key_here')}}">
                                         </div>
                                     </div>
                                     <div class="col-md-4 secret_key">
                                         <div class="form-group">
                                             <label>{{__('label.secret_key')}}<span class="text-danger">*</span></label>
-                                            <input type="text" name="wasabi_secret_key" value="@if($storage){{$storage['wasabi_secret_key']}}@endif"  class="form-control" placeholder="{{__('label.key_here')}}">
+                                            <input type="text" name="wasabi_secret_key" value="@if($storage){{$storage['wasabi_secret_key']}}@endif"  class="dl-input" placeholder="{{__('label.key_here')}}">
                                         </div>
                                     </div>
                                     <div class="col-md-4 bucket_name">
                                         <div class="form-group">
                                             <label>{{__('label.bucket_name')}}<span class="text-danger">*</span></label>
-                                            <input type="text" name="wasabi_bucket_name" value="@if($storage){{$storage['wasabi_bucket_name']}}@endif"  class="form-control" placeholder="{{__('label.bucket_name_here')}}">
+                                            <input type="text" name="wasabi_bucket_name" value="@if($storage){{$storage['wasabi_bucket_name']}}@endif"  class="dl-input" placeholder="{{__('label.bucket_name_here')}}">
                                         </div>
                                     </div>
                                 </div>
@@ -1027,13 +1073,13 @@
                                     <div class="col-md-4 region">
                                         <div class="form-group">
                                             <label>{{__('label.region')}}<span class="text-danger">*</span></label>
-                                            <input type="text" name="wasabi_region" value="@if($storage){{$storage['wasabi_region']}}@endif"  class="form-control" placeholder="{{__('label.region_here')}}">
+                                            <input type="text" name="wasabi_region" value="@if($storage){{$storage['wasabi_region']}}@endif"  class="dl-input" placeholder="{{__('label.region_here')}}">
                                         </div>
                                     </div>
                                     <div class="col-md-4 endpoint">
                                         <div class="form-group">
                                             <label>{{__('label.endpoint')}}<span class="text-danger">*</span></label>
-                                            <input type="text" name="wasabi_endpoint" value="@if($storage){{$storage['wasabi_endpoint']}}@endif"  class="form-control" placeholder="{{__('label.endpoint_here')}}">
+                                            <input type="text" name="wasabi_endpoint" value="@if($storage){{$storage['wasabi_endpoint']}}@endif"  class="dl-input" placeholder="{{__('label.endpoint_here')}}">
                                             <label class="mt-1 text-gray">{{__('label.wasabi_endpint_demo')}}</label>
                                         </div>
                                     </div>
@@ -1046,12 +1092,136 @@
                         </div>
                     </form>
                 </div>
+
+                <!-- IPFS Configuration -->
+                <div class="tab-pane fade" id="ipfs" role="tabpanel" aria-labelledby="ipfs-tab">
+                    <form id="ipfs_setting">
+                        @csrf
+                        <div class="card custom-border-card">
+                            <div class="card-header"><i class="fa-solid fa-link"></i>{{__('label.ipfs_configuration')}}</div>
+                            <div class="card-body">
+                                <p class="text-gray">{{__('label.ipfs_config_hint')}}</p>
+                                <div class="form-row">
+                                    <div class="form-group col-md-6">
+                                        <label>{{__('label.ipfs_api_url')}}</label>
+                                        <input type="url" name="ipfs_api_url" value="{{ $ipfs['ipfs_api_url'] ?? '' }}" class="dl-input" placeholder="http://127.0.0.1:5001">
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        <label>{{__('label.ipfs_gateway_url')}}</label>
+                                        <input type="url" name="ipfs_gateway_url" value="{{ $ipfs['ipfs_gateway_url'] ?? '' }}" class="dl-input" placeholder="https://example.com/vp-ipfs">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-md-6">
+                                        <label>{{__('label.ipfs_gateway_path')}}</label>
+                                        <input type="text" name="ipfs_gateway_path" value="{{ $ipfs['ipfs_gateway_path'] ?? '' }}" class="dl-input" placeholder="/vp-ipfs">
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        <label>{{__('label.ipfs_gateway_host')}}</label>
+                                        <input type="text" name="ipfs_gateway_host" value="{{ $ipfs['ipfs_gateway_host'] ?? '' }}" class="dl-input" placeholder="ipfs.example.com">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-md-6">
+                                        <label>{{__('label.vp_ipfs_gateway_url')}}</label>
+                                        <input type="url" name="vp_ipfs_gateway_url" value="{{ $ipfs['vp_ipfs_gateway_url'] ?? '' }}" class="dl-input" placeholder="https://example.com">
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        <label>{{__('label.vp_kubo_repo')}}</label>
+                                        <input type="text" name="vp_kubo_repo" value="{{ $ipfs['vp_kubo_repo'] ?? '' }}" class="dl-input" placeholder="/var/lib/ipfs">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-md-6">
+                                        <label>{{__('label.ipfs_id')}}</label>
+                                        <input type="text" name="ipfs_id" value="{{ $ipfs['ipfs_id'] ?? '' }}" class="dl-input">
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        <label>{{__('label.ipfs_public_key')}}</label>
+                                        <input type="text" name="ipfs_public_key" value="{{ $ipfs['ipfs_public_key'] ?? '' }}" class="dl-input">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-2 text-right">
+                            <button type="button" class="btn btn-default-white mw-120" onclick="saveIpfs()"><i class="fa-solid fa-floppy-disk mr-1"></i>{{__('label.save')}}</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
 @endsection
 
 @section('pagescript')
+    <script>
+// Deep-link tabs: /admin/app-setting#smtp, #social, #onboarding, #awss3, #ipfs, etc.
+(function () {
+    function activateTabFromHash() {
+        var hash = window.location.hash;
+        if (!hash || hash === '#') {
+            return;
+        }
+        var $link = $('#pills-tab a[data-toggle="tab"]').filter(function () {
+            return $(this).attr('href') === hash;
+        });
+        if ($link.length && !$link.hasClass('active')) {
+            $link.tab('show');
+        }
+    }
+
+    $(function () {
+        activateTabFromHash();
+        $(window).on('hashchange', activateTabFromHash);
+
+        // Keep the address bar in sync when a tab is clicked. A plain DOM
+        // listener is used because this page loads both Bootstrap 4 and 5,
+        // and their jQuery tab events do not always reach the same instance.
+        Array.prototype.forEach.call(
+            document.querySelectorAll('#pills-tab a[data-toggle="tab"]'),
+            function (link) {
+                link.addEventListener('click', function () {
+                    var target = link.getAttribute('href');
+                    if (target && window.location.hash !== target) {
+                        if (window.history && window.history.replaceState) {
+                            window.history.replaceState(null, '', target);
+                        } else {
+                            window.location.hash = target;
+                        }
+                    }
+                });
+            }
+        );
+    });
+})();
+    </script>
+    <script>
+// OTP & Messaging Gateways
+function save_messaging() {
+    if ('{{ Demo_Mode() }}' != 1) {
+        showError();
+        return;
+    }
+    $("#dvloader").show();
+    var formData = new FormData($("#messaging_setting")[0]);
+    $.ajax({
+        type: 'POST',
+        url: '{{ route("admin.appsetting.messaging") }}',
+        data: formData,
+        cache: false,
+        contentType: false,
+        processData: false,
+        success: function(resp) {
+            $("#dvloader").hide();
+            get_responce_message(resp);
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+            $("#dvloader").hide();
+            toastr.error(errorThrown, textStatus);
+        }
+    });
+}
+    </script>
     <script>
         // API Key
         function Function_Api_path() {
@@ -1325,6 +1495,31 @@
                 }
             });
         }
+        // IPFS configuration
+        function saveIpfs() {
+            if ('{{ Demo_Mode() }}' != 1) {
+                showError();
+                return;
+            }
+            $("#dvloader").show();
+            var formData = new FormData($("#ipfs_setting")[0]);
+            $.ajax({
+                type: 'POST',
+                url: '{{ route("admin.appsetting.ipfs") }}',
+                data: formData,
+                cache: false,
+                contentType: false,
+                processData: false,
+                success: function (resp) {
+                    $("#dvloader").hide();
+                    get_responce_message(resp, 'ipfs_setting', '{{ route("admin.appsetting") }}');
+                },
+                error: function (xhr, status, error) {
+                    $("#dvloader").hide();
+                    toastr.error(error, status);
+                }
+            });
+        }
         // Basic Configrations
         function save_basic_configrations() {
             if ('{{ Demo_Mode() }}' != 1) {
@@ -1407,15 +1602,15 @@
                 data += '<div class="row col-md-12">';
                 data += '<div class="form-group col-md-3">';
                 data += '<label>{{__("label.name")}}</label>';
-                data += '<input type="text" name="name[]" class="form-control" placeholder="{{__("label.name_here")}}">';
+                data += '<input type="text" name="name[]" class="dl-input" placeholder="{{__("label.name_here")}}">';
                 data += '</div>';
                 data += '<div class="form-group col-md-4">';
                 data += '<label>{{__("label.url")}}</label>';
-                data += '<input type="url" name="url[]" class="form-control" placeholder="{{__("label.url_here")}}">';
+                data += '<input type="url" name="url[]" class="dl-input" placeholder="{{__("label.url_here")}}">';
                 data += '</div>';
                 data += '<div class="form-group col-lg-3">';
                 data += '<label>{{__("label.icon")}}</label>';
-                data += '<input type="file" name="image[]" class="form-control social_img" id="social_img_'+i+'" accept=".png, .jpg, .jpeg, .webp">';
+                data += '<input type="file" name="image[]" class="dl-input social_img" id="social_img_'+i+'" accept=".png, .jpg, .jpeg, .webp">';
                 data += '<input type="hidden" name="old_image[]" value="">';
                 data += '</div>';
                 data += '<div class="form-group col-md-1">';
@@ -1476,15 +1671,15 @@
                 data += '<div class="row col-md-12">';
                 data += '<div class="form-group col-md-4">';
                 data += '<label>{{__("label.title")}}</label>';
-                data += '<input type="text" name="title[]" class="form-control" placeholder="{{__("label.title_here")}}">';
+                data += '<input type="text" name="title[]" class="dl-input" placeholder="{{__("label.title_here")}}">';
                 data += '</div>';
                 data += '<div class="form-group col-md-3">';
                 data += '<label>{{__("label.description")}}</label>';
-                data += '<input type="text" name="description[]" class="form-control" placeholder="{{__("label.description_here")}}">';
+                data += '<input type="text" name="description[]" class="dl-input" placeholder="{{__("label.description_here")}}">';
                 data += '</div>';
                 data += '<div class="form-group col-lg-3">';
                 data += '<label>{{__("label.image")}}</label>';
-                data += '<input type="file" name="image[]" class="form-control on_boarding_img" id="on_boarding_img_'+i+'" accept=".png, .jpg, .jpeg, .webp">';
+                data += '<input type="file" name="image[]" class="dl-input on_boarding_img" id="on_boarding_img_'+i+'" accept=".png, .jpg, .jpeg, .webp">';
                 data += '<input type="hidden" name="old_image[]" value="">';
                 data += '</div>';
                 data += '<div class="form-group col-md-1">';

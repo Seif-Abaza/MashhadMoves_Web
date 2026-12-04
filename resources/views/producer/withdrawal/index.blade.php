@@ -31,14 +31,14 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{__('label.price')}}<span class="text-danger">*</span></label>
-                                    <input type="text" name="price" class="form-control" placeholder="{{__('label.price_here')}}" autofocus>
+                                    <input type="text" name="price" class="dl-input" placeholder="{{__('label.price_here')}}" autofocus>
                                     <label class="text-gray mt-3">{{__('label.min_withdrawal_amount')}} : {{ $setting['min_withdrawal_amount'] }}</label>
                                 </div>
                             </div>
                             <div class="col-md-3 ml-5">
                                 <div class="form-group">
                                     <label>{{__('label.wallet_amount')}}</label>
-                                    <input type="text" value="{{ $producer['wallet'] }}" class="form-control" readonly>
+                                    <input type="text" value="{{ $producer['wallet'] }}" class="dl-input" readonly>
                                 </div>
                             </div>
                         </div>
@@ -55,7 +55,7 @@
                 <div class="card-body">
                     <div class="page-search p-0 mb-3">
                         <div class="sorting w-25 p-0">
-                            <select class="form-control" id="input_status">
+                            <select class="dl-input" id="input_status">
                                 <option value="all">{{__('label.all_status')}}</option>
                                 <option value="0">{{__('label.pending')}}</option>
                                 <option value="1">{{__('label.completed')}}</option>

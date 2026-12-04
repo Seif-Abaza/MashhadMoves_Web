@@ -18,12 +18,12 @@
             </a>
         </li>
 
-        <li class="side_line {{ request()->routeIs('producer.notification*') ? 'active' : '' }}">
-            <a href="{{ route('producer.notification.index') }}">
-                <i class="fa-solid fa-bell fa-xl menu-icon"></i>
-                <span>{{ __('label.notifications') }}</span>
-                @if(($producerUnreadNotifications ?? 0) > 0)
-                    <span class="badge badge-warning text-dark ml-2" style="font-size:12px;">{{ $producerUnreadNotifications }}</span>
+        <li class="side_line {{ request()->routeIs('producer.notification*') ? 'active' : '' }} {{ request()->routeIs('producer.message*') ? 'active' : '' }}">
+            <a href="{{ route('producer.message.index') }}">
+                <i class="fa-solid fa-envelope fa-xl menu-icon"></i>
+                <span>{{ __('label.inbox') }}</span>
+                @if(($producerUnreadMessages ?? 0) > 0)
+                    <span class="badge badge-warning text-dark ml-2" style="font-size:12px;">{{ $producerUnreadMessages }}</span>
                 @endif
             </a>
         </li>

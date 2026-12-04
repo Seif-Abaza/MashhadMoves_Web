@@ -53,19 +53,19 @@
                                     <div class="col-md-3">
                                         <div class="form-group">
                                             <label>{{__('label.title')}}<span class="text-danger">*</span></label>
-                                            <input type="text" name="title" class="form-control" placeholder="{{__('label.title_here')}}" autofocus>
+                                            <input type="text" name="title" class="dl-input" placeholder="{{__('label.title_here')}}" autofocus>
                                         </div>
                                     </div>
                                     <div class="col-md-3">
                                         <div class="form-group">
                                             <label>{{__('label.short_title')}}</label>
-                                            <input type="text" name="short_title" class="form-control" placeholder="{{__('label.short_title_here')}}">
+                                            <input type="text" name="short_title" class="dl-input" placeholder="{{__('label.short_title_here')}}">
                                         </div>
                                     </div>
                                     <div class="col-md-3 video_type_drop">
                                         <div class="form-group">
                                             <label>{{__('label.video_type')}}<span class="text-danger">*</span></label>
-                                            <select name="video_type" class="form-control" id="video_type">
+                                            <select name="video_type" class="dl-input" id="video_type">
                                                 <option value="">{{__('label.select_type')}}</option>
                                                 <option value="1">{{__('label.movies')}}</option>
                                                 <option value="2">{{__('label.tv_show')}}</option>
@@ -103,7 +103,7 @@
                                     <div class="col-md-2 type_drop">
                                         <div class="form-group">
                                             <label>{{__('label.type')}}<span class="text-danger">*</span></label>
-                                            <select class="form-control" name="type_id" id="type_id">
+                                            <select class="dl-input" name="type_id" id="type_id">
                                                 <option value="">{{__('label.select_type')}}</option>
                                                 @foreach ($type as $key => $value)
                                                     <option value="{{ $value->id }}" data-type="{{ $value->type }}">{{ $value->name }}</option>
@@ -114,7 +114,7 @@
                                     <div class="col-md-2 sub_video_type_drop">
                                         <div class="form-group">
                                             <label>{{__('label.sub_video_type')}}<span class="text-danger">*</span></label>
-                                            <select name="sub_video_type" class="form-control" id="sub_video_type">
+                                            <select name="sub_video_type" class="dl-input" id="sub_video_type">
                                                 <option value="">{{__('label.select_type')}}</option>
                                                 <option value="1">{{__('label.movies')}}</option>
                                                 <option value="2">{{__('label.tv_show')}}</option>
@@ -124,7 +124,7 @@
                                     <div class="col-md-3 category_drop">
                                         <div class="form-group">
                                             <label>{{__('label.category')}}<span class="text-danger">*</span></label>
-                                            <select name="category_id" class="form-control" id="category_id">
+                                            <select name="category_id" class="dl-input" id="category_id">
                                                 <option value="0">{{__('label.all_category')}}</option>
                                                 @for ($i = 0; $i < count($category); $i++) 
                                                     <option value="{{ $category[$i]['id'] }}">{{ $category[$i]['name'] }}</option>
@@ -135,7 +135,7 @@
                                     <div class="col-md-3 language_drop">
                                         <div class="form-group">
                                             <label>{{__('label.language')}}<span class="text-danger">*</span></label>
-                                            <select name="language_id" class="form-control" id="language_id">
+                                            <select name="language_id" class="dl-input" id="language_id">
                                                 <option value="0">{{__('label.all_language')}}</option>
                                                 @for ($i = 0; $i < count($language); $i++) 
                                                     <option value="{{ $language[$i]['id'] }}">{{ $language[$i]['name'] }}</option>
@@ -146,7 +146,7 @@
                                     <div class="col-md-2 channel_drop">
                                         <div class="form-group">
                                             <label>{{__('label.channel')}}<span class="text-danger">*</span></label>
-                                            <select name="channel_id" class="form-control" id="channel_id">
+                                            <select name="channel_id" class="dl-input" id="channel_id">
                                                 <option value="0">{{__('label.all_channel')}}</option>
                                                 @for ($i = 0; $i < count($channel); $i++) 
                                                     <option value="{{ $channel[$i]['id'] }}">{{ $channel[$i]['name'] }}</option>
@@ -157,7 +157,7 @@
                                     <div class="col-md-2 screen_layout_drop">
                                         <div class="form-group">
                                             <label>{{__('label.screen_layout')}}<span class="text-danger">*</span></label>
-                                            <select name="screen_layout" class="form-control" id="screen_layout">
+                                            <select name="screen_layout" class="dl-input" id="screen_layout">
                                                 <option value="">{{__('label.select_screen_layout')}}</option>
                                                 <option value="landscape">{{__('label.landscape')}}</option>
                                                 <option value="portrait">{{__('label.portrait')}}</option>
@@ -176,7 +176,7 @@
                                     <div class="col-md-2 no_of_content_drop">
                                         <div class="form-group">
                                             <label>{{__('label.no_of_content')}}<span class="text-danger">*</span></label>
-                                            <input type="number" min="1" value="1" name="no_of_content" class="form-control" placeholder="{{__('label.number_of_content_here')}}">
+                                            <input type="number" min="1" value="1" name="no_of_content" class="dl-input" placeholder="{{__('label.number_of_content_here')}}">
                                         </div>
                                     </div>
                                     <div class="col-md-2 order_by_upload_drop">
@@ -242,7 +242,7 @@
                                     <div class="col-md-12 content_drop">
                                         <div class="form-group">
                                             <label>{{__('label.content')}}<span class="text-danger">*</span></label>
-                                            <select class="form-control" name="content[]" id="content_ids" multiple style="width:100%!important;">
+                                            <select class="dl-input" name="content[]" id="content_ids" multiple style="width:100%!important;">
                                                 <option value="">{{__('label.select_contents')}}</option>
                                             </select>
                                         </div>
@@ -277,19 +277,19 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.title')}}<span class="text-danger">*</span></label>
-                                            <input type="text" name="title" id="edit_title" class="form-control" placeholder="{{__('label.title_here')}}">
+                                            <input type="text" name="title" id="edit_title" class="dl-input" placeholder="{{__('label.title_here')}}">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label>{{__('label.short_title')}}</label>
-                                            <input type="text" name="short_title" id="edit_short_title" class="form-control" placeholder="{{__('label.short_title_here')}}">
+                                            <input type="text" name="short_title" id="edit_short_title" class="dl-input" placeholder="{{__('label.short_title_here')}}">
                                         </div>
                                     </div>
                                     <div class="col-md-6 edit_video_type_drop">
                                         <div class="form-group">
                                             <label>{{__('label.video_type')}}<span class="text-danger">*</span></label>
-                                            <select name="video_type" class="form-control" id="edit_video_type">
+                                            <select name="video_type" class="dl-input" id="edit_video_type">
                                                 <option value="">{{__('label.select_type')}}</option>
                                                 <option value="1">{{__('label.movies')}}</option>
                                                 <option value="2">{{__('label.tv_show')}}</option>
@@ -327,7 +327,7 @@
                                     <div class="col-md-6 edit_type_drop">
                                         <div class="form-group">
                                             <label>{{__('label.type')}}<span class="text-danger">*</span></label>
-                                            <select class="form-control" name="type_id" id="edit_type_id">
+                                            <select class="dl-input" name="type_id" id="edit_type_id">
                                                 <option value="">{{__('label.select_type')}}</option>
                                                 @foreach ($type as $key => $value)
                                                 <option value="{{ $value->id }}" data-type="{{ $value->type }}">{{ $value->name }}</option>
@@ -338,7 +338,7 @@
                                     <div class="col-md-6 edit_sub_video_type_drop">
                                         <div class="form-group">
                                             <label>{{__('label.sub_video_type')}}<span class="text-danger">*</span></label>
-                                            <select name="sub_video_type" class="form-control" id="edit_sub_video_type">
+                                            <select name="sub_video_type" class="dl-input" id="edit_sub_video_type">
                                                 <option value="">{{__('label.select_type')}}</option>
                                                 <option value="1">{{__('label.movies')}}</option>
                                                 <option value="2">{{__('label.tv_show')}}</option>
@@ -348,7 +348,7 @@
                                     <div class="col-md-6 edit_category_drop">
                                         <div class="form-group">
                                             <label>{{__('label.category')}}<span class="text-danger">*</span></label>
-                                            <select name="category_id" class="form-control" id="edit_category_id" style="width:100%!important;">
+                                            <select name="category_id" class="dl-input" id="edit_category_id" style="width:100%!important;">
                                                 <option value="0">{{__('label.all_category')}}</option>
                                                 @for ($i = 0; $i < count($category); $i++) 
                                                     <option value="{{ $category[$i]['id'] }}">{{ $category[$i]['name'] }}</option>
@@ -359,7 +359,7 @@
                                     <div class="col-md-6 edit_language_drop">
                                         <div class="form-group">
                                             <label>{{__('label.language')}}<span class="text-danger">*</span></label>
-                                            <select name="language_id" class="form-control" id="edit_language_id" style="width:100%!important;">
+                                            <select name="language_id" class="dl-input" id="edit_language_id" style="width:100%!important;">
                                                 <option value="0">{{__('label.all_language')}}</option>
                                                 @for ($i = 0; $i < count($language); $i++) 
                                                     <option value="{{ $language[$i]['id'] }}">{{ $language[$i]['name'] }}</option>
@@ -370,7 +370,7 @@
                                     <div class="col-md-6 edit_channel_drop">
                                         <div class="form-group">
                                             <label>{{__('label.channel')}}<span class="text-danger">*</span></label>
-                                            <select name="channel_id" class="form-control" id="edit_channel_id" style="width:100%!important;">
+                                            <select name="channel_id" class="dl-input" id="edit_channel_id" style="width:100%!important;">
                                                 <option value="0">{{__('label.all_channel')}}</option>
                                                 @for ($i = 0; $i < count($channel); $i++) 
                                                     <option value="{{ $channel[$i]['id'] }}">{{ $channel[$i]['name'] }}</option>
@@ -381,7 +381,7 @@
                                     <div class="col-md-6 edit_screen_layout_drop">
                                         <div class="form-group">
                                             <label>{{__('label.screen_layout')}}<span class="text-danger">*</span></label>
-                                            <select name="screen_layout" class="form-control" id="edit_screen_layout">
+                                            <select name="screen_layout" class="dl-input" id="edit_screen_layout">
                                                 <option value="">{{__('label.select_screen_layout')}}</option>
                                                 <option value="landscape">{{__('label.landscape')}}</option>
                                                 <option value="portrait">{{__('label.portrait')}}</option>
@@ -400,7 +400,7 @@
                                     <div class="col-md-6 edit_no_of_content_drop">
                                         <div class="form-group">
                                             <label>{{__('label.no_of_content')}}<span class="text-danger">*</span></label>
-                                            <input type="number" min="1" name="no_of_content" id="edit_no_of_content" class="form-control" placeholder="{{__('label.number_of_content_here')}}">
+                                            <input type="number" min="1" name="no_of_content" id="edit_no_of_content" class="dl-input" placeholder="{{__('label.number_of_content_here')}}">
                                         </div>
                                     </div>
                                     <div class="col-md-4 edit_order_by_upload_drop">
@@ -466,7 +466,7 @@
                                     <div class="col-md-12 edit_content_drop">
                                         <div class="form-group">
                                             <label>{{__('label.content')}}<span class="text-danger">*</span></label>
-                                            <select class="form-control" name="content[]" id="edit_content_ids" multiple style="width:100%!important;">
+                                            <select class="dl-input" name="content[]" id="edit_content_ids" multiple style="width:100%!important;">
                                                 <option value="">{{__('label.select_contents')}}</option>
                                             </select>
                                         </div>

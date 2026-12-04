@@ -134,8 +134,16 @@
                                 <div class="ud2-info-value highlight">{{ $data['reference_code'] }}</div>
                             </div>
                             <div class="ud2-info-item">
-                                <div class="ud2-info-label">Parent Control</div>
-                                <div class="ud2-info-value highlight">{{ $data['parent_control_status'] == 1 ? 'Enabled' : 'Disabled' }}</div>
+                                <div class="ud2-info-label">Type</div>
+                                <div class="ud2-info-value highlight">{{ $data['type'] == 1 ? 'Producer' : ($data['type'] == 2 ? 'User' : ($data['type'] == 3 ? 'Writer' : ($data['type'] == 4 ? 'Actor' : ($data['type'] == 5 ? 'Actress' : 'Other')))) }}</div>
+                            </div>
+                            <div class="ud2-info-item">
+                                <div class="ud2-info-label"></div>
+                                <div class="ud2-info-value">
+                                    @if($data->type == 2)
+                                        <button class="btn btn-default-white mw-120 set-as-cast-btn" data-user-id="{{ $data->id }}">{{__('label.set_as_cast')}}</button>
+                                    @endif
+                                </div>
                             </div>
                         </div>
 
@@ -554,4 +562,35 @@
             </div>
         </div>
     </div>
+    @section('pagescript')
+    <script>
+        $(document).ready(function() {
+            // Set as Cast button
+            $(document).on('click', '.set-as-cast-btn', function() {
+                var userId = $(this).data('user-id');
+                $.ajax({
+                    url: '{{ route("admin.user.set-as-cast", "REPLACE_ID") }}'.replace("REPLACE_ID", userId),
+                    type: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    success: function(resp) {
+                        if (resp.status == 200) {
+                            toastr.success(resp.success);
+                            // Refresh the page to update the dashboard
+                            setTimeout(function() {
+                                location.reload();
+                            }, 1500);
+                        } else {
+                            toastr.error(resp.errors);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        toastr.error(error, status);
+                    }
+                });
+            });
+        });
+    </script>
+@endsection
 @endsection

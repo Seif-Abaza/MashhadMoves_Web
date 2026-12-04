@@ -33,7 +33,7 @@
                         <div class="form-row">
                             <div class="col-md-8">
                                 <div class="form-group mb-0">
-                                    <input name="name" type="text" class="form-control" id="name" placeholder="{{__('label.search_user_name_or_mobile')}}" autocomplete="off">
+                                    <input name="name" type="text" class="dl-input" id="name" placeholder="{{__('label.search_user_name_or_mobile')}}" autocomplete="off">
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -56,25 +56,25 @@
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label>{{__('label.name')}}</label>
-                                        <input name="full_name" type="text" class="form-control" readonly value="{{ $user->full_name }}">
+                                        <input name="full_name" type="text" class="dl-input" readonly value="{{ $user->full_name }}">
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label>{{__('label.mobile_number')}}</label>
-                                        <input name="mobile_number" type="text" class="form-control" readonly value="{{ $user->mobile_number }}">
+                                        <input name="mobile_number" type="text" class="dl-input" readonly value="{{ $user->mobile_number }}">
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label>{{__('label.email')}}</label>
-                                        <input name="email" type="text" class="form-control" readonly value="{{ $user->email }}">
+                                        <input name="email" type="text" class="dl-input" readonly value="{{ $user->email }}">
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label>{{__('label.package')}}<span class="text-danger">*</span></label>
-                                        <select name="package_id" class="form-control">
+                                        <select name="package_id" class="dl-input">
                                             <option value="">{{__('label.select_package')}}</option>
                                             @foreach($package as $row)
                                                 <option value="{{ $row->id }}">{{ $row->name }} &nbsp;–&nbsp; {{ Currency_Code() }}{{ $row->price }}</option>

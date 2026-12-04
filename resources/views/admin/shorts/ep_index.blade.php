@@ -33,10 +33,10 @@
                     <!-- Filters -->
                     <div class="page-search p-0">
                         <div class="input-group">
-                            <input type="text" id="input_search" class="form-control" placeholder="{{__('label.search')}}" aria-label="Search">
+                            <input type="text" id="input_search" class="dl-input" placeholder="{{__('label.search')}}" aria-label="Search">
                         </div>
                         <div class="sorting w-50">
-                            <select class="form-control" id="input_season">
+                            <select class="dl-input" id="input_season">
                                 <option value="0" selected>{{__('label.all_season')}}</option>
                                 @foreach ($season as $s)
                                     <option value="{{ $s['id'] }}">{{ $s['name'] }}</option>

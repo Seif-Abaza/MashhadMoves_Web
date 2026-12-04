@@ -142,7 +142,7 @@ class VideoController extends Controller
                         if ($row->video_type == 5) {
                             $btn .= '<button type="button" class="edit-delete-btn mr-2 releases_modal" data-toggle="modal" data-target="#ReleasesModal" data-id="' . $row->id . '" title="' . __('label.releases') . '"><i class="fa-solid fa-satellite-dish fa-xl"></i></button>';
                         }
-                        $btn .= '<a href="' . route('producer.video.edit', ['video_id' => $row->id, 'type_id' => $type_id]) . '" class="edit-delete-btn mr-2"><i class="fa-solid fa-pen-to-square fa-xl"></i></a>';
+                        $btn .= '<a href="' . route('producer.reviews.index', ['video_id' => $row->id, 'type_id' => $type_id]) . '" class="edit-delete-btn mr-2" title="' . __('label.reviews') . '"><i class="fa-solid fa-star fa-xl"></i></a>';
                         $btn .= '<button type="button" class="edit-delete-btn" onclick="deleteVideo(\'' . route('producer.video.show', ['video_id' => $row->id, 'type_id' => $type_id]) . '\')"><i class="fa-solid fa-trash-can fa-xl"></i></button>';
                         $btn .= '</div>';
                         return $btn;

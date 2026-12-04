@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Common;
 use App\Models\Producer;
+use App\Services\ProducerCastSyncService;
 use App\Models\Shorts;
 use App\Models\TVShow;
 use App\Models\Video;
@@ -18,9 +19,11 @@ class ProducerController extends Controller
     private $folder = "producer";
     private $folder_content = "content";
     public $common;
+    private ProducerCastSyncService $castSync;
     public function __construct()
     {
         $this->common = new Common;
+        $this->castSync = new ProducerCastSyncService();
     }
 
     public function index(Request $request)
@@ -108,6 +111,8 @@ class ProducerController extends Controller
     {
         try {
             $params['data'] = [];
+            $type_producer = (new Producer)->type_producer;
+            $params['type_producer'] = $type_producer;
             return view('admin.producer.add', $params);
         } catch (Exception $e) {
             return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
@@ -119,6 +124,7 @@ class ProducerController extends Controller
             $validator = Validator::make($request->all(), [
                 'user_name' => 'required|min:2|unique:tbl_producer,user_name',
                 'full_name' => 'required|min:2',
+                'type' => producer_type_validation_rule(),
                 'email' => 'required|unique:tbl_producer,email|email',
                 'password' => 'required|min:4',
                 'mobile_number' => 'required|numeric|unique:tbl_producer,mobile_number',
@@ -141,6 +147,7 @@ class ProducerController extends Controller
 
             $data = Producer::updateOrCreate(['id' => $requestData['id']], $requestData);
             if (isset($data->id)) {
+                $this->castSync->sync($data->refresh());
                 return response()->json(['status' => 200, 'success' => __('label.success_add_producer')]);
             }
             return response()->json(['status' => 400, 'errors' => __('label.error_add_producer')]);
@@ -172,6 +179,8 @@ class ProducerController extends Controller
                         $params['data']['mobile_number'] = '******' . substr($params['data']['mobile_number'], -4);
                     }
                 }
+                $type_producer = (new Producer)->type_producer;
+                $params['type_producer'] = $type_producer;
                 return view('admin.producer.edit', $params);
             }
             return redirect()->back()->with('error', __('label.data_not_found'));
@@ -185,6 +194,7 @@ class ProducerController extends Controller
             $validator = Validator::make($request->all(), [
                 'user_name' => 'required|min:2|unique:tbl_producer,user_name,' . $id,
                 'full_name' => 'required|min:2',
+                'type' => 'required|in:'.implode(',', producer_types()),
                 'email' => 'required|email|unique:tbl_producer,email,' . $id,
                 'mobile_number' => 'required|numeric|unique:tbl_producer,mobile_number,' . $id,
                 'image' => 'image|mimes:jpeg,png,jpg,webp',
@@ -212,6 +222,7 @@ class ProducerController extends Controller
 
             $data = Producer::updateOrCreate(['id' => $requestData['id']], $requestData);
             if (isset($data->id)) {
+                $this->castSync->sync($data->refresh());
                 return response()->json(['status' => 200, 'success' => __('label.success_edit_producer')]);
             }
             return response()->json(['status' => 400, 'errors' => __('label.error_edit_producer')]);

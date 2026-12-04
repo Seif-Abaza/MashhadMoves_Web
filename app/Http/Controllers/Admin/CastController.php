@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Cast;
 use App\Models\Common;
+use App\Models\Producer;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Exception;
@@ -23,6 +25,12 @@ class CastController extends Controller
         try {
 
             $params['data'] = [];
+            $params['casts'] = Cast::where('status', 1)
+                ->orderBy('name')
+                ->get(['id', 'name', 'type']);
+            $params['producers'] = Producer::where('status', 1)
+                ->orderBy('full_name')
+                ->get(['id', 'full_name', 'type']);
             if ($request->ajax()) {
 
                 $input_search = $request['input_search'];
@@ -46,7 +54,7 @@ class CastController extends Controller
                             <button type="submit" class="edit-delete-btn"><i class="fa-solid fa-trash-can fa-xl"></i></button></form>';
 
                         $btn = '<div class="d-flex justify-content-around">';
-                        $btn .= '<a class="edit-delete-btn mr-2 edit_cast" data-toggle="modal" href="#EditModel" data-id="' . $row->id . '" data-name="' . $row->name . '" data-image="' . $this->common->getImage($this->folder, $row['image'], 'profile', $row['storage_type']) . '" data-type="' . $row->type . '" data-personal_info="' . $row->personal_info . '" data-storage_type="' . $row->storage_type . '">';
+                        $btn .= '<a class="edit-delete-btn mr-2 edit_cast" data-toggle="modal" href="#EditModel" data-id="' . $row->id . '" data-name="' . $row->name . '" data-producer-id="' . (Producer::where('full_name', $row->name)->value('id') ?? '') . '" data-image="' . $this->common->getImage($this->folder, $row['image'], 'profile', $row['storage_type']) . '" data-type="' . $row->type . '" data-personal_info="' . $row->personal_info . '" data-storage_type="' . $row->storage_type . '">';
                         $btn .= '<i class="fa-solid fa-pen-to-square fa-xl"></i>';
                         $btn .= '</a>';
                         $btn .= $delete;
@@ -68,6 +76,8 @@ class CastController extends Controller
                     ->rawColumns(['image', 'action', 'status'])
                     ->make(true);
             }
+            $type_producer = (new Producer)->type_producer;
+            $params['type_producer'] = $type_producer;
             return view('admin.cast.index', $params);
         } catch (Exception $e) {
             return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
@@ -77,7 +87,8 @@ class CastController extends Controller
     {
         try {
             $validator = Validator::make($request->all(), [
-                'name' => 'required|min:2',
+                'producer_id' => 'required_without:name|exists:tbl_producer,id',
+                'name' => 'required_without:producer_id|min:2',
                 'image' => 'image|mimes:jpeg,png,jpg,webp',
             ]);
             if ($validator->fails()) {
@@ -85,6 +96,12 @@ class CastController extends Controller
             }
 
             $requestData = $request->all();
+            if (! empty($requestData['producer_id'])) {
+                $producer = Producer::findOrFail($requestData['producer_id']);
+                $requestData['name'] = $producer->full_name;
+                $requestData['type'] = $producer->type;
+            }
+            unset($requestData['producer_id']);
             $requestData['type'] = $requestData['type'] ?? "";
             $requestData['personal_info'] = $requestData['personal_info'] ?? "";
             $requestData['storage_type'] = Storage_Type();
@@ -94,7 +111,6 @@ class CastController extends Controller
                 $requestData['image'] = "";
             }
             $requestData['status'] = 1;
-
             $data = Cast::updateOrCreate(['id' => $requestData['id']], $requestData);
             if (isset($data->id)) {
                 return response()->json(['status' => 200, 'success' => __('label.success_add_cast')]);
@@ -108,7 +124,8 @@ class CastController extends Controller
     {
         try {
             $validator = Validator::make($request->all(), [
-                'name' => 'required|min:2',
+                'producer_id' => 'required_without:name|exists:tbl_producer,id',
+                'name' => 'required_without:producer_id|min:2',
                 'image' => 'image|mimes:jpeg,png,jpg,webp',
             ]);
             if ($validator->fails()) {
@@ -116,8 +133,28 @@ class CastController extends Controller
             }
 
             $requestData = $request->all();
-            $requestData['type'] = $requestData['type'] ?? "";
-            $requestData['personal_info'] = $requestData['personal_info'] ?? "";
+
+
+            // Get cast data before update to find related user/producer
+            $cast = Cast::where('id', $id)->first();
+            $castName = $cast ? $cast->name : '';
+
+            if (! empty($requestData['producer_id'])) {
+                $producer = Producer::findOrFail($requestData['producer_id']);
+                // Update producer type when cast type changes
+                $producer->type = $requestData['type'];
+                $producer->save();
+            }
+            // Update user type when cast was created from a user
+            $user = User::where('full_name', $castName)->first();
+            $type_producer = array_key_first(array_filter((new Producer)->type_producer, function ($value) use ($requestData) {
+                return $value === $requestData['type'];
+            }));
+            if ($user) {
+                $user->type = $type_producer;
+                $user->save();
+            }
+            unset($requestData['producer_id']);
             if (isset($requestData['image'])) {
                 $requestData['storage_type'] = Storage_Type();
                 $requestData['image'] = $this->common->saveImage($requestData['image'], $this->folder, 'cast_', $requestData['storage_type']);
@@ -125,8 +162,8 @@ class CastController extends Controller
                 $this->common->deleteImageToFolder($this->folder, basename($requestData['old_image']), $request['old_storage_type']);
             }
             unset($requestData['old_image'], $requestData['old_storage_type']);
-
-            $data = Cast::updateOrCreate(['id' => $requestData['id']], $requestData);
+            $requestData['personal_info'] = $requestData['personal_info'] ?? "";
+            $data = Cast::updateOrCreate(['name' => $castName], $requestData);
             if (isset($data->id)) {
                 return response()->json(['status' => 200, 'success' => __('label.success_edit_cast')]);
             }

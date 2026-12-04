@@ -28,13 +28,13 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{__('label.database_host')}}<span class="text-danger">*</span></label>
-                                    <input type="text" name="host_name" value="{{ $db_host }}" class="form-control" placeholder="{{__('label.host_name_here')}}" autofocus>
+                                    <input type="text" name="host_name" value="{{ $db_host }}" class="dl-input" placeholder="{{__('label.host_name_here')}}" autofocus>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{__('label.database_name')}}<span class="text-danger">*</span></label>
-                                    <input type="text" name="database_name" value="{{ $db_database }}" class="form-control" placeholder="{{__('label.database_name_here')}}">
+                                    <input type="text" name="database_name" value="{{ $db_database }}" class="dl-input" placeholder="{{__('label.database_name_here')}}">
                                 </div>
                             </div>
                         </div>
@@ -42,13 +42,13 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{__('label.database_username')}}<span class="text-danger">*</span></label>
-                                    <input type="text" name="username" value="{{ $db_username }}" class="form-control" placeholder="{{__('label.database_username_here')}}">
+                                    <input type="text" name="username" value="{{ $db_username }}" class="dl-input" placeholder="{{__('label.database_username_here')}}">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{__('label.database_password')}}<span class="text-danger">*</span></label>
-                                    <input type="password" name="password" class="form-control" placeholder="{{__('label.database_password_here')}}">
+                                    <input type="password" name="password" class="dl-input" placeholder="{{__('label.database_password_here')}}">
                                 </div>
                             </div>
                         </div>

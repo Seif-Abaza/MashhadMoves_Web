@@ -34,10 +34,10 @@
                     <!-- Filters-->
                     <div class="page-search p-0">
                         <div class="input-group">
-                            <input type="text" id="input_search" class="form-control" placeholder="{{__('label.search')}}" aria-label="Search">
+                            <input type="text" id="input_search" class="dl-input" placeholder="{{__('label.search')}}" aria-label="Search">
                         </div>
                         <div class="sorting w-50">
-                            <select class="form-control" id="input_producer">
+                            <select class="dl-input" id="input_producer">
                                 <option value="0" selected>{{__('label.all_producer')}}</option>
                                 @foreach ($producer as $p)
                                     <option value="{{ $p['id'] }}">{{ $p['user_name'] }}</option>
@@ -45,7 +45,7 @@
                             </select>
                         </div>
                         <div class="sorting w-50 pl-0">
-                            <select class="form-control" id="input_status">
+                            <select class="dl-input" id="input_status">
                                 <option value="all">{{__('label.all_status')}}</option>
                                 <option value="0">{{__('label.hide')}}</option>
                                 <option value="1">{{__('label.show')}}</option>

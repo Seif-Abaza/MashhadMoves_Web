@@ -28,7 +28,7 @@
                 <div class="card-body">
                     <div class="page-search p-0">
                         <div class="input-group">
-                            <input type="text" id="input_search" class="form-control" placeholder="{{ __('label.search') }}" aria-label="Search">
+                            <input type="text" id="input_search" class="dl-input" placeholder="{{ __('label.search') }}" aria-label="Search">
                         </div>
                     </div>
                     <div class="table-responsive">
@@ -64,20 +64,20 @@
                     <div class="modal-body">
                         <div class="form-group">
                             <label>{{ __('label.user_name') }} <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="user_name" id="su_user_name" required>
+                            <input type="text" class="dl-input" name="user_name" id="su_user_name" required>
                         </div>
                         <div class="form-group">
                             <label>{{ __('label.email') }} <span class="text-danger">*</span></label>
-                            <input type="email" class="form-control" name="email" id="su_email" required>
+                            <input type="email" class="dl-input" name="email" id="su_email" required>
                         </div>
                         <div class="form-group">
                             <label>{{ __('label.password') }} <span class="text-danger">*</span></label>
-                            <input type="password" class="form-control" name="password" id="su_password" autocomplete="new-password">
+                            <input type="password" class="dl-input" name="password" id="su_password" autocomplete="new-password">
                             <small class="form-text text-muted" id="password_hint">{{ __('label.leave_blank_password') }}</small>
                         </div>
                         <div class="form-group">
                             <label>{{ __('label.assign_role') }} <span class="text-danger">*</span></label>
-                            <select class="form-control" name="role_id" id="su_role_id" required>
+                            <select class="dl-input" name="role_id" id="su_role_id" required>
                                 @foreach($roles as $role)
                                     <option value="{{ $role->id }}">{{ $role->name }}</option>
                                 @endforeach
@@ -85,7 +85,7 @@
                         </div>
                         <div class="form-group">
                             <label>{{ __('label.status') }}</label>
-                            <select class="form-control" name="status" id="su_status">
+                            <select class="dl-input" name="status" id="su_status">
                                 <option value="1">{{ __('label.active') }}</option>
                                 <option value="0">{{ __('label.inactive') }}</option>
                             </select>

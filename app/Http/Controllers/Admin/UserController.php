@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Bookmark;
+use App\Models\Cast;
 use App\Models\Common;
 use App\Models\Device_Sync;
+use App\Models\Producer;
 use App\Models\Refer_Earn;
 use App\Models\Rent_Transaction;
 use App\Models\Transaction;
@@ -303,6 +305,49 @@ class UserController extends Controller
                 return view('admin.user.dashboard', $params);
             }
             return redirect()->back()->with('error', __('label.data_not_found'));
+        } catch (Exception $e) {
+            return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
+        }
+    }
+    public function setAsCast($id, Request $request)
+    {
+        try {
+            $user = User::findOrFail($id);
+            // Create a cast record from the user data
+            $castData = [
+                'name' => $user->full_name,
+                'type' => 'Actor',
+                'personal_info' => $user->bio ?? '',
+                'status' => 1,
+                'storage_type' => $user->storage_type,
+                'image' => $user->image,
+            ];
+            $cast = Cast::updateOrCreate(['name' => $user->full_name], $castData);
+
+            # Add user to producer if not already associated
+            if (!Producer::where('user_name', $user->user_name)->exists()) {
+                $producerData = [
+                    'user_name' => $user->full_name,
+                    'full_name' => $user->full_name,
+                    'type' => 'Actor',
+                    'email' => $user->email,
+                    'password' => $user->password,
+                    'mobile_number' => $user->mobile_number,
+                    'status' => 1,
+                    'storage_type' => $user->storage_type,
+                    'wallet' => 0,
+                    'image' => $user->image,
+                ];
+                Producer::updateOrCreate(['user_name' => $user->user_name], $producerData);
+            }
+
+            // Update the user type to indicate they are now a cast member
+            $user->save();
+            return response()->json([
+                'status' => 200,
+                'success' => 'User set as cast successfully.',
+                'cast_id' => $cast->id,
+            ]);
         } catch (Exception $e) {
             return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
         }

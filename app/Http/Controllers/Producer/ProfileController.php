@@ -3,19 +3,25 @@
 namespace App\Http\Controllers\Producer;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Producer\UpdateProfileRequest;
 use App\Models\Common;
 use App\Models\Producer;
+use App\Services\CrewFilmEntitlementService;
+use App\Services\ProducerCastSyncService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Exception;
 
 class ProfileController extends Controller
 {
     private $folder = "producer";
     public $common;
+    private ProducerCastSyncService $castSync;
+    private CrewFilmEntitlementService $crewFilms;
     public function __construct()
     {
         $this->common = new Common;
+        $this->castSync = new ProducerCastSyncService();
+        $this->crewFilms = new CrewFilmEntitlementService();
     }
 
     public function index(Request $request)
@@ -26,7 +32,8 @@ class ProfileController extends Controller
             if ($params['data']) {
 
                 $params['data']['image'] = $this->common->getImage($this->folder, $params['data']['image'], 'profile', $params['data']['storage_type']);
-
+                $type_producer = (new Producer)->type_producer;
+                $params['type_producer'] = $type_producer;
                 return view('producer.profile.index', $params);
             }
             return redirect()->route('producer.logout');
@@ -34,20 +41,9 @@ class ProfileController extends Controller
             return response()->json(['status' => 400, 'errors' => $e->getMessage()]);
         }
     }
-    public function store(Request $request)
+    public function store(UpdateProfileRequest $request)
     {
         try {
-            $validator = Validator::make($request->all(), [
-                'user_name' => 'required|unique:tbl_producer,user_name,' . $request->id,
-                'full_name' => 'required|min:2',
-                'email' => 'required|email|unique:tbl_producer,email,' . $request->id,
-                'mobile_number' => 'required|numeric|unique:tbl_producer,mobile_number,' . $request->id,
-                'image' => 'image|mimes:jpeg,png,jpg,webp',
-            ]);
-            if ($validator->fails()) {
-                return response()->json(['status' => 400, 'errors' => $validator->errors()->all()]);
-            }
-
             $requestData = $request->all();
             if (isset($request['image'])) {
                 $requestData['storage_type'] = Storage_Type();
@@ -59,6 +55,9 @@ class ProfileController extends Controller
 
             $user_data = Producer::updateOrCreate(['id' => $requestData['id']], $requestData);
             if (isset($user_data->id)) {
+                $producer = $user_data->refresh();
+                $cast = $this->castSync->sync($producer);
+                $this->crewFilms->syncForProducer($producer, $cast);
                 return response()->json(['status' => 200, 'success' => __('label.success_edit_profile')]);
             }
             return response()->json(['status' => 400, 'errors' => __('label.error_edit_profile')]);

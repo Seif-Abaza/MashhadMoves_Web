@@ -39,7 +39,7 @@
                             <div class="col-md-8">
                                 <div class="form-group">
                                     <label>{{__('label.name')}}<span class="text-danger">*</span></label>
-                                    <input type="text" name="name" class="form-control" placeholder="{{__('label.name_here')}}" autofocus>
+                                    <input type="text" name="name" class="dl-input" placeholder="{{__('label.name_here')}}" autofocus>
                                 </div>
                             </div>
                         </div>
@@ -54,7 +54,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{__('label.category')}}</label>
-                                    <select class="form-control" name="category_id[]" id="category_id" multiple>
+                                    <select class="dl-input" name="category_id[]" id="category_id" multiple>
                                         @foreach ($category as $key => $value)
                                             <option value="{{$value->id}}">{{ $value->name }}</option>
                                         @endforeach
@@ -64,7 +64,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{__('label.language')}}</label>
-                                    <select class="form-control" name="language_id[]" id="language_id" multiple>
+                                    <select class="dl-input" name="language_id[]" id="language_id" multiple>
                                         @foreach ($language as $key => $value)
                                             <option value="{{$value->id}}">{{ $value->name }}</option>
                                         @endforeach
@@ -76,7 +76,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{__('label.cast')}}</label>
-                                    <select class="form-control" name="cast_id[]" id="cast_id" multiple>
+                                    <select class="dl-input" name="cast_id[]" id="cast_id" multiple>
                                         @foreach ($cast as $key => $value)
                                             <option value="{{$value->id}}">{{ $value->name }}</option>
                                         @endforeach
@@ -86,7 +86,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{__('label.producer')}}</label>
-                                    <select class="form-control" name="producer_id" id="producer_id">
+                                    <select class="dl-input" name="producer_id" id="producer_id">
                                         <option value="">{{__('label.select_producer')}}</option>
                                         @foreach ($producer as $key => $value)
                                             <option value="{{ $value->id }}">{{ $value->user_name }}</option>
@@ -150,7 +150,7 @@
                         <div class="form-row">
                             <div class="form-group col-lg-4">
                                 <label>{{__('label.trailer_type')}}<span class="text-danger">*</span></label>
-                                <select name="trailer_type" id="trailer_type" class="form-control">
+                                <select name="trailer_type" id="trailer_type" class="dl-input">
                                     <option value="server_video">{{__('label.server_video')}}</option>
                                     <option value="external">{{__('label.external_url')}}</option>
                                 </select>
@@ -161,22 +161,22 @@
                                     <div id="filelist5"></div>
                                     <div id="container5" style="position: relative;">
                                         <div class="form-group d-flex align-items-center">
-                                            <input type="file" id="uploadFile5" name="uploadFile5" style="position: relative; z-index: 1;" class="form-control mr-4">
+                                            <input type="file" id="uploadFile5" name="uploadFile5" style="position: relative; z-index: 1;" class="dl-input mr-4">
                                             <a id="upload5" class="btn upload-btn py-2">{{__('label.upload_files')}}</a>
                                         </div>
-                                        <input type="hidden" name="trailer" id="mp3_file_name5" class="form-control">
+                                        <input type="hidden" name="trailer" id="mp3_file_name5" class="dl-input">
                                     </div>
                                 </div>
                             </div>
                             <div class="col-lg-6 s3_trailer_box">
                                 <div class="form-group">
                                     <label>{{__('label.trailer')}}<span class="text-danger">*</span></label>
-                                    <input type="file" name="trailer" class="form-control" accept=".mp4">
+                                    <input type="file" name="trailer" class="dl-input" accept=".mp4">
                                 </div>
                             </div>
                             <div class="form-group col-lg-6 trailer_url_box">
                                 <label>{{__('label.trailer')}}<span class="text-danger">*</span></label>
-                                <input name="trailer_url" type="url" class="form-control" placeholder="{{__('label.trailer_url')}}">
+                                <input name="trailer_url" type="url" class="dl-input" placeholder="{{__('label.trailer_url')}}">
                             </div>
                         </div>
                     </div>
@@ -192,7 +192,7 @@
                                     <div class="col-md-12">
                                         <div class="form-group">
                                             <label>{{__('label.description')}}</label>
-                                            <textarea name="description" class="form-control" rows="5" id="description" placeholder="{{__('label.description_here')}}"></textarea>
+                                            <textarea name="description" class="dl-input" rows="5" id="description" placeholder="{{__('label.description_here')}}"></textarea>
                                         </div>
                                     </div>
                                 </div>

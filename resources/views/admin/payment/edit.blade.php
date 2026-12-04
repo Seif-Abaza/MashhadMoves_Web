@@ -34,13 +34,13 @@
 							<div class="col-md-4">
 								<div class="form-group">
 									<label>{{__('label.name')}}</label>
-									<input name="name" type="text" class="form-control" readonly value="@if($data){{$data->name}}@endif">
+									<input name="name" type="text" class="dl-input" readonly value="@if($data){{$data->name}}@endif">
 								</div>
 							</div>
 							<div class="col-md-4">
 								<div class="form-group">
 									<label>{{__('label.status')}}</label>
-									<select class="form-control" name="visibility">
+									<select class="dl-input" name="visibility">
 										<option value="">{{__('label.select_visibility')}}</option>
 										<option value="0" {{$data->visibility == 0 ? 'selected' : ''}}>{{__('label.in_active')}}</option>
 										<option value="1" {{$data->visibility == 1 ? 'selected' : ''}}>{{__('label.active')}}</option>
@@ -50,7 +50,7 @@
 							<div class="col-md-4">
 								<div class="form-group">
 									<label>{{__('label.payment_environment')}}</label>
-									<select class="form-control" name="is_live">
+									<select class="dl-input" name="is_live">
 										<option value="">{{__('label.select_payment_environment')}}</option>
 										<option value="0" {{$data->is_live == 0 ? 'selected' : ''}}>{{__('label.sandbox')}}</option>
 										<option value="1" {{$data->is_live == 1 ? 'selected' : ''}}>{{__('label.live')}}</option>
@@ -64,13 +64,13 @@
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.client_id')}}</label>
-										<input name="key_1" type="text" class="form-control" placeholder="{{__('label.id_here')}}" value="{{$data->key_1}}">
+										<input name="key_1" type="text" class="dl-input" placeholder="{{__('label.id_here')}}" value="{{$data->key_1}}">
 									</div>
 								</div>
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.secret_key')}}</label>
-										<input name="key_2" type="text" class="form-control" placeholder="{{__('label.key_here')}}" value="{{$data->key_2}}">
+										<input name="key_2" type="text" class="dl-input" placeholder="{{__('label.key_here')}}" value="{{$data->key_2}}">
 									</div>
 								</div>
 							</div>
@@ -81,13 +81,13 @@
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.key')}}</label>
-										<input name="key_1" type="text" class="form-control" placeholder="{{__('label.key_here')}}" value="{{$data->key_1}}">
+										<input name="key_1" type="text" class="dl-input" placeholder="{{__('label.key_here')}}" value="{{$data->key_1}}">
 									</div>
 								</div>
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.secret_key')}}</label>
-										<input name="key_2" type="text" class="form-control" placeholder="{{__('label.key_here')}}" value="{{$data->key_2}}">
+										<input name="key_2" type="text" class="dl-input" placeholder="{{__('label.key_here')}}" value="{{$data->key_2}}">
 									</div>
 								</div>
 							</div>
@@ -98,13 +98,13 @@
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.public_id')}}</label>
-										<input name="key_1" type="text" class="form-control" placeholder="{{__('label.id_here')}}" value="{{$data->key_1}}">
+										<input name="key_1" type="text" class="dl-input" placeholder="{{__('label.id_here')}}" value="{{$data->key_1}}">
 									</div>
 								</div>
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.encryption_key')}}</label>
-										<input name="key_2" type="text" class="form-control" placeholder="{{__('label.key_here')}}" value="{{$data->key_2}}">
+										<input name="key_2" type="text" class="dl-input" placeholder="{{__('label.key_here')}}" value="{{$data->key_2}}">
 									</div>
 								</div>
 							</div>
@@ -115,19 +115,19 @@
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.merchant_id')}}</label>
-										<input name="key_1" type="text" class="form-control" placeholder="{{__('label.id_here')}}" value="{{$data->key_1}}">
+										<input name="key_1" type="text" class="dl-input" placeholder="{{__('label.id_here')}}" value="{{$data->key_1}}">
 									</div>
 								</div>
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.merchant_key')}}</label>
-										<input name="key_2" type="text" class="form-control" placeholder="{{__('label.key_here')}}" value="{{$data->key_2}}">
+										<input name="key_2" type="text" class="dl-input" placeholder="{{__('label.key_here')}}" value="{{$data->key_2}}">
 									</div>
 								</div>
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.merchant_salt_key')}}</label>
-										<input name="key_3" type="text" class="form-control" placeholder="{{__('label.key_here')}}" value="{{$data->key_3}}">
+										<input name="key_3" type="text" class="dl-input" placeholder="{{__('label.key_here')}}" value="{{$data->key_3}}">
 									</div>
 								</div>
 							</div>
@@ -138,13 +138,13 @@
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.merchant_id')}}</label>
-										<input name="key_1" type="text" class="form-control" placeholder="{{__('label.id_here')}}" value="{{ $data->key_1}}">
+										<input name="key_1" type="text" class="dl-input" placeholder="{{__('label.id_here')}}" value="{{ $data->key_1}}">
 									</div>
 								</div>
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.merchant_key')}}</label>
-										<input name="key_2" type="text" class="form-control" placeholder="{{__('label.key_here')}}" value="{{$data->key_2}}">
+										<input name="key_2" type="text" class="dl-input" placeholder="{{__('label.key_here')}}" value="{{$data->key_2}}">
 									</div>
 								</div>
 							</div>
@@ -155,13 +155,13 @@
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.publishable_key')}}</label>
-										<input name="key_1" type="text" class="form-control" placeholder="{{__('label.key_here')}}" value="{{$data->key_1}}">
+										<input name="key_1" type="text" class="dl-input" placeholder="{{__('label.key_here')}}" value="{{$data->key_1}}">
 									</div>
 								</div>
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.secret_key')}}</label>
-										<input name="key_2" type="text" class="form-control" placeholder="{{__('label.key_here')}}" value="{{$data->key_2}}">
+										<input name="key_2" type="text" class="dl-input" placeholder="{{__('label.key_here')}}" value="{{$data->key_2}}">
 									</div>
 								</div>
 							</div>
@@ -172,13 +172,13 @@
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.secret_key')}}</label>
-										<input name="key_1" type="text" class="form-control" placeholder="{{__('label.id_here')}}" value="{{$data->key_1}}">
+										<input name="key_1" type="text" class="dl-input" placeholder="{{__('label.id_here')}}" value="{{$data->key_1}}">
 									</div>
 								</div>
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.public_key')}}</label>
-										<input name="key_2" type="text" class="form-control" placeholder="{{__('label.id_here')}}" value="{{$data->key_2}}">
+										<input name="key_2" type="text" class="dl-input" placeholder="{{__('label.id_here')}}" value="{{$data->key_2}}">
 									</div>
 								</div>
 							</div>
@@ -189,19 +189,19 @@
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.api_key')}}</label>
-										<input name="key_1" type="text" class="form-control" placeholder="{{__('label.key_here')}}" value="{{$data->key_1}}">
+										<input name="key_1" type="text" class="dl-input" placeholder="{{__('label.key_here')}}" value="{{$data->key_1}}">
 									</div>
 								</div>
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.auth_token')}}</label>
-										<input name="key_2" type="text" class="form-control" placeholder="{{__('label.token_here')}}" value="{{$data->key_2}}">
+										<input name="key_2" type="text" class="dl-input" placeholder="{{__('label.token_here')}}" value="{{$data->key_2}}">
 									</div>
 								</div>
 								<div class="col-md-4">
 									<div class="form-group">
 										<label>{{__('label.salt_key')}}</label>
-										<input name="key_3" type="text" class="form-control" placeholder="{{__('label.key_here')}}" value="{{$data->key_3}}">
+										<input name="key_3" type="text" class="dl-input" placeholder="{{__('label.key_here')}}" value="{{$data->key_3}}">
 									</div>
 								</div>
 							</div>
@@ -212,25 +212,25 @@
 								<div class="col-md-3">
 									<div class="form-group">
 										<label>{{__('label.merchant_id')}}</label>
-										<input name="key_1" type="text" class="form-control" placeholder="{{__('label.id_here')}}" value="{{$data->key_1}}">
+										<input name="key_1" type="text" class="dl-input" placeholder="{{__('label.id_here')}}" value="{{$data->key_1}}">
 									</div>
 								</div>
 								<div class="col-md-3">
 									<div class="form-group">
 										<label>{{__('label.salt_key')}}</label>
-										<input name="key_2" type="text" class="form-control" placeholder="{{__('label.key_here')}}" value="{{$data->key_2}}">
+										<input name="key_2" type="text" class="dl-input" placeholder="{{__('label.key_here')}}" value="{{$data->key_2}}">
 									</div>
 								</div>
 								<div class="col-md-3">
 									<div class="form-group">
 										<label>{{__('label.salt_index')}}</label>
-										<input name="key_3" type="text" class="form-control" placeholder="{{__('label.index_here')}}" value="{{$data->key_3}}">
+										<input name="key_3" type="text" class="dl-input" placeholder="{{__('label.index_here')}}" value="{{$data->key_3}}">
 									</div>
 								</div>
 								<div class="col-md-3">
 									<div class="form-group">
 										<label>{{__('label.callback_url')}}</label>
-										<input name="key_4" type="text" class="form-control" placeholder="{{__('label.url_here')}}" value="{{$data->key_4}}">
+										<input name="key_4" type="text" class="dl-input" placeholder="{{__('label.url_here')}}" value="{{$data->key_4}}">
 									</div>
 								</div>
 							</div>
