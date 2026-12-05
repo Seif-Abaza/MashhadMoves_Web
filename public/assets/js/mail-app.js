@@ -49,7 +49,7 @@
                 return { status: response.status };
             }).then(function (data) {
                 if (!response.ok) {
-                    var error = new Error(data.message || 'Request failed');
+                    var error = new Error(data.message || t('request_failed'));
                     error.response = data;
                     error.status = response.status;
                     throw error;
@@ -355,6 +355,13 @@
             });
         }
 
+        function closeThread() {
+            state.activeThread = null;
+            state.mails = [];
+            state.replyBody = '';
+            state.typing = [];
+        }
+
         function subscribeThread(threadId) {
             if (!window.Echo || subscribedThreadId === threadId) {
                 return;
@@ -374,7 +381,7 @@
                     if (!event || Number(event.user_id) === Number(cfg.user && cfg.user.id)) {
                         return;
                     }
-                    var name = event.user_name || 'Someone';
+                    var name = event.user_name || t('someone');
                     if (state.typing.indexOf(name) === -1) {
                         state.typing.push(name);
                     }
@@ -671,12 +678,12 @@
                         state.compose.attachments.push(attachment);
                     });
                 } else {
-                    toast((data && data.message) || 'Upload failed');
+                    toast((data && data.message) || t('upload_failed'));
                 }
             };
 
             xhr.onerror = function () {
-                toast('Upload failed');
+                toast(t('upload_failed'));
             };
 
             xhr.send(form);
@@ -812,7 +819,7 @@
                 state.compose.open = false;
                 state.replyBody = '';
                 state.compose.attachments = [];
-                toast('Sent');
+                toast(t('sent'));
                 loadThreads(true);
                 loadFolders();
                 if (state.activeThread) {
@@ -1049,6 +1056,7 @@
             selectFolder: selectFolder,
             selectLabel: selectLabel,
             openThread: openThread,
+            closeThread: closeThread,
             toggleSelection: toggleSelection,
             bulk: bulk,
             bulkForActive: bulkForActive,

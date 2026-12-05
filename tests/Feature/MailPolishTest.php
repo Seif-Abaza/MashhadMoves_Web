@@ -100,6 +100,13 @@ final class MailPolishTest extends TestCase
             'empty_search', 'download_all', 'reply', 'reply_all', 'forward', 'to',
             'cc', 'bcc', 'subject', 'priority_high', 'priority_normal', 'priority_low',
             'read_receipt', 'mute', 'unmute', 'search_mail_placeholder', 'seen_at',
+            'labels', 'threads', 'conversation', 'conversations', 'refresh', 'selected',
+            'mark_read', 'read', 'load_more', 'messages', 'typing', 'minimize', 'close',
+            'remove', 'send', 'download', 'unknown', 'no_subject', 'unread',
+            'name_or_email', 'priority', 'remove_attachment', 'saved',
+            'attachment_preview', 'pdf_preview', 'no_preview', 'select_conversation',
+            'select_conversation_hint', 'mail_folders', 'mailbox_folders', 'search_mail',
+            'upload_failed', 'someone', 'request_failed',
         ];
 
         foreach ($keys as $key) {
@@ -115,5 +122,14 @@ final class MailPolishTest extends TestCase
         $this->assertStringContainsString('margin-inline', $css);
         $this->assertStringContainsString('padding-inline', $css);
         $this->assertStringContainsString('--mm-', $css);
+    }
+
+    public function test_mail_partial_uses_labels_instead_of_hardcoded_english(): void
+    {
+        $partial = (string) file_get_contents(resource_path('views/partials/mail/app.blade.php'));
+
+        foreach (['>Send<', '>Read<', '>Download<', 'Load more', 'No inline preview', 'name or email', "aria-label=\"Select", "aria-label=\"Refresh"] as $literal) {
+            $this->assertStringNotContainsString($literal, $partial, "partial must not hardcode {$literal}");
+        }
     }
 }

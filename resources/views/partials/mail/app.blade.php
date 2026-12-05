@@ -93,7 +93,41 @@
             read_receipt: @json(__('label.read_receipt')),
             mute: @json(__('label.mute')),
             unmute: @json(__('label.unmute')),
-            seen_at: @json(__('label.seen_at'))
+            seen_at: @json(__('label.seen_at')),
+            labels: @json(__('label.labels')),
+            threads: @json(__('label.threads')),
+            conversation: @json(__('label.conversation')),
+            conversations: @json(__('label.conversations')),
+            refresh: @json(__('label.refresh')),
+            selected: @json(__('label.selected')),
+            mark_read: @json(__('label.mark_read')),
+            load_more: @json(__('label.load_more')),
+            messages: @json(__('label.messages')),
+            typing: @json(__('label.typing')),
+            minimize: @json(__('label.minimize')),
+            close: @json(__('label.close')),
+            remove: @json(__('label.remove')),
+            send: @json(__('label.send')),
+            download: @json(__('label.download')),
+            name_or_email: @json(__('label.name_or_email')),
+            priority: @json(__('label.priority')),
+            remove_attachment: @json(__('label.remove_attachment')),
+            saved: @json(__('label.saved')),
+            attachment_preview: @json(__('label.attachment_preview')),
+            pdf_preview: @json(__('label.pdf_preview')),
+            no_preview: @json(__('label.no_preview')),
+            select_conversation: @json(__('label.select_conversation')),
+            select_conversation_hint: @json(__('label.select_conversation_hint')),
+            back: @json(__('label.back')),
+            mail_folders: @json(__('label.mail_folders')),
+            mailbox_folders: @json(__('label.mailbox_folders')),
+            search_mail: @json(__('label.search_mail')),
+            unknown: @json(__('label.unknown')),
+            no_subject: @json(__('label.no_subject')),
+            unread: @json(__('label.unread')),
+            upload_failed: @json(__('label.upload_failed')),
+            someone: @json(__('label.someone')),
+            request_failed: @json(__('label.request_failed'))
         }
     };
 
@@ -101,12 +135,12 @@
 </script>
 
 <template id="tpl-mail-sidebar">
-    <aside class="mail-sidebar" aria-label="Mail folders">
+    <aside class="mail-sidebar" :aria-label="t('mail_folders')">
         <button type="button" class="mail-primary mail-compose-btn" v-on:click="openCompose('new')">
             <i class="fa-solid fa-pen"></i><span>[[ t('compose') ]]</span>
         </button>
 
-        <nav role="tree" aria-label="Mailbox folders" class="mail-folder-tree">
+        <nav role="tree" :aria-label="t('mailbox_folders')" class="mail-folder-tree">
             <button type="button" role="treeitem" class="mail-folder"
                     v-for="folder in folderList" :key="folder.key"
                     :aria-selected="state.filters.folder === folder.key"
@@ -119,7 +153,7 @@
         </nav>
 
         <div class="mail-label-block" v-if="state.labels.length">
-            <p class="mail-sidebar-title">Labels</p>
+            <p class="mail-sidebar-title">[[ t('labels') ]]</p>
             <button type="button" class="mail-label-row" v-for="label in state.labels" :key="label.id"
                     :class="{ 'is-active': state.filters.label_id === label.id }"
                     v-on:click="selectLabel(label)">
@@ -140,7 +174,7 @@
 </template>
 
 <template id="tpl-mail-thread-list">
-    <section class="mail-list-pane" aria-label="Threads">
+    <section class="mail-list-pane" :aria-label="t('threads')">
         <div class="mail-list-toolbar">
             <div class="mail-search">
                 <i class="fa-solid fa-magnifying-glass"></i>
@@ -148,21 +182,21 @@
                        v-model="state.filters.q"
                        v-on:input="onSearchInput"
                        placeholder="[[ t('search') ]]"
-                       aria-label="Search mail">
+                       :aria-label="t('search_mail')">
             </div>
-            <button type="button" class="mail-ghost mail-icon-btn" v-on:click="reloadThreads" aria-label="Refresh">
+            <button type="button" class="mail-ghost mail-icon-btn" v-on:click="reloadThreads" :aria-label="t('refresh')">
                 <i class="fa-solid fa-rotate"></i>
             </button>
         </div>
 
         <div class="mail-bulkbar" v-if="state.selection.length">
-            <span>[[ state.selection.length ]] selected</span>
-            <button type="button" class="mail-ghost" v-on:click="bulk('mark_read')">Read</button>
+            <span>[[ state.selection.length ]] [[ t('selected') ]]</span>
+            <button type="button" class="mail-ghost" v-on:click="bulk('mark_read')">[[ t('mark_read') ]]</button>
             <button type="button" class="mail-ghost" v-on:click="bulk('archive')">[[ t('archive') ]]</button>
             <button type="button" class="mail-ghost" v-on:click="bulk('trash')">[[ t('trash') ]]</button>
         </div>
 
-        <div class="mail-thread-list" role="list" aria-label="Conversations">
+        <div class="mail-thread-list" role="list" :aria-label="t('conversations')">
             <div class="mail-skeleton" v-for="n in 6" :key="'skeleton-'+n" v-if="state.loading && !state.threads.length" role="listitem">
                 <span class="mail-skeleton-line w-40"></span>
                 <span class="mail-skeleton-line w-80"></span>
@@ -179,18 +213,18 @@
                  v-on:keydown.enter="openThread(thread.id)">
                 <label class="mail-check" v-on:click.stop>
                     <input type="checkbox" :value="thread.id" :checked="state.selection.indexOf(thread.id) !== -1"
-                           v-on:change="toggleSelection(thread.id)" aria-label="Select conversation">
+                           v-on:change="toggleSelection(thread.id)" :aria-label="t('select_conversation')">
                 </label>
                 <div class="mail-thread-main">
                     <div class="mail-thread-top">
-                        <strong>[[ thread.sender.name || 'Unknown' ]]</strong>
+                        <strong>[[ thread.sender.name || t('unknown') ]]</strong>
                         <time>[[ formatDate(thread.last_message_at) ]]</time>
                     </div>
-                    <p class="mail-thread-subject">[[ thread.subject || '(no subject)' ]]</p>
+                    <p class="mail-thread-subject">[[ thread.subject || t('no_subject') ]]</p>
                     <p class="mail-thread-snippet">[[ thread.snippet ]]</p>
                     <div class="mail-thread-meta">
                         <span class="mail-chip" v-if="thread.has_attachment"><i class="fa-solid fa-paperclip"></i> [[ thread.attachment_count ]]</span>
-                        <span class="mail-chip" v-if="thread.unread">Unread</span>
+                        <span class="mail-chip" v-if="thread.unread">[[ t('unread') ]]</span>
                         <span class="mail-chip" v-if="thread.starred"><i class="fa-solid fa-star"></i></span>
                         <span class="mail-chip" v-if="thread.important"><i class="fa-solid fa-bolt"></i></span>
                     </div>
@@ -204,17 +238,18 @@
         </div>
 
         <button type="button" class="mail-ghost mail-load-more" v-if="state.hasMore" v-on:click="loadMore">
-            Load more
+            [[ t('load_more') ]]
         </button>
     </section>
 </template>
 
 <template id="tpl-mail-thread-view">
-    <section class="mail-thread-pane" aria-label="Conversation" v-if="state.activeThread">
+    <section class="mail-thread-pane" :aria-label="t('conversation')" v-if="state.activeThread">
         <header class="mail-thread-header">
+            <button type="button" class="mail-ghost mail-icon-btn mail-back" v-on:click="closeThread" :aria-label="t('back')"><i class="fa-solid fa-arrow-left"></i></button>
             <div>
-                <h2>[[ state.activeThread.subject || '(no subject)' ]]</h2>
-                <p>[[ state.activeThread.message_count ]] messages</p>
+                <h2>[[ state.activeThread.subject || t('no_subject') ]]</h2>
+                <p>[[ state.activeThread.message_count ]] [[ t('messages') ]]</p>
             </div>
             <div class="mail-thread-actions">
                 <button type="button" class="mail-ghost mail-icon-btn" v-on:click="bulkForActive('star')" aria-label="[[ t('starred') ]]"><i class="fa-regular fa-star"></i></button>
@@ -232,10 +267,10 @@
                 <div class="mail-message-head">
                     <div class="mail-avatar">[[ initials(mail.sender.name) ]]</div>
                     <div>
-                        <strong>[[ mail.sender.name || 'Unknown' ]]</strong>
+                        <strong>[[ mail.sender.name || t('unknown') ]]</strong>
                         <p class="mail-message-recipients">
                             <span v-for="recipient in mail.recipients" :key="recipient.id" class="mail-chip">
-                                [[ recipient.kind ]]: [[ recipient.recipient_name ]]
+                                [[ t(recipient.kind) ]]: [[ recipient.recipient_name ]]
                             </span>
                         </p>
                     </div>
@@ -248,7 +283,7 @@
                         <i :class="attachmentIcon(attachment.mime)"></i>
                         <span>[[ attachment.original_name ]]</span>
                         <small>[[ formatSize(attachment.size) ]]</small>
-                        <a :href="attachment.download_url" v-on:click.stop download aria-label="Download">
+                        <a :href="attachment.download_url" v-on:click.stop download :aria-label="t('download')">
                             <i class="fa-solid fa-download"></i>
                         </a>
                     </button>
@@ -261,13 +296,13 @@
 
         <div class="mail-typing" v-if="state.typing.length" aria-live="polite">
             <span class="mail-typing-dots"><i></i><i></i><i></i></span>
-            [[ state.typing.join(', ') ]] typing…
+            [[ state.typing.join(', ') ]] [[ t('typing') ]]
         </div>
 
         <div class="mail-reply-box">
             <textarea class="mail-input mail-reply-input" v-model="state.replyBody"
                       v-on:input="notifyTyping"
-                      placeholder="[[ t('reply') ]]…" aria-label="Reply"></textarea>
+                      placeholder="[[ t('reply') ]]…" :aria-label="t('reply')"></textarea>
             <div class="mail-reply-actions">
                 <button type="button" class="mail-primary" v-on:click="openCompose('reply')" :disabled="!state.replyBody.trim()">[[ t('reply') ]]</button>
                 <button type="button" class="mail-ghost" v-on:click="openCompose('reply_all')">[[ t('reply_all') ]]</button>
@@ -279,7 +314,7 @@
     <section class="mail-thread-pane mail-thread-empty" v-else>
         <div class="mail-empty">
             <i class="fa-regular fa-paper-plane"></i>
-            <p>Select a conversation to read it.</p>
+            <p>[[ t('select_conversation_hint') ]]</p>
         </div>
     </section>
 </template>
@@ -290,8 +325,8 @@
         <header class="mail-compose-head">
             <strong>[[ t('compose') ]]</strong>
             <div>
-                <button type="button" class="mail-ghost mail-icon-btn" v-on:click="toggleComposeMinimize" aria-label="Minimize"><i class="fa-solid fa-minus"></i></button>
-                <button type="button" class="mail-ghost mail-icon-btn" v-on:click="closeCompose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" class="mail-ghost mail-icon-btn" v-on:click="toggleComposeMinimize" :aria-label="t('minimize')"><i class="fa-solid fa-minus"></i></button>
+                <button type="button" class="mail-ghost mail-icon-btn" v-on:click="closeCompose" :aria-label="t('close')"><i class="fa-solid fa-xmark"></i></button>
             </div>
         </header>
 
@@ -303,17 +338,17 @@
                 <div class="mail-chip-input">
                     <span class="mail-recipient-chip" v-for="(recipient, index) in state.compose[field]" :key="field+'-'+recipient.type+'-'+recipient.id">
                         [[ recipient.name || recipient.type ]]
-                        <button type="button" v-on:click="removeRecipient(field, index)" aria-label="Remove">×</button>
+                        <button type="button" v-on:click="removeRecipient(field, index)" :aria-label="t('remove')">×</button>
                     </span>
                     <input type="text" class="mail-input mail-recipient-input"
                            v-model="state.recipient[field].query"
                            v-on:input="searchRecipients(field)"
                            v-on:keydown.enter.prevent="pickFirstRecipient(field)"
-                           :placeholder="field === 'to' ? 'name or email' : ''">
+                           :placeholder="field === 'to' ? t('name_or_email') : ''">
                     <ul class="mail-autocomplete" v-if="state.recipient[field].results.length">
                         <li v-for="result in state.recipient[field].results" :key="result.type+'-'+result.id">
                             <button type="button" v-on:click="addRecipient(field, result)">
-                                [[ result.name || result.email ]] <small>[[ result.type ]]</small>
+                                [[ result.name || result.email ]] <small>[[ t(result.type) ]]</small>
                             </button>
                         </li>
                     </ul>
@@ -329,7 +364,7 @@
                 <label class="mail-check-inline">
                     <input type="checkbox" v-model="state.compose.readReceipt"> [[ t('read_receipt') ]]
                 </label>
-                <select class="mail-input mail-priority" v-model="state.compose.priority" aria-label="Priority">
+                <select class="mail-input mail-priority" v-model="state.compose.priority" :aria-label="t('priority')">
                     <option value="high">[[ t('priority_high') ]]</option>
                     <option value="normal">[[ t('priority_normal') ]]</option>
                     <option value="low">[[ t('priority_low') ]]</option>
@@ -343,7 +378,7 @@
                     <i :class="attachmentIcon(attachment.mime)"></i>
                     <span>[[ attachment.original_name ]]</span>
                     <progress v-if="attachment.progress < 100" :value="attachment.progress" max="100"></progress>
-                    <button type="button" v-on:click="removeAttachment(index)" aria-label="Remove attachment">×</button>
+                    <button type="button" v-on:click="removeAttachment(index)" :aria-label="t('remove_attachment')">×</button>
                 </div>
             </div>
 
@@ -351,30 +386,30 @@
 
             <footer class="mail-compose-foot">
                 <button type="button" class="mail-primary" v-on:click="sendMail" :disabled="state.sending">
-                    <i class="fa-solid fa-paper-plane"></i><span>Send</span>
+                    <i class="fa-solid fa-paper-plane"></i><span>[[ t('send') ]]</span>
                 </button>
                 <button type="button" class="mail-ghost" v-on:click="saveDraft(true)">[[ t('drafts') ]]</button>
-                <span class="mail-autosave" v-if="state.autosavedAt">Saved [[ state.autosavedAt ]]</span>
+                <span class="mail-autosave" v-if="state.autosavedAt">[[ t('saved') ]] [[ state.autosavedAt ]]</span>
             </footer>
         </div>
     </section>
 </template>
 
 <template id="tpl-mail-attachment-previewer">
-    <div class="mail-lightbox" v-if="state.lightbox" role="dialog" aria-modal="true" aria-label="Attachment preview" v-on:click.self="closePreview">
+    <div class="mail-lightbox" v-if="state.lightbox" role="dialog" aria-modal="true" :aria-label="t('attachment_preview')" v-on:click.self="closePreview">
         <div class="mail-lightbox-inner">
             <header>
                 <strong>[[ state.lightbox.name ]]</strong>
                 <a :href="state.lightbox.url" download class="mail-ghost"><i class="fa-solid fa-download"></i></a>
-                <button type="button" class="mail-ghost" v-on:click="closePreview" aria-label="Close">×</button>
+                <button type="button" class="mail-ghost" v-on:click="closePreview" :aria-label="t('close')">×</button>
             </header>
             <img v-if="state.lightbox.kind === 'image'" :src="state.lightbox.url" :alt="state.lightbox.name">
             <video v-else-if="state.lightbox.kind === 'video'" :src="state.lightbox.url" controls></video>
             <audio v-else-if="state.lightbox.kind === 'audio'" :src="state.lightbox.url" controls></audio>
-            <iframe v-else-if="state.lightbox.kind === 'pdf'" :src="state.lightbox.url" title="PDF preview"></iframe>
+            <iframe v-else-if="state.lightbox.kind === 'pdf'" :src="state.lightbox.url" :title="t('pdf_preview')"></iframe>
             <div v-else class="mail-empty">
-                <p>No inline preview for this file.</p>
-                <a :href="state.lightbox.url" download class="mail-primary">Download</a>
+                <p>[[ t('no_preview') ]]</p>
+                <a :href="state.lightbox.url" download class="mail-primary">[[ t('download') ]]</a>
             </div>
         </div>
     </div>

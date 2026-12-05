@@ -110,6 +110,10 @@
     padding-inline: 0;
 }
 
+.mail-back {
+    display: none;
+}
+
 .mail-input {
     width: 100%;
     min-height: 44px;
@@ -442,6 +446,8 @@
     margin: 0;
     font-size: 1.1rem;
     color: var(--mm-text, #f5f3ee);
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .mail-thread-header p {
@@ -503,6 +509,8 @@
 
 .mail-message-head strong {
     color: var(--mm-text, #f5f3ee);
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .mail-message-recipients {
@@ -1008,6 +1016,10 @@
         z-index: 1070;
         border-radius: 0;
         overflow-y: auto;
+    }
+
+    .mail-back {
+        display: inline-flex;
     }
 
     .mail-thread-pane.mail-thread-empty {
