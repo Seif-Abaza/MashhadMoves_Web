@@ -4,7 +4,11 @@ namespace App\Http\Controllers\Mail;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkMailRequest;
+use App\Http\Requests\DraftMailRequest;
+use App\Http\Requests\ReplyMailRequest;
+use App\Http\Requests\SendMailRequest;
 use App\Http\Requests\StoreMailLabelRequest;
+use App\Models\Admin;
 use App\Models\Mail;
 use App\Models\MailLabel;
 use App\Models\MailLabelAssignment;
@@ -12,12 +16,16 @@ use App\Models\MailRecipient;
 use App\Models\MailThread;
 use App\Models\MailUserSettings;
 use App\Models\MailUserState;
+use App\Models\Producer;
 use App\Services\HtmlSanitizer;
+use App\Services\MailComposer;
 use App\Services\MailFolderService;
+use App\Services\MailNotificationService;
 use App\Services\MailStateService;
 use App\Services\MailUserResolver;
 use App\Support\MailUser;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class MailboxController extends Controller
 {
@@ -26,7 +34,112 @@ class MailboxController extends Controller
         private readonly MailFolderService $folders,
         private readonly MailStateService $states,
         private readonly HtmlSanitizer $sanitizer,
+        private readonly MailComposer $composer,
+        private readonly MailNotificationService $notifications,
     ) {
+    }
+
+    public function recipients(Request $request)
+    {
+        $term = trim((string) $request->query('q', ''));
+        $limit = 20;
+
+        if ($term === '') {
+            return response()->json(['status' => 200, 'recipients' => []]);
+        }
+
+        $like = '%'.$term.'%';
+        $results = [];
+
+        $admins = Admin::query()
+            ->where(function ($query) use ($like): void {
+                $query->where('user_name', 'like', $like);
+                if (Schema::hasColumn('tbl_admin', 'full_name')) {
+                    $query->orWhere('full_name', 'like', $like);
+                }
+                if (Schema::hasColumn('tbl_admin', 'email')) {
+                    $query->orWhere('email', 'like', $like);
+                }
+            })
+            ->limit($limit)
+            ->get();
+
+        foreach ($admins as $admin) {
+            $results[] = $this->recipientRow('admin', $admin);
+        }
+
+        $remaining = $limit - count($results);
+        if ($remaining > 0) {
+            $producers = Producer::query()
+                ->where(function ($query) use ($like): void {
+                    $query->where('user_name', 'like', $like);
+                    if (Schema::hasColumn('tbl_producer', 'full_name')) {
+                        $query->orWhere('full_name', 'like', $like);
+                    }
+                    if (Schema::hasColumn('tbl_producer', 'email')) {
+                        $query->orWhere('email', 'like', $like);
+                    }
+                })
+                ->limit($remaining)
+                ->get();
+
+            foreach ($producers as $producer) {
+                $results[] = $this->recipientRow('producer', $producer);
+            }
+        }
+
+        return response()->json(['status' => 200, 'recipients' => $results]);
+    }
+
+    public function compose(SendMailRequest $request)
+    {
+        $thread = $this->composer->send($this->mailUser(), $request);
+        $mail = $thread->mails()->orderByDesc('id')->firstOrFail();
+
+        $this->notifications->notify($mail);
+
+        return response()->json([
+            'status' => 200,
+            'thread_id' => (int) $thread->id,
+            'mail_id' => (int) $mail->id,
+        ]);
+    }
+
+    public function reply(MailThread $thread, ReplyMailRequest $request)
+    {
+        $this->authorizeForUser($this->actor(), 'view', $thread);
+
+        $mail = $this->composer->reply($this->mailUser(), $thread, $request);
+        $this->notifications->notify($mail);
+
+        return response()->json([
+            'status' => 200,
+            'thread_id' => (int) $thread->id,
+            'mail_id' => (int) $mail->id,
+        ]);
+    }
+
+    public function storeDraft(DraftMailRequest $request)
+    {
+        $draft = $this->composer->saveDraft($this->mailUser(), $request);
+
+        return response()->json(['status' => 200, 'draft_id' => (int) $draft->id]);
+    }
+
+    public function updateDraft(DraftMailRequest $request, Mail $draft)
+    {
+        $user = $this->mailUser();
+
+        abort_unless(
+            $draft->status === 'draft'
+                && $draft->sender_type === $user->type()
+                && (int) $draft->sender_id === $user->id(),
+            403
+        );
+
+        $draft = $this->composer->saveDraft($user, $request, $draft);
+
+        return response()->json(['status' => 200, 'draft_id' => (int) $draft->id]);
     }
 
     public function index()
@@ -323,5 +436,18 @@ class MailboxController extends Controller
         }
 
         return $model->full_name ?? $model->user_name ?? $model->name ?? null;
+    }
+
+    /**
+     * @return array{type:string,id:int,name:?string,email:?string}
+     */
+    private function recipientRow(string $type, object $model): array
+    {
+        return [
+            'type' => $type,
+            'id' => (int) $model->getKey(),
+            'name' => $this->displayName($model),
+            'email' => $model->email ?? null,
+        ];
     }
 }

@@ -84,6 +84,11 @@ Route::group(['middleware' => 'installation'], function () {
         Route::get('mail/settings', [MailboxController::class, 'settings'])->name('mail.settings');
         Route::post('mail/settings', [MailboxController::class, 'updateSettings'])->name('mail.settings.update');
         Route::get('mail/unread-count', [MailboxController::class, 'unreadCount'])->name('mail.unreadCount');
+        Route::get('mail/recipients', [MailboxController::class, 'recipients'])->name('mail.recipients');
+        Route::post('mail/compose', [MailboxController::class, 'compose'])->name('mail.compose');
+        Route::post('mail/threads/{thread}/reply', [MailboxController::class, 'reply'])->name('mail.reply');
+        Route::post('mail/drafts', [MailboxController::class, 'storeDraft'])->name('mail.drafts.store');
+        Route::put('mail/drafts/{draft}', [MailboxController::class, 'updateDraft'])->name('mail.drafts.update');
         // Device identity & pairing analytics
         Route::get('device-analytics', [DeviceAnalyticsController::class, 'index'])->name('device.analytics.index');
         // Profile

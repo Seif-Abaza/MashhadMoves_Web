@@ -10,12 +10,18 @@ final class MailUserResolver
 {
     public function resolve(): MailUser
     {
-        if (Auth::guard('admin')->check()) {
-            return new MailUser(MailUser::TYPE_ADMIN, (int) Auth::guard('admin')->id());
-        }
+        $routeName = (string) (request()->route()?->getName() ?? '');
 
-        if (Auth::guard('producer')->check()) {
-            return new MailUser(MailUser::TYPE_PRODUCER, (int) Auth::guard('producer')->id());
+        // Producer routes prefer the producer guard so a browser that is also
+        // signed into the admin panel still acts as the producer in the portal.
+        $guards = str_starts_with($routeName, 'producer.')
+            ? [MailUser::TYPE_PRODUCER, MailUser::TYPE_ADMIN]
+            : [MailUser::TYPE_ADMIN, MailUser::TYPE_PRODUCER];
+
+        foreach ($guards as $type) {
+            if (Auth::guard($type)->check()) {
+                return new MailUser($type, (int) Auth::guard($type)->id());
+            }
         }
 
         throw new RuntimeException('No authenticated mail user.');

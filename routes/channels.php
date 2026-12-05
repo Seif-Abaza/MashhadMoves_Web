@@ -36,3 +36,18 @@ Broadcast::channel('conversation.{id}', function ($user, $id) {
 
     return false;
 }, ['guards' => ['admin', 'producer']]);
+
+// Internal Mail: one private channel per participant, keyed by type and id.
+Broadcast::channel('mail.{type}.{id}', function ($user, $type, $id) {
+    $actualType = match (true) {
+        $user instanceof Admin => 'admin',
+        $user instanceof Producer => 'producer',
+        default => 'user',
+    };
+
+    if ($actualType !== (string) $type || (int) $user->id !== (int) $id) {
+        return false;
+    }
+
+    return ['id' => $user->id, 'name' => $user->user_name ?? $user->full_name ?? ''];
+}, ['guards' => ['admin', 'producer']]);
