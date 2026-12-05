@@ -78,6 +78,7 @@
         var pollingTimer = null;
         var subscribedThreadId = null;
         var attachmentInputReady = false;
+        var lastUnreadCount = null;
 
         var state = reactive({
             folders: {},
@@ -347,12 +348,26 @@
             return jsonRequest('GET', url(endpoints.threadBase) + '/' + threadId).then(function (data) {
                 state.activeThread = data.thread || null;
                 state.mails = data.mails || [];
-                // state.replyBody = '';
                 markRowRead(Number(threadId));
                 subscribeThread(Number(threadId));
                 loadFolders();
+                scrollThreadToBottom();
             }).catch(function (error) {
                 toast(error.message);
+            });
+        }
+
+        function scrollThreadToBottom() {
+            nextTick(function () {
+                var list = document.querySelector('.mail-messages');
+                if (list) {
+                    list.scrollTop = list.scrollHeight;
+                }
+
+                var pane = document.querySelector('.mail-thread-pane');
+                if (pane && pane.scrollHeight > pane.clientHeight) {
+                    pane.scrollTop = pane.scrollHeight;
+                }
             });
         }
 
@@ -992,6 +1007,12 @@
                     headerBadge.textContent = count > 0 ? String(count) : '';
                     headerBadge.style.display = count > 0 ? '' : 'none';
                 }
+
+                if (lastUnreadCount !== null && count > lastUnreadCount && !state.echoConnected) {
+                    playSound();
+                    notify(t('new_mail'), t('you_have_new_mail'));
+                }
+                lastUnreadCount = count;
             }).catch(function () {
                 // Silent: the next tick retries.
             });
