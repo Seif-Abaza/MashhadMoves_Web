@@ -127,7 +127,9 @@
             unread: @json(__('label.unread')),
             upload_failed: @json(__('label.upload_failed')),
             someone: @json(__('label.someone')),
-            request_failed: @json(__('label.request_failed'))
+            request_failed: @json(__('label.request_failed')),
+            reply_placeholder: @json(__('label.reply_placeholder')),
+            compose_placeholder: @json(__('label.compose_placeholder'))
         }
     };
 
@@ -302,7 +304,7 @@
         <div class="mail-reply-box">
             <textarea class="mail-input mail-reply-input" v-model="state.replyBody"
                       v-on:input="notifyTyping"
-                      placeholder="[[ t('reply') ]]…" :aria-label="t('reply')"></textarea>
+                      placeholder="[[ t('reply_placeholder') ]]" :aria-label="t('reply')"></textarea>
             <div class="mail-reply-actions">
                 <button type="button" class="mail-primary" v-on:click="openCompose('reply')" :disabled="!state.replyBody.trim()">[[ t('reply') ]]</button>
                 <button type="button" class="mail-ghost" v-on:click="openCompose('reply_all')">[[ t('reply_all') ]]</button>

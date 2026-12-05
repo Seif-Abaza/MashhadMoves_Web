@@ -574,7 +574,7 @@
                 }
                 state.quill = new window.Quill(element, {
                     theme: 'snow',
-                    placeholder: t('compose') + '…',
+                    placeholder: t('compose_placeholder'),
                     modules: {
                         toolbar: [
                             [{ header: [1, 2, 3, false] }],

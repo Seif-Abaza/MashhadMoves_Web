@@ -1117,4 +1117,6 @@ return [
     'upload_failed' => 'فشل الرفع',
     'someone' => 'شخص ما',
     'request_failed' => 'فشل الطلب',
+    'reply_placeholder' => 'رد…',
+    'compose_placeholder' => 'اكتب رسالة…',
 ];

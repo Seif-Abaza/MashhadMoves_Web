@@ -1118,4 +1118,6 @@ return [
     'upload_failed' => 'Upload failed',
     'someone' => 'Someone',
     'request_failed' => 'Request failed',
+    'reply_placeholder' => 'Reply…',
+    'compose_placeholder' => 'Compose…',
 ];
