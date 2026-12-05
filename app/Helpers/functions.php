@@ -219,3 +219,44 @@ function Set_Environment_Value($envKey, $envValue)
     fclose($fp);
     return $envValue;
 }
+
+// Landing page settings (public marketing site). Values are cached forever and
+// invalidated by landing_cache_forget() on every admin save.
+
+function landing_settings_all(): array
+{
+    return \Illuminate\Support\Facades\Cache::rememberForever('landing_page_settings', function () {
+        return \App\Models\LandingPageSetting::pluck('value', 'key')->all();
+    });
+}
+
+function landing_setting(string $key, $default = null)
+{
+    $settings = landing_settings_all();
+
+    if (isset($settings[$key]) && $settings[$key] !== null && trim((string) $settings[$key]) !== '') {
+        return $settings[$key];
+    }
+
+    if ($default !== null) {
+        return $default;
+    }
+
+    return config("landing_page.defaults.{$key}");
+}
+
+function landing_media_url(string $key, ?string $defaultPath = null): string
+{
+    $value = landing_setting($key);
+
+    if ($value !== null && trim((string) $value) !== '') {
+        return \Illuminate\Support\Facades\Storage::disk('public')->url('landing_page/'.$value);
+    }
+
+    return $defaultPath ? asset($defaultPath) : '';
+}
+
+function landing_cache_forget(): void
+{
+    \Illuminate\Support\Facades\Cache::forget('landing_page_settings');
+}
