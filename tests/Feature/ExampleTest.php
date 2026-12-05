@@ -16,7 +16,8 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        // "/" is the installer entry point; when the app is installed it redirects.
-        $response->assertRedirect();
+        // "/" is now the public landing page.
+        $response->assertOk();
+        $response->assertSee('Mashhadd');
     }
 }
