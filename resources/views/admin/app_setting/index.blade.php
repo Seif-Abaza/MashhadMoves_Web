@@ -46,6 +46,9 @@
                 <li class="nav-item">
                     <a class="nav-link" id="ipfs-tab" data-toggle="tab" href="#ipfs" role="tab" aria-controls="ipfs" aria-selected="false">{{__('label.ipfs_configuration')}}</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="landing-tab" data-toggle="tab" href="#landing" role="tab" aria-controls="landing" aria-selected="false">{{__('label.landing_page_settings')}}</a>
+                </li>
             </ul>
 
             <div class="tab-content" id="pills-tabContent">
@@ -1148,6 +1151,88 @@
                         </div>
                     </form>
                 </div>
+
+            <!-- Landing Page Settings -->
+            <div class="tab-pane fade" id="landing" role="tabpanel" aria-labelledby="landing-tab">
+                <div class="card custom-border-card">
+                    <div class="card-header"><i class="fa-solid fa-globe mr-1"></i>{{__('label.landing_page_settings')}}</div>
+                    <form id="landing_setting" enctype="multipart/form-data">
+                        @php
+                            $landingSections = [
+                                'landing_general_seo' => ['seo_title','seo_description','seo_keywords','og_title','og_description','theme_color','footer_copyright'],
+                                'landing_hero' => ['nav_brand','hero_title','hero_subline','hero_subline_ar','hero_cta_ios','hero_cta_android','store_ios_url','store_android_url'],
+                                'landing_news' => ['news_heading','news_heading_ar','news_1_title','news_1_body','news_2_title','news_2_body','news_3_title','news_3_body'],
+                                'landing_what' => ['what_heading','what_heading_ar','what_lead','what_1_title','what_1_body','what_2_title','what_2_body','what_3_title','what_3_body','what_4_title','what_4_body','what_5_title','what_5_body'],
+                                'landing_plan' => ['plan_heading','plan_heading_ar','plan_1_title','plan_1_body','plan_2_title','plan_2_body','plan_3_title','plan_3_body','plan_4_title','plan_4_body'],
+                                'landing_targets' => ['targets_heading','targets_heading_ar','targets_1_title','targets_1_body','targets_2_title','targets_2_body','targets_3_title','targets_3_body','targets_4_title','targets_4_body','targets_5_title','targets_5_body'],
+                                'landing_download' => ['dl_heading','dl_subline','dl_cta_ios','dl_cta_android'],
+                            ];
+                            $landingLong = ['seo_description','seo_keywords','og_description','hero_subline','what_lead'];
+                        @endphp
+                        <div id="landing-accordion">
+                            @foreach($landingSections as $sectionLabel => $keys)
+                            <div class="card custom-border-card mb-2">
+                                <div class="card-header" data-toggle="collapse" data-target="#landing-sec-{{ $loop->index }}" style="cursor:pointer">
+                                    {{ __('label.'.$sectionLabel) }}
+                                </div>
+                                <div id="landing-sec-{{ $loop->index }}" class="collapse show">
+                                    <div class="card-body">
+                                        <div class="form-row">
+                                            @foreach($keys as $key)
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label>{{ ucwords(str_replace('_', ' ', $key)) }}</label>
+                                                    @if(in_array($key, $landingLong, true) || str_ends_with($key, '_body'))
+                                                        <textarea name="{{ $key }}" class="form-control" rows="3">{{ landing_setting($key) }}</textarea>
+                                                    @else
+                                                        <input type="text" name="{{ $key }}" value="{{ landing_setting($key) }}" class="form-control">
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @endforeach
+
+                            <div class="card custom-border-card mb-2">
+                                <div class="card-header" data-toggle="collapse" data-target="#landing-sec-media" style="cursor:pointer">
+                                    {{ __('label.landing_media') }}
+                                </div>
+                                <div id="landing-sec-media" class="collapse show">
+                                    <div class="card-body">
+                                        <div class="form-row">
+                                            @foreach($landing_media as $key)
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label>{{ ucwords(str_replace('_', ' ', $key)) }}</label>
+                                                    <input type="file" name="{{ $key }}" class="form-control-file">
+                                                    @if(landing_setting($key))
+                                                        @if($key === 'media_hero_video')
+                                                            <video src="{{ landing_media_url($key) }}" controls style="max-width:100%; margin-top:6px;"></video>
+                                                        @else
+                                                            <img src="{{ landing_media_url($key) }}" style="max-width:100%; margin-top:6px;">
+                                                        @endif
+                                                        <div class="mt-1">
+                                                            <label class="mr-2"><input type="checkbox" name="remove_{{ $key }}" value="1"> {{ __('label.landing_reset_default') }}</label>
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-2 text-right">
+                            <button type="button" class="btn btn-default-white mw-120" onclick="saveLanding()"><i class="fa-solid fa-floppy-disk mr-1"></i>{{__('label.save')}}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
             </div>
         </div>
     </div>
@@ -1513,6 +1598,30 @@ function save_messaging() {
                 success: function (resp) {
                     $("#dvloader").hide();
                     get_responce_message(resp, 'ipfs_setting', '{{ route("admin.appsetting") }}');
+                },
+                error: function (xhr, status, error) {
+                    $("#dvloader").hide();
+                    toastr.error(error, status);
+                }
+            });
+        }
+        function saveLanding() {
+            if ('{{ Demo_Mode() }}' != 1) {
+                showError();
+                return;
+            }
+            $("#dvloader").show();
+            var formData = new FormData($("#landing_setting")[0]);
+            $.ajax({
+                type: 'POST',
+                url: '{{ route("admin.appsetting.landing") }}',
+                data: formData,
+                cache: false,
+                contentType: false,
+                processData: false,
+                success: function (resp) {
+                    $("#dvloader").hide();
+                    get_responce_message(resp, 'landing_setting', '{{ route("admin.appsetting") }}');
                 },
                 error: function (xhr, status, error) {
                     $("#dvloader").hide();

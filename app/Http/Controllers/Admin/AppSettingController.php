@@ -72,6 +72,9 @@ class AppSettingController extends Controller
                     $params['storage']['wasabi_endpoint'] = "https://s3.xx-xxxxxxxxxx-x.wasabisys.com";
                 }
 
+                $params['landing_page'] = landing_settings_all();
+                $params['landing_media'] = config('landing_page.media');
+
                 return view('admin.app_setting.index', $params);
             }
             return redirect()->back()->with('error', __('label.data_not_found'));
