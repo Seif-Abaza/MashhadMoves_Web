@@ -123,7 +123,6 @@ final class MailViewTest extends TestCase
             'mail-attachment-previewer',
             'onMounted',
             'compose-file-input',
-            'ql-attachment',
             'triggerAttachment',
             'uploadFiles',
             'message.mp3',

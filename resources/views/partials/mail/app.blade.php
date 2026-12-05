@@ -394,6 +394,9 @@
                     <i class="fa-solid fa-paper-plane"></i><span>[[ t('send') ]]</span>
                 </button>
                 <button type="button" class="mail-ghost" v-on:click="saveDraft(true)">[[ t('drafts') ]]</button>
+                <button type="button" class="mail-ghost mail-icon-btn" v-on:click="triggerAttachment" :aria-label="t('attachment')" :title="t('attachment')">
+                    <i class="fa-solid fa-paperclip"></i>
+                </button>
                 <span class="mail-autosave" v-if="state.autosavedAt">[[ t('saved') ]] [[ state.autosavedAt ]]</span>
             </footer>
         </div>

@@ -831,26 +831,6 @@
     color: var(--mm-text-muted, #77746f);
 }
 
-.ql-toolbar .ql-attachment {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: var(--mm-text-secondary, #b8b5ae);
-}
-
-.ql-toolbar .ql-attachment svg {
-    width: 18px;
-    height: 18px;
-    fill: currentColor;
-    pointer-events: none;
-}
-
-.ql-toolbar .ql-attachment:hover,
-.ql-toolbar .ql-attachment.ql-active {
-    color: var(--mm-gold, #d4af37);
-}
-
 .mail-upload-list {
     display: flex;
     flex-direction: column;
