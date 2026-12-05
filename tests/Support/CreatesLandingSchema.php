@@ -25,6 +25,18 @@ trait CreatesLandingSchema
             $table->timestamps();
         });
 
+        Schema::dropIfExists('tbl_admin');
+        Schema::create('tbl_admin', function ($table): void {
+            $table->increments('id');
+            $table->string('user_name')->nullable();
+            $table->string('full_name')->nullable();
+            $table->string('email')->nullable();
+            $table->string('password')->nullable();
+            $table->unsignedInteger('role_id')->default(0);
+            $table->unsignedTinyInteger('status')->default(1);
+            $table->timestamps();
+        });
+
         Cache::flush();
     }
 }

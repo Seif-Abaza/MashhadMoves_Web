@@ -41,6 +41,7 @@ use App\Http\Controllers\Admin\SystemSettingController;
 use App\Http\Controllers\Admin\TVShowController;
 use App\Http\Controllers\Admin\AdmobSettingController;
 use App\Http\Controllers\Admin\AppSettingController;
+use App\Http\Controllers\Admin\LandingPageSettingController;
 use App\Http\Controllers\Admin\NotificationConfigurationController;
 use App\Http\Controllers\Admin\PanelSettingController;
 use App\Http\Controllers\Admin\ProducerController;
@@ -239,6 +240,7 @@ Route::group(['middleware' => 'installation'], function () {
         Route::post('app-setting/refer-and-earn', [AppSettingController::class, 'saveReferAndEarn'])->name('appsetting.referandearn');
         Route::post('app-setting/messaging', [AppSettingController::class, 'saveMessaging'])->name('appsetting.messaging');
         Route::post('app-setting/ipfs', [AppSettingController::class, 'saveIpfs'])->name('appsetting.ipfs');
+        Route::post('app-setting/landing', [LandingPageSettingController::class, 'update'])->name('appsetting.landing');
         // Panel Setting
         Route::get('panel-setting', [PanelSettingController::class, 'index'])->name('panel.setting.index');
         Route::post('panel-setting/save', [PanelSettingController::class, 'save'])->name('panel.setting.save');
