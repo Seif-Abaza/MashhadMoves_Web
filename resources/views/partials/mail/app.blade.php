@@ -132,7 +132,8 @@
             compose_placeholder: @json(__('label.compose_placeholder')),
             attachment: @json(__('label.attachment')),
             new_mail: @json(__('label.new_mail')),
-            you_have_new_mail: @json(__('label.you_have_new_mail'))
+            you_have_new_mail: @json(__('label.you_have_new_mail')),
+            recipients: @json(__('label.recipients'))
         }
     };
 
@@ -336,23 +337,33 @@
         </header>
 
         <div class="mail-compose-body" v-show="!state.compose.minimized">
-            <div class="mail-field" v-for="field in ['to', 'cc', 'bcc']" :key="field">
-                <label v-if="field === 'to'">[[ t('to') ]]</label>
-                <label v-else-if="field === 'cc'">[[ t('cc') ]]</label>
-                <label v-else>[[ t('bcc') ]]</label>
+            <div class="mail-field mail-recipient-field">
+                <div class="mail-tabs" role="tablist" :aria-label="t('recipients')">
+                    <button v-for="field in ['to', 'cc', 'bcc']" :key="field"
+                            type="button"
+                            role="tab"
+                            class="mail-tab"
+                            :class="{ 'is-active': state.compose.activeField === field, 'has-value': state.compose[field].length }"
+                            :aria-selected="state.compose.activeField === field"
+                            v-on:click="state.compose.activeField = field">
+                        [[ t(field) ]]
+                        <span class="mail-tab-count" v-if="state.compose[field].length">[[ state.compose[field].length ]]</span>
+                    </button>
+                </div>
+
                 <div class="mail-chip-input">
-                    <span class="mail-recipient-chip" v-for="(recipient, index) in state.compose[field]" :key="field+'-'+recipient.type+'-'+recipient.id">
+                    <span class="mail-recipient-chip" v-for="(recipient, index) in state.compose[state.compose.activeField]" :key="state.compose.activeField+'-'+recipient.type+'-'+recipient.id">
                         [[ recipient.name || recipient.type ]]
-                        <button type="button" v-on:click="removeRecipient(field, index)" :aria-label="t('remove')">×</button>
+                        <button type="button" v-on:click="removeRecipient(state.compose.activeField, index)" :aria-label="t('remove')">×</button>
                     </span>
                     <input type="text" class="mail-input mail-recipient-input"
-                           v-model="state.recipient[field].query"
-                           v-on:input="searchRecipients(field)"
-                           v-on:keydown.enter.prevent="pickFirstRecipient(field)"
-                           :placeholder="field === 'to' ? t('name_or_email') : ''">
-                    <ul class="mail-autocomplete" v-if="state.recipient[field].results.length">
-                        <li v-for="result in state.recipient[field].results" :key="result.type+'-'+result.id">
-                            <button type="button" v-on:click="addRecipient(field, result)">
+                           v-model="state.recipient[state.compose.activeField].query"
+                           v-on:input="searchRecipients(state.compose.activeField)"
+                           v-on:keydown.enter.prevent="pickFirstRecipient(state.compose.activeField)"
+                           :placeholder="state.compose.activeField === 'to' ? t('name_or_email') : ''">
+                    <ul class="mail-autocomplete" v-if="state.recipient[state.compose.activeField].results.length">
+                        <li v-for="result in state.recipient[state.compose.activeField].results" :key="result.type+'-'+result.id">
+                            <button type="button" v-on:click="addRecipient(state.compose.activeField, result)">
                                 [[ result.name || result.email ]] <small>[[ t(result.type) ]]</small>
                             </button>
                         </li>

@@ -475,7 +475,7 @@
     overflow-y: auto;
     padding-block: 8px;
     padding-inline: 18px;
-    max-height: calc(100vh - 400px);
+    max-height: calc(106vh - 400px);
 }
 
 .mail-message {
@@ -692,6 +692,58 @@
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
+}
+
+.mail-tabs {
+    display: flex;
+    gap: 4px;
+    margin-block-end: 6px;
+    border-block-end: 1px solid var(--mm-border, #343030);
+}
+
+.mail-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding-block: 6px;
+    padding-inline: 12px;
+    background: transparent;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    color: var(--mm-text-secondary, #b8b5ae);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+}
+
+.mail-tab:hover {
+    color: var(--mm-text, #f5f3ee);
+}
+
+.mail-tab.is-active {
+    color: var(--mm-gold, #d4af37);
+    border-block-end-color: var(--mm-gold, #d4af37);
+}
+
+.mail-tab.has-value {
+    color: var(--mm-text, #f5f3ee);
+}
+
+.mail-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding-inline: 4px;
+    border-radius: 999px;
+    background: var(--mm-accent-bg, rgba(209, 168, 35, 0.24));
+    color: var(--mm-text, #f5f3ee);
+    font-size: 0.65rem;
+    line-height: 1;
 }
 
 .mail-chip-input {

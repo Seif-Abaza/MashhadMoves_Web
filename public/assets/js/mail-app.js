@@ -95,6 +95,7 @@
                 minimized: false,
                 draftId: null,
                 mode: 'new',
+                activeField: 'to',
                 subject: '',
                 priority: 'normal',
                 readReceipt: false,
@@ -465,6 +466,7 @@
             state.compose.bcc = [];
             state.compose.attachments = [];
             state.compose.mode = 'new';
+            state.compose.activeField = 'to';
             state.recipient.to = { query: '', results: [] };
             state.recipient.cc = { query: '', results: [] };
             state.recipient.bcc = { query: '', results: [] };

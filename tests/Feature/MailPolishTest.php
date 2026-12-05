@@ -108,7 +108,7 @@ final class MailPolishTest extends TestCase
             'select_conversation_hint', 'mail_folders', 'mailbox_folders', 'search_mail',
             'upload_failed', 'someone', 'request_failed',
             'reply_placeholder', 'compose_placeholder',
-            'attachment', 'new_mail', 'you_have_new_mail',
+            'attachment', 'new_mail', 'you_have_new_mail', 'recipients',
         ];
 
         foreach ($keys as $key) {
