@@ -2,6 +2,7 @@
 
 use App\Models\Admin;
 use App\Models\Conversation;
+use App\Models\Mail;
 use App\Models\Producer;
 use Illuminate\Support\Facades\Broadcast;
 
@@ -50,4 +51,31 @@ Broadcast::channel('mail.{type}.{id}', function ($user, $type, $id) {
     }
 
     return ['id' => $user->id, 'name' => $user->user_name ?? $user->full_name ?? ''];
+}, ['guards' => ['admin', 'producer']]);
+
+// Internal Mail typing indicator: only thread participants may listen.
+Broadcast::channel('mail-thread.{threadId}', function ($user, $threadId) {
+    $type = match (true) {
+        $user instanceof Admin => 'admin',
+        $user instanceof Producer => 'producer',
+        default => 'user',
+    };
+    $id = (int) $user->id;
+
+    $isParticipant = Mail::query()
+        ->where('thread_id', (int) $threadId)
+        ->where(function ($query) use ($type, $id): void {
+            $query->where(function ($query) use ($type, $id): void {
+                $query->where('sender_type', $type)->where('sender_id', $id);
+            })->orWhereHas('recipients', function ($query) use ($type, $id): void {
+                $query->where('recipient_type', $type)->where('recipient_id', $id);
+            });
+        })
+        ->exists();
+
+    if (! $isParticipant) {
+        return false;
+    }
+
+    return ['id' => $id, 'name' => $user->user_name ?? $user->full_name ?? ''];
 }, ['guards' => ['admin', 'producer']]);

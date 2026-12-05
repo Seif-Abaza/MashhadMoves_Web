@@ -64,9 +64,9 @@ final class MessagingOtpAuthTest extends TestCase
         $response->assertOk()->assertJson([
             'status' => 200,
             'telegram_enabled' => true,
-            'whatsapp_enabled' => true,
             'default_otp_channel' => 'telegram',
         ]);
+        $response->assertJsonMissingPath('whatsapp_enabled');
     }
 
     public function test_login_with_email_dispatches_otp_and_never_returns_the_code(): void
@@ -93,11 +93,9 @@ final class MessagingOtpAuthTest extends TestCase
             && str_contains((string) $request->body(), 'chat_id'));
     }
 
-    public function test_login_with_phone_number_uses_whatsapp_when_selected(): void
+    public function test_selecting_removed_whatsapp_channel_is_rejected(): void
     {
-        Http::fake([
-            'graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.1']]], 200),
-        ]);
+        Http::fake();
 
         $response = $this->withHeaders($this->apiHeaders())->postJson('/api/messaging/login', [
             'login' => '15551234567',
@@ -105,9 +103,9 @@ final class MessagingOtpAuthTest extends TestCase
             'otp_channel' => 'whatsapp',
         ]);
 
-        $response->assertOk()->assertJsonPath('result.channel', 'whatsapp');
-        Http::assertSent(fn ($request) => str_contains($request->url(), '/12345/messages')
-            && str_contains((string) $request->body(), 'otp_verification'));
+        $response->assertOk()->assertJson(['status' => 400]);
+        Http::assertNothingSent();
+        $this->assertDatabaseCount('tbl_user_otp', 0);
     }
 
     public function test_wrong_password_is_rejected_without_dispatching(): void

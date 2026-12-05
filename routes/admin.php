@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Mail\MailboxController;
 use App\Http\Controllers\Mail\AttachmentController;
+use App\Http\Controllers\Mail\RealtimeController;
 use App\Http\Controllers\Admin\TypeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\AvatarController;
@@ -88,6 +89,7 @@ Route::group(['middleware' => 'installation'], function () {
         Route::get('mail/threads/{thread}/zip/{token}', [AttachmentController::class, 'downloadZip'])
             ->middleware('signed')
             ->name('mail.threads.zipDownload');
+        Route::post('mail/threads/{thread}/typing', [RealtimeController::class, 'typing'])->name('mail.typing');
         Route::get('mail/threads', [MailboxController::class, 'threads'])->name('mail.threads');
         Route::get('mail/threads/{thread}', [MailboxController::class, 'thread'])->name('mail.thread');
         Route::post('mail/bulk', [MailboxController::class, 'bulk'])->name('mail.bulk');

@@ -14,7 +14,7 @@ return [
     'max_attempts' => (int) env('OTP_MAX_ATTEMPTS', 5),
     'rate_limit' => (int) env('OTP_RATE_LIMIT', 5),
     'resend_cooldown_seconds' => (int) env('OTP_RESEND_COOLDOWN', 60),
-    'channels' => ['email', 'telegram', 'whatsapp'],
-    'default_channel' => 'whatsapp',
+    'channels' => ['email', 'telegram'],
+    'default_channel' => 'telegram',
     'legacy_app_type' => 1, // tbl_user.type for OTP-created accounts
 ];

@@ -50,7 +50,6 @@ class AppSettingController extends Controller
                     $params['data']['vdocipher_api_secret_key'] = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
                     $params['data']['web_client_id'] = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
                     $params['data']['telegram_bot_token'] = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
-                    $params['data']['whatsapp_token'] = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
 
                     $params['smtp']['protocol'] = "xxxxxx";
                     $params['smtp']['host'] = "xxxx.xxxx.xxxx";

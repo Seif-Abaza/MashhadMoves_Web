@@ -34,7 +34,6 @@ final class ClientAuthController extends Controller
         return response()->json([
             'status' => 200,
             'telegram_enabled' => in_array('telegram', $this->gateway->enabledChannels(), true),
-            'whatsapp_enabled' => in_array('whatsapp', $this->gateway->enabledChannels(), true),
             'email_enabled' => $this->gateway->emailEnabled(),
             'default_otp_channel' => $this->gateway->defaultChannel(),
         ]);
@@ -48,7 +47,7 @@ final class ClientAuthController extends Controller
                 'full_name' => 'required|string|min:2|max:100',
                 'identifier' => 'required|string|max:191',
                 'password' => 'required|string|min:4|confirmed',
-                'otp_channel' => 'nullable|string|in:email,telegram,whatsapp',
+                'otp_channel' => 'nullable|string|in:email,telegram',
                 'device_name' => 'nullable|string|max:100',
                 'device_type' => 'nullable|numeric',
                 'device_token' => 'nullable|string|max:500',
@@ -129,7 +128,7 @@ final class ClientAuthController extends Controller
             $validator = Validator::make($request->all(), [
                 'login' => 'required|string|max:191',
                 'password' => 'required|string|min:4',
-                'otp_channel' => 'nullable|string|in:email,telegram,whatsapp',
+                'otp_channel' => 'nullable|string|in:email,telegram',
                 'device_name' => 'nullable|string|max:100',
                 'device_type' => 'nullable|numeric',
                 'device_token' => 'nullable|string|max:500',

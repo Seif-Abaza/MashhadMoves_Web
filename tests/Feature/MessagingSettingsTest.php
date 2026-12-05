@@ -39,4 +39,18 @@ final class MessagingSettingsTest extends TestCase
         $this->assertSame(['ok' => true], $result);
         Http::assertSent(fn ($request) => str_contains($request->url(), 'super-secret-token/sendMessage'));
     }
+
+    public function test_whatsapp_is_removed_even_when_the_legacy_setting_is_enabled(): void
+    {
+        DB::table('tbl_general_setting')->updateOrInsert(['key' => 'telegram_enabled'], ['value' => '1']);
+        DB::table('tbl_general_setting')->updateOrInsert(['key' => 'whatsapp_enabled'], ['value' => '1']);
+        DB::table('tbl_general_setting')->updateOrInsert(['key' => 'default_otp_channel'], ['value' => 'whatsapp']);
+
+        $gateway = app(OtpGatewayService::class);
+
+        $this->assertSame(['telegram'], $gateway->enabledChannels());
+        $this->assertSame('telegram', $gateway->defaultChannel());
+        $this->assertSame('telegram', $gateway->resolveChannel('whatsapp'));
+        $this->assertSame(['ok' => false, 'error' => 'unsupported_channel'], $gateway->send('whatsapp', '15551234567', '123456'));
+    }
 }

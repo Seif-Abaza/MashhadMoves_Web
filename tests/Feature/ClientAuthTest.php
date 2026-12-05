@@ -208,9 +208,9 @@ final class ClientAuthTest extends TestCase
         $response->assertOk()->assertJson([
             'status' => 200,
             'telegram_enabled' => true,
-            'whatsapp_enabled' => true,
             'email_enabled' => true,
         ]);
+        $response->assertJsonMissingPath('whatsapp_enabled');
     }
 
 

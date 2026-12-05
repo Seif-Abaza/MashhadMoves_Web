@@ -15,6 +15,7 @@ use App\Http\Controllers\Producer\WithdrawalController;
 use App\Http\Controllers\Producer\MessageController;
 use App\Http\Controllers\Mail\MailboxController;
 use App\Http\Controllers\Mail\AttachmentController;
+use App\Http\Controllers\Mail\RealtimeController;
 use App\Http\Controllers\Producer\ChangePasswordController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Producer\LoginController;
@@ -72,6 +73,7 @@ Route::group(['middleware' => 'installation'], function () {
         Route::get('mail/threads/{thread}/zip/{token}', [AttachmentController::class, 'downloadZip'])
             ->middleware('signed')
             ->name('mail.threads.zipDownload');
+        Route::post('mail/threads/{thread}/typing', [RealtimeController::class, 'typing'])->name('mail.typing');
         Route::get('mail/threads', [MailboxController::class, 'threads'])->name('mail.threads');
         Route::get('mail/threads/{thread}', [MailboxController::class, 'thread'])->name('mail.thread');
         Route::post('mail/bulk', [MailboxController::class, 'bulk'])->name('mail.bulk');

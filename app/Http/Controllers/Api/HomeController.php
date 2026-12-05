@@ -83,7 +83,7 @@ class HomeController extends Controller
             // IPFS keys are appended below from the resolved config service.
             $list = General_Setting::select('key', 'value')
                 ->whereNotIn('key', array_merge([
-                    'telegram_bot_token', 'whatsapp_token', 'whatsapp_phone_number_id',
+                    'telegram_bot_token',
                     'vdocipher_api_secret_key', 'onesignal_rest_key', 'admob_api_key',
                 ], config('ipfs.keys', [])))
                 ->get();

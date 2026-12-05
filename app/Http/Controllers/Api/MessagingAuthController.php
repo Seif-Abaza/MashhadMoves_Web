@@ -34,7 +34,6 @@ final class MessagingAuthController extends Controller
         return response()->json([
             'status' => 200,
             'telegram_enabled' => in_array('telegram', $this->gateway->enabledChannels(), true),
-            'whatsapp_enabled' => in_array('whatsapp', $this->gateway->enabledChannels(), true),
             'default_otp_channel' => $this->gateway->defaultChannel(),
         ]);
     }
@@ -46,7 +45,7 @@ final class MessagingAuthController extends Controller
             $validator = Validator::make($request->all(), [
                 'login' => 'required|string',
                 'password' => 'required|string|min:4',
-                'otp_channel' => 'nullable|string|in:telegram,whatsapp',
+                'otp_channel' => 'nullable|string|in:telegram',
             ]);
             if ($validator->fails()) {
                 return response()->json(['status' => 400, 'errors' => $validator->errors()->all()]);
