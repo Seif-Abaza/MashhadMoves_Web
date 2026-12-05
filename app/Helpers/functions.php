@@ -239,14 +239,18 @@ function landing_setting(string $key, $default = null)
     } elseif ($default !== null) {
         return $default;
     } else {
-        $value = config("landing_page.defaults.{$key}");
+        $value = array_key_exists($key, config('landing_page.defaults', []))
+            ? config("landing_page.defaults.{$key}")
+            : null;
     }
 
     // Hardening: store links must be http(s) only — never javascript:/data:.
     if (is_string($value) && str_starts_with($key, 'store_') && str_ends_with($key, '_url')) {
-        if (filter_var($value, FILTER_VALIDATE_URL) === false
-            || (! str_starts_with(strtolower($value), 'http://') && ! str_starts_with(strtolower($value), 'https://'))) {
-            return config("landing_page.defaults.{$key}");
+        $scheme = is_string(parse_url($value, PHP_URL_SCHEME)) ? strtolower(parse_url($value, PHP_URL_SCHEME)) : '';
+        if ($scheme !== 'http' && $scheme !== 'https') {
+            return array_key_exists($key, config('landing_page.defaults', []))
+                ? config("landing_page.defaults.{$key}")
+                : null;
         }
     }
 
@@ -258,6 +262,9 @@ function landing_media_url(string $key, ?string $defaultPath = null): string
     $value = landing_setting($key);
 
     if ($value !== null && trim((string) $value) !== '') {
+        if (! preg_match('/^[A-Za-z0-9._-]+$/', $value)) {
+            return $defaultPath ? asset($defaultPath) : '';
+        }
         return \Illuminate\Support\Facades\Storage::disk('public')->url('landing_page/'.basename((string) $value));
     }
 

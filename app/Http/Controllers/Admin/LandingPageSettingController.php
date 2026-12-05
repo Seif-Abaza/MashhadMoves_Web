@@ -57,11 +57,17 @@ class LandingPageSettingController extends Controller
 
     private function storeMedia(UploadedFile $file): string
     {
-        $extension = strtolower((string) $file->getClientOriginalExtension());
+        $content = (string) file_get_contents($file->getRealPath());
+        $isSvg = strtolower((string) $file->getClientOriginalExtension()) === 'svg'
+            || $file->getMimeType() === 'image/svg+xml'
+            || stripos($content, '<svg') !== false;
+
         $filename = $file->hashName();
 
-        if ($extension === 'svg' || $file->getMimeType() === 'image/svg+xml') {
-            $content = (string) file_get_contents($file->getRealPath());
+        if ($isSvg) {
+            if (pathinfo($filename, PATHINFO_EXTENSION) !== 'svg') {
+                $filename = pathinfo($filename, PATHINFO_FILENAME) . '.svg';
+            }
             Storage::disk('public')->put('landing_page/'.$filename, $this->sanitizeSvg($content));
         } else {
             $file->storeAs('landing_page', $filename, 'public');
@@ -72,13 +78,21 @@ class LandingPageSettingController extends Controller
 
     private function sanitizeSvg(string $content): string
     {
-        // Strip script/foreignObject blocks and inline event handlers to
-        // prevent stored XSS when the SVG is opened directly.
+        // Remove script/foreignObject blocks (including self-closing).
         $content = preg_replace('#<script\b[^>]*>.*?</script>#is', '', $content);
+        $content = preg_replace('#<script\b[^>]*/>#is', '', $content);
         $content = preg_replace('#<foreignObject\b[^>]*>.*?</foreignObject>#is', '', $content);
+        $content = preg_replace('#<foreignObject\b[^>]*/>#is', '', $content);
+
+        // Remove on* event handler attributes (double-quoted, single-quoted, unquoted).
         $content = preg_replace('#\s+on[a-z]+\s*=\s*"[^"]*"#i', '', $content);
         $content = preg_replace("#\\s+on[a-z]+\\s*=\\s*'[^']*'#i", '', $content);
+        $content = preg_replace('#\s+on[a-z]+\s*=\s*[^\s>]+#i', '', $content);
+
+        // Neutralize javascript:/data: URLs in href/xlink:href/src (all quote styles).
         $content = preg_replace('#(href|xlink:href|src)\s*=\s*"(javascript:|data:)[^"]*"#i', '$1=""', $content);
+        $content = preg_replace("#(href|xlink:href|src)\\s*=\\s*'(javascript:|data:)[^']*'#i", "$1=''", $content);
+        $content = preg_replace('#(href|xlink:href|src)\s*=\s*(javascript:|data:)\S*#i', '$1=""', $content);
 
         return $content;
     }
