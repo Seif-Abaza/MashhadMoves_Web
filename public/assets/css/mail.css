@@ -836,17 +836,19 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    color: var(--mm-text-secondary, #b8b5ae);
+}
+
+.ql-toolbar .ql-attachment svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    pointer-events: none;
 }
 
 .ql-toolbar .ql-attachment:hover,
 .ql-toolbar .ql-attachment.ql-active {
     color: var(--mm-gold, #d4af37);
-}
-
-.ql-toolbar .ql-attachment i {
-    font-size: 14px;
-    line-height: 1;
-    pointer-events: none;
 }
 
 .mail-upload-list {
