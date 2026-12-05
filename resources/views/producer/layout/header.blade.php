@@ -46,6 +46,9 @@
             @endif
         </a>
 
+        <!-- Internal Mail -->
+        @include('partials.mail.notify-bell', ['portal' => 'producer'])
+
         <!-- Profile -->
         <div class="dropdown dropright">
             <a href="#" class="btn head-btn head-avatar-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">

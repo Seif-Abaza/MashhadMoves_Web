@@ -77,7 +77,7 @@
         var lastTypingAt = 0;
         var pollingTimer = null;
         var subscribedThreadId = null;
-        var fileinputReady = false;
+        var attachmentInputReady = false;
 
         var state = reactive({
             folders: {},
@@ -346,7 +346,7 @@
             return jsonRequest('GET', url(endpoints.threadBase) + '/' + threadId).then(function (data) {
                 state.activeThread = data.thread || null;
                 state.mails = data.mails || [];
-                state.replyBody = '';
+                // state.replyBody = '';
                 markRowRead(Number(threadId));
                 subscribeThread(Number(threadId));
                 loadFolders();
@@ -358,7 +358,7 @@
         function closeThread() {
             state.activeThread = null;
             state.mails = [];
-            state.replyBody = '';
+            // state.replyBody = '';
             state.typing = [];
         }
 
@@ -487,7 +487,7 @@
                 state.compose.open = true;
                 nextTick(function () {
                     initEditor('<p><br></p>' + (state.settings.signature || ''));
-                    initFileinput();
+                    initAttachmentInput();
                 });
                 return;
             }
@@ -547,7 +547,7 @@
             state.compose.open = true;
             nextTick(function () {
                 initEditor((state.replyBody ? '<p>' + escapeHtml(state.replyBody) + '</p>' : '') + quoted + (state.settings.signature || ''));
-                initFileinput();
+                initAttachmentInput();
             });
         }
 
@@ -576,14 +576,21 @@
                     theme: 'snow',
                     placeholder: t('compose_placeholder'),
                     modules: {
-                        toolbar: [
-                            [{ header: [1, 2, 3, false] }],
-                            ['bold', 'italic', 'underline', 'strike'],
-                            [{ list: 'ordered' }, { list: 'bullet' }],
-                            [{ color: [] }, { background: [] }],
-                            ['blockquote', 'code-block', 'link'],
-                            ['clean']
-                        ]
+                        toolbar: {
+                            container: [
+                                [{ header: [1, 2, 3, false] }],
+                                ['bold', 'italic', 'underline', 'strike'],
+                                [{ list: 'ordered' }, { list: 'bullet' }],
+                                [{ color: [] }, { background: [] }],
+                                ['blockquote', 'code-block', 'link', 'attachment'],
+                                ['clean']
+                            ],
+                            handlers: {
+                                attachment: function () {
+                                    triggerAttachment();
+                                }
+                            }
+                        }
                     }
                 });
                 state.quill.on('text-change', function (source) {
@@ -591,35 +598,47 @@
                         scheduleAutosave();
                     }
                 });
+
+                var attachmentButton = element.querySelector('.ql-toolbar .ql-attachment');
+                if (attachmentButton) {
+                    attachmentButton.type = 'button';
+                    attachmentButton.title = t('attachment');
+                    attachmentButton.setAttribute('aria-label', t('attachment'));
+                    attachmentButton.classList.add('ql-attachment-button');
+                    var paperclip = document.createElement('i');
+                    paperclip.className = 'fa-solid fa-paperclip';
+                    attachmentButton.appendChild(paperclip);
+                }
             }
             if (html !== undefined) {
                 state.quill.root.innerHTML = html;
             }
         }
 
-        function initFileinput() {
-            if (fileinputReady || !window.jQuery) {
+        function triggerAttachment() {
+            var input = document.getElementById('compose-file-input');
+            if (input) {
+                input.click();
+            }
+        }
+
+        function initAttachmentInput() {
+            if (attachmentInputReady) {
                 return;
             }
-            var $ = window.jQuery;
-            if (!$ || !$.fn || !$.fn.fileinput) {
+            attachmentInputReady = true;
+
+            var input = document.getElementById('compose-file-input');
+            if (!input) {
                 return;
             }
-            fileinputReady = true;
-            $('#compose-file-input').fileinput({
-                title: t('compose'),
-                multipleText: '{n} ' + t('compose'),
-                showMultipleNames: true,
-                showUpload: false,
-                showRemove: false,
-                browseOnZoneClick: true,
-                allowedFileExtensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'mp4', 'webm', 'mp3', 'wav', 'ogg', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'txt', 'zip'],
-                maxFileCount: 10,
-                maxFileSize: 25600,
-                filebatchselected: function (event, files) {
+
+            input.addEventListener('change', function (event) {
+                var files = event.target.files;
+                if (files && files.length) {
                     uploadFiles(files);
-                    $(this).fileinput('clear');
                 }
+                event.target.value = '';
             });
         }
 
@@ -817,7 +836,7 @@
 
             request.then(function (data) {
                 state.compose.open = false;
-                state.replyBody = '';
+                // state.replyBody = '';
                 state.compose.attachments = [];
                 toast(t('sent'));
                 loadThreads(true);
@@ -979,10 +998,18 @@
 
         function pollUnread() {
             jsonRequest('GET', endpoints.unread).then(function (data) {
-                state.folders.unread = Number(data.unread || 0);
-                var badge = document.querySelector('[data-message-unread]');
-                if (badge) {
-                    badge.textContent = data.unread > 0 ? String(data.unread) : '';
+                var count = Number(data.unread || 0);
+                state.folders.unread = count;
+
+                var sidebarBadge = document.querySelector('[data-message-unread]');
+                if (sidebarBadge) {
+                    sidebarBadge.textContent = count > 0 ? String(count) : '';
+                }
+
+                var headerBadge = document.querySelector('[data-mail-unread]');
+                if (headerBadge) {
+                    headerBadge.textContent = count > 0 ? String(count) : '';
+                    headerBadge.style.display = count > 0 ? '' : 'none';
                 }
             }).catch(function () {
                 // Silent: the next tick retries.
@@ -1100,7 +1127,7 @@
         var threadView = component('tpl-mail-thread-view');
         var compose = component('tpl-mail-compose', {
             onMounted: function () {
-                initFileinput();
+                initAttachmentInput();
             }
         });
         var previewer = component('tpl-mail-attachment-previewer');

@@ -806,6 +806,7 @@
 
 .mail-editor {
     min-height: 170px;
+    overflow: auto;
     background: var(--mm-bg, #0b0b0d);
     border: 1px solid var(--mm-border, #343030);
     border-radius: var(--mail-radius-sm);
@@ -828,6 +829,24 @@
 
 .mail-editor .ql-editor.ql-blank::before {
     color: var(--mm-text-muted, #77746f);
+}
+
+.ql-toolbar .ql-attachment {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.ql-toolbar .ql-attachment:hover,
+.ql-toolbar .ql-attachment.ql-active {
+    color: var(--mm-gold, #d4af37);
+}
+
+.ql-toolbar .ql-attachment i {
+    font-size: 14px;
+    line-height: 1;
+    pointer-events: none;
 }
 
 .mail-upload-list {

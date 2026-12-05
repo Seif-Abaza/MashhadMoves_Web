@@ -1119,4 +1119,7 @@ return [
     'request_failed' => 'فشل الطلب',
     'reply_placeholder' => 'رد…',
     'compose_placeholder' => 'اكتب رسالة…',
+    'attachment' => 'مرفق',
+    'new_mail' => 'بريد جديد',
+    'you_have_new_mail' => 'لديك رسالة جديدة',
 ];

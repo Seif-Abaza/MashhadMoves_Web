@@ -122,7 +122,10 @@ final class MailViewTest extends TestCase
             'mail-compose',
             'mail-attachment-previewer',
             'onMounted',
-            'fileinput(',
+            'compose-file-input',
+            'ql-attachment',
+            'triggerAttachment',
+            'uploadFiles',
             'message.mp3',
             'mail/settings',
             'Notification',
@@ -136,6 +139,26 @@ final class MailViewTest extends TestCase
         ] as $needle) {
             $this->assertStringContainsString($needle, $js, "mail-app.js must contain {$needle}");
         }
+    }
+
+    public function test_global_mail_notifications_are_wired_into_layouts_and_headers(): void
+    {
+        foreach (['admin', 'producer'] as $portal) {
+            $layout = (string) file_get_contents(resource_path("views/{$portal}/layout/page-app.blade.php"));
+            $this->assertStringContainsString('assets/js/mail-notifications.js', $layout, "{$portal} layout must load the global mail notifier");
+
+            $header = (string) file_get_contents(resource_path("views/{$portal}/layout/header.blade.php"));
+            $this->assertStringContainsString('partials.mail.notify-bell', $header, "{$portal} header must render the mail bell");
+        }
+
+        $js = (string) file_get_contents(public_path('assets/js/mail-notifications.js'));
+        foreach (['data-mail-unread', 'message.mp3', 'MailReceived'] as $needle) {
+            $this->assertStringContainsString($needle, $js, "mail-notifications.js must contain {$needle}");
+        }
+
+        $partial = (string) file_get_contents(resource_path('views/partials/mail/notify-bell.blade.php'));
+        $this->assertStringContainsString('data-mail-unread', $partial);
+        $this->assertStringContainsString('MailNotifyConfig', $partial);
     }
 
     public function test_mail_css_uses_logical_properties_and_theme_tokens(): void

@@ -41,6 +41,9 @@
         <!-- Notifications -->
         @include('admin.layout.notification_bell')
 
+        <!-- Internal Mail -->
+        @include('partials.mail.notify-bell', ['portal' => 'admin'])
+
         <!-- Language -->
         <div class="dropdown dropright">
             <a href="#" class="btn head-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="{{ __('label.language') ?? 'Language' }}">

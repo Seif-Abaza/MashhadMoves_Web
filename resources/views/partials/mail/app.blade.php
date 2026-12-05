@@ -129,7 +129,10 @@
             someone: @json(__('label.someone')),
             request_failed: @json(__('label.request_failed')),
             reply_placeholder: @json(__('label.reply_placeholder')),
-            compose_placeholder: @json(__('label.compose_placeholder'))
+            compose_placeholder: @json(__('label.compose_placeholder')),
+            attachment: @json(__('label.attachment')),
+            new_mail: @json(__('label.new_mail')),
+            you_have_new_mail: @json(__('label.you_have_new_mail'))
         }
     };
 
@@ -183,7 +186,7 @@
                 <input type="search" id="mail-search-input" class="mail-input"
                        v-model="state.filters.q"
                        v-on:input="onSearchInput"
-                       placeholder="[[ t('search') ]]"
+                       placeholder="{{ __('label.search') }}"
                        :aria-label="t('search_mail')">
             </div>
             <button type="button" class="mail-ghost mail-icon-btn" v-on:click="reloadThreads" :aria-label="t('refresh')">
@@ -302,13 +305,13 @@
         </div>
 
         <div class="mail-reply-box">
-            <textarea class="mail-input mail-reply-input" v-model="state.replyBody"
+            <!-- <textarea class="mail-input mail-reply-input" v-model="state.replyBody"
                       v-on:input="notifyTyping"
-                      placeholder="[[ t('reply_placeholder') ]]" :aria-label="t('reply')"></textarea>
+                      placeholder="{{ __('label.reply_placeholder') }}" :aria-label="t('reply')"></textarea> -->
             <div class="mail-reply-actions">
-                <button type="button" class="mail-primary" v-on:click="openCompose('reply')" :disabled="!state.replyBody.trim()">[[ t('reply') ]]</button>
+                <button type="button" class="mail-primary" v-on:click="openCompose('reply')" >[[ t('reply') ]]</button>
                 <button type="button" class="mail-ghost" v-on:click="openCompose('reply_all')">[[ t('reply_all') ]]</button>
-                <button type="button" class="mail-ghost" v-on:click="openCompose('forward')">[[ t('forward') ]]</button>
+                <!-- <button type="button" class="mail-ghost" v-on:click="openCompose('forward')">[[ t('forward') ]]</button> -->
             </div>
         </div>
     </section>
