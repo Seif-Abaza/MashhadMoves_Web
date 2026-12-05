@@ -1,0 +1,385 @@
+@php
+    $portal = $portal ?? (request()->routeIs('admin.*') ? 'admin' : 'producer');
+    $mailUser = app(\App\Services\MailUserResolver::class)->resolve();
+    $mailAccount = $mailUser->type() === \App\Support\MailUser::TYPE_ADMIN
+        ? \App\Models\Admin::find($mailUser->id())
+        : \App\Models\Producer::find($mailUser->id());
+    $mailName = $mailAccount->full_name ?? $mailAccount->user_name ?? '';
+    $mailDir = app()->getLocale() === 'ar' ? 'rtl' : 'ltr';
+    $mailBase = url('/'.$portal.'/mail');
+@endphp
+
+<link href="{{ asset('assets/css/mail.css') }}" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/quill@2/dist/quill.snow.css" rel="stylesheet">
+
+<div id="mail-app"
+     data-portal="{{ $portal }}"
+     dir="{{ $mailDir }}"
+     class="mail-app"
+     aria-label="{{ __('label.internal_mail') }}">
+
+    <div class="mail-shell" :dir="state.dir">
+        <mail-sidebar></mail-sidebar>
+        <mail-thread-list></mail-thread-list>
+        <mail-thread-view></mail-thread-view>
+
+        <div class="mail-toast" v-if="state.toast" role="status" aria-live="polite">
+            [[ state.toast ]]
+        </div>
+    </div>
+
+    <mail-compose></mail-compose>
+    <mail-attachment-previewer></mail-attachment-previewer>
+</div>
+
+<script>
+    window.MailConfig = {
+        portal: @json($portal),
+        dir: @json($mailDir),
+        locale: @json(app()->getLocale()),
+        csrf: @json(csrf_token()),
+        sound: @json(asset('assets/sound/message.mp3'), JSON_UNESCAPED_SLASHES),
+        user: {
+            type: @json($mailUser->type()),
+            id: @json($mailUser->id()),
+            name: @json($mailName)
+        },
+        endpoints: {
+            page: @json(route($portal.'.mail.index'), JSON_UNESCAPED_SLASHES),
+            folders: @json(route($portal.'.mail.folders'), JSON_UNESCAPED_SLASHES),
+            threads: @json(route($portal.'.mail.threads'), JSON_UNESCAPED_SLASHES),
+            threadBase: @json($mailBase.'/threads', JSON_UNESCAPED_SLASHES),
+            zip: @json($mailBase.'/threads', JSON_UNESCAPED_SLASHES),
+            typing: @json($mailBase.'/threads', JSON_UNESCAPED_SLASHES),
+            compose: @json(route($portal.'.mail.compose'), JSON_UNESCAPED_SLASHES),
+            reply: @json($mailBase.'/threads', JSON_UNESCAPED_SLASHES),
+            drafts: @json(route($portal.'.mail.drafts.store'), JSON_UNESCAPED_SLASHES),
+            draftBase: @json($mailBase.'/drafts', JSON_UNESCAPED_SLASHES),
+            recipients: @json(route($portal.'.mail.recipients'), JSON_UNESCAPED_SLASHES),
+            bulk: @json(route($portal.'.mail.bulk'), JSON_UNESCAPED_SLASHES),
+            labels: @json(route($portal.'.mail.labels'), JSON_UNESCAPED_SLASHES),
+            labelBase: @json($mailBase.'/labels', JSON_UNESCAPED_SLASHES),
+            attachments: @json(route($portal.'.mail.attachments.store'), JSON_UNESCAPED_SLASHES),
+            settings: @json(route($portal.'.mail.settings'), JSON_UNESCAPED_SLASHES),
+            settingsUpdate: @json(route($portal.'.mail.settings.update'), JSON_UNESCAPED_SLASHES),
+            unread: @json(route($portal.'.mail.unreadCount'), JSON_UNESCAPED_SLASHES)
+        },
+        labels: {
+            internal_mail: @json(__('label.internal_mail')),
+            compose: @json(__('label.compose')),
+            inbox: @json(__('label.inbox')),
+            sent: @json(__('label.sent')),
+            drafts: @json(__('label.drafts')),
+            archive: @json(__('label.archive')),
+            spam: @json(__('label.spam')),
+            trash: @json(__('label.trash')),
+            starred: @json(__('label.starred')),
+            important: @json(__('label.important')),
+            snoozed: @json(__('label.snoozed')),
+            search: @json(__('label.search_mail_placeholder')),
+            empty_inbox: @json(__('label.empty_inbox')),
+            empty_search: @json(__('label.empty_search')),
+            download_all: @json(__('label.download_all')),
+            reply: @json(__('label.reply')),
+            reply_all: @json(__('label.reply_all')),
+            forward: @json(__('label.forward')),
+            to: @json(__('label.to')),
+            cc: @json(__('label.cc')),
+            bcc: @json(__('label.bcc')),
+            subject: @json(__('label.subject')),
+            priority_high: @json(__('label.priority_high')),
+            priority_normal: @json(__('label.priority_normal')),
+            priority_low: @json(__('label.priority_low')),
+            read_receipt: @json(__('label.read_receipt')),
+            mute: @json(__('label.mute')),
+            unmute: @json(__('label.unmute')),
+            seen_at: @json(__('label.seen_at'))
+        }
+    };
+
+    window.MailConfig.dir = window.MailConfig.dir || @json($mailDir);
+</script>
+
+<template id="tpl-mail-sidebar">
+    <aside class="mail-sidebar" aria-label="Mail folders">
+        <button type="button" class="mail-primary mail-compose-btn" v-on:click="openCompose('new')">
+            <i class="fa-solid fa-pen"></i><span>[[ t('compose') ]]</span>
+        </button>
+
+        <nav role="tree" aria-label="Mailbox folders" class="mail-folder-tree">
+            <button type="button" role="treeitem" class="mail-folder"
+                    v-for="folder in folderList" :key="folder.key"
+                    :aria-selected="state.filters.folder === folder.key"
+                    :class="{ 'is-active': state.filters.folder === folder.key }"
+                    v-on:click="selectFolder(folder.key)">
+                <i :class="folder.icon"></i>
+                <span class="mail-folder-name">[[ folder.label ]]</span>
+                <span class="mail-count" v-if="folder.count > 0">[[ folder.count ]]</span>
+            </button>
+        </nav>
+
+        <div class="mail-label-block" v-if="state.labels.length">
+            <p class="mail-sidebar-title">Labels</p>
+            <button type="button" class="mail-label-row" v-for="label in state.labels" :key="label.id"
+                    :class="{ 'is-active': state.filters.label_id === label.id }"
+                    v-on:click="selectLabel(label)">
+                <span class="mail-label-dot" :style="{ background: label.color }"></span>
+                <span>[[ label.name ]]</span>
+                <span class="mail-count" v-if="label.count > 0">[[ label.count ]]</span>
+            </button>
+        </div>
+
+        <div class="mail-sidebar-footer">
+            <button type="button" class="mail-ghost" v-on:click="toggleMute"
+                    :aria-pressed="state.settings.muted">
+                <i :class="state.settings.muted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high'"></i>
+                <span>[[ state.settings.muted ? t('unmute') : t('mute') ]]</span>
+            </button>
+        </div>
+    </aside>
+</template>
+
+<template id="tpl-mail-thread-list">
+    <section class="mail-list-pane" aria-label="Threads">
+        <div class="mail-list-toolbar">
+            <div class="mail-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="mail-search-input" class="mail-input"
+                       v-model="state.filters.q"
+                       v-on:input="onSearchInput"
+                       placeholder="[[ t('search') ]]"
+                       aria-label="Search mail">
+            </div>
+            <button type="button" class="mail-ghost mail-icon-btn" v-on:click="reloadThreads" aria-label="Refresh">
+                <i class="fa-solid fa-rotate"></i>
+            </button>
+        </div>
+
+        <div class="mail-bulkbar" v-if="state.selection.length">
+            <span>[[ state.selection.length ]] selected</span>
+            <button type="button" class="mail-ghost" v-on:click="bulk('mark_read')">Read</button>
+            <button type="button" class="mail-ghost" v-on:click="bulk('archive')">[[ t('archive') ]]</button>
+            <button type="button" class="mail-ghost" v-on:click="bulk('trash')">[[ t('trash') ]]</button>
+        </div>
+
+        <div class="mail-thread-list" role="list" aria-label="Conversations">
+            <div class="mail-skeleton" v-for="n in 6" :key="'skeleton-'+n" v-if="state.loading && !state.threads.length" role="listitem">
+                <span class="mail-skeleton-line w-40"></span>
+                <span class="mail-skeleton-line w-80"></span>
+                <span class="mail-skeleton-line w-60"></span>
+            </div>
+
+            <div class="mail-thread-row"
+                 role="listitem"
+                 tabindex="0"
+                 v-for="thread in state.threads"
+                 :key="thread.id"
+                 :class="{ 'is-active': state.activeThread && state.activeThread.id === thread.id, 'is-unread': thread.unread }"
+                 v-on:click="openThread(thread.id)"
+                 v-on:keydown.enter="openThread(thread.id)">
+                <label class="mail-check" v-on:click.stop>
+                    <input type="checkbox" :value="thread.id" :checked="state.selection.indexOf(thread.id) !== -1"
+                           v-on:change="toggleSelection(thread.id)" aria-label="Select conversation">
+                </label>
+                <div class="mail-thread-main">
+                    <div class="mail-thread-top">
+                        <strong>[[ thread.sender.name || 'Unknown' ]]</strong>
+                        <time>[[ formatDate(thread.last_message_at) ]]</time>
+                    </div>
+                    <p class="mail-thread-subject">[[ thread.subject || '(no subject)' ]]</p>
+                    <p class="mail-thread-snippet">[[ thread.snippet ]]</p>
+                    <div class="mail-thread-meta">
+                        <span class="mail-chip" v-if="thread.has_attachment"><i class="fa-solid fa-paperclip"></i> [[ thread.attachment_count ]]</span>
+                        <span class="mail-chip" v-if="thread.unread">Unread</span>
+                        <span class="mail-chip" v-if="thread.starred"><i class="fa-solid fa-star"></i></span>
+                        <span class="mail-chip" v-if="thread.important"><i class="fa-solid fa-bolt"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mail-empty" v-if="!state.loading && !state.threads.length">
+                <i class="fa-regular fa-envelope-open"></i>
+                <p>[[ state.filters.q ? t('empty_search') : t('empty_inbox') ]]</p>
+            </div>
+        </div>
+
+        <button type="button" class="mail-ghost mail-load-more" v-if="state.hasMore" v-on:click="loadMore">
+            Load more
+        </button>
+    </section>
+</template>
+
+<template id="tpl-mail-thread-view">
+    <section class="mail-thread-pane" aria-label="Conversation" v-if="state.activeThread">
+        <header class="mail-thread-header">
+            <div>
+                <h2>[[ state.activeThread.subject || '(no subject)' ]]</h2>
+                <p>[[ state.activeThread.message_count ]] messages</p>
+            </div>
+            <div class="mail-thread-actions">
+                <button type="button" class="mail-ghost mail-icon-btn" v-on:click="bulkForActive('star')" aria-label="[[ t('starred') ]]"><i class="fa-regular fa-star"></i></button>
+                <button type="button" class="mail-ghost mail-icon-btn" v-on:click="bulkForActive('important')" aria-label="[[ t('important') ]]"><i class="fa-solid fa-bolt"></i></button>
+                <button type="button" class="mail-ghost mail-icon-btn" v-on:click="bulkForActive('archive')" aria-label="[[ t('archive') ]]"><i class="fa-solid fa-box-archive"></i></button>
+                <button type="button" class="mail-ghost mail-icon-btn" v-on:click="bulkForActive('trash')" aria-label="[[ t('trash') ]]"><i class="fa-regular fa-trash-can"></i></button>
+                <button type="button" class="mail-primary" v-on:click="requestZip" :disabled="state.zip.polling">
+                    <i class="fa-solid fa-file-zipper"></i><span>[[ t('download_all') ]]</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="mail-messages">
+            <article class="mail-message" v-for="mail in state.mails" :key="mail.id">
+                <div class="mail-message-head">
+                    <div class="mail-avatar">[[ initials(mail.sender.name) ]]</div>
+                    <div>
+                        <strong>[[ mail.sender.name || 'Unknown' ]]</strong>
+                        <p class="mail-message-recipients">
+                            <span v-for="recipient in mail.recipients" :key="recipient.id" class="mail-chip">
+                                [[ recipient.kind ]]: [[ recipient.recipient_name ]]
+                            </span>
+                        </p>
+                    </div>
+                    <time class="mail-message-time">[[ formatDate(mail.created_at) ]]</time>
+                </div>
+                <div class="mail-message-body" v-html="mail.body_html"></div>
+                <div class="mail-attachment-strip" v-if="mail.attachments.length">
+                    <button type="button" class="mail-attachment" v-for="attachment in mail.attachments" :key="attachment.id"
+                            v-on:click="previewAttachment(attachment)">
+                        <i :class="attachmentIcon(attachment.mime)"></i>
+                        <span>[[ attachment.original_name ]]</span>
+                        <small>[[ formatSize(attachment.size) ]]</small>
+                        <a :href="attachment.download_url" v-on:click.stop download aria-label="Download">
+                            <i class="fa-solid fa-download"></i>
+                        </a>
+                    </button>
+                </div>
+                <p class="mail-seen" v-if="mail.read_receipt_requested && mail.recipients.some(function (r) { return r.read_at; })">
+                    [[ t('seen_at') ]]: [[ formatDate(mail.recipients.filter(function (r) { return r.read_at; })[0].read_at) ]]
+                </p>
+            </article>
+        </div>
+
+        <div class="mail-typing" v-if="state.typing.length" aria-live="polite">
+            <span class="mail-typing-dots"><i></i><i></i><i></i></span>
+            [[ state.typing.join(', ') ]] typing…
+        </div>
+
+        <div class="mail-reply-box">
+            <textarea class="mail-input mail-reply-input" v-model="state.replyBody"
+                      v-on:input="notifyTyping"
+                      placeholder="[[ t('reply') ]]…" aria-label="Reply"></textarea>
+            <div class="mail-reply-actions">
+                <button type="button" class="mail-primary" v-on:click="openCompose('reply')" :disabled="!state.replyBody.trim()">[[ t('reply') ]]</button>
+                <button type="button" class="mail-ghost" v-on:click="openCompose('reply_all')">[[ t('reply_all') ]]</button>
+                <button type="button" class="mail-ghost" v-on:click="openCompose('forward')">[[ t('forward') ]]</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="mail-thread-pane mail-thread-empty" v-else>
+        <div class="mail-empty">
+            <i class="fa-regular fa-paper-plane"></i>
+            <p>Select a conversation to read it.</p>
+        </div>
+    </section>
+</template>
+
+<template id="tpl-mail-compose">
+    <section class="mail-compose-window" v-show="state.compose.open" :class="{ 'is-minimized': state.compose.minimized }"
+             role="dialog" aria-modal="true" aria-label="[[ t('compose') ]]">
+        <header class="mail-compose-head">
+            <strong>[[ t('compose') ]]</strong>
+            <div>
+                <button type="button" class="mail-ghost mail-icon-btn" v-on:click="toggleComposeMinimize" aria-label="Minimize"><i class="fa-solid fa-minus"></i></button>
+                <button type="button" class="mail-ghost mail-icon-btn" v-on:click="closeCompose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </header>
+
+        <div class="mail-compose-body" v-show="!state.compose.minimized">
+            <div class="mail-field" v-for="field in ['to', 'cc', 'bcc']" :key="field">
+                <label v-if="field === 'to'">[[ t('to') ]]</label>
+                <label v-else-if="field === 'cc'">[[ t('cc') ]]</label>
+                <label v-else>[[ t('bcc') ]]</label>
+                <div class="mail-chip-input">
+                    <span class="mail-recipient-chip" v-for="(recipient, index) in state.compose[field]" :key="field+'-'+recipient.type+'-'+recipient.id">
+                        [[ recipient.name || recipient.type ]]
+                        <button type="button" v-on:click="removeRecipient(field, index)" aria-label="Remove">×</button>
+                    </span>
+                    <input type="text" class="mail-input mail-recipient-input"
+                           v-model="state.recipient[field].query"
+                           v-on:input="searchRecipients(field)"
+                           v-on:keydown.enter.prevent="pickFirstRecipient(field)"
+                           :placeholder="field === 'to' ? 'name or email' : ''">
+                    <ul class="mail-autocomplete" v-if="state.recipient[field].results.length">
+                        <li v-for="result in state.recipient[field].results" :key="result.type+'-'+result.id">
+                            <button type="button" v-on:click="addRecipient(field, result)">
+                                [[ result.name || result.email ]] <small>[[ result.type ]]</small>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mail-field">
+                <label>[[ t('subject') ]]</label>
+                <input type="text" class="mail-input" v-model="state.compose.subject" maxlength="255">
+            </div>
+
+            <div class="mail-compose-row">
+                <label class="mail-check-inline">
+                    <input type="checkbox" v-model="state.compose.readReceipt"> [[ t('read_receipt') ]]
+                </label>
+                <select class="mail-input mail-priority" v-model="state.compose.priority" aria-label="Priority">
+                    <option value="high">[[ t('priority_high') ]]</option>
+                    <option value="normal">[[ t('priority_normal') ]]</option>
+                    <option value="low">[[ t('priority_low') ]]</option>
+                </select>
+            </div>
+
+            <div id="compose-editor" class="mail-editor"></div>
+
+            <div class="mail-upload-list" v-if="state.compose.attachments.length">
+                <div class="mail-upload" v-for="(attachment, index) in state.compose.attachments" :key="attachment.id">
+                    <i :class="attachmentIcon(attachment.mime)"></i>
+                    <span>[[ attachment.original_name ]]</span>
+                    <progress v-if="attachment.progress < 100" :value="attachment.progress" max="100"></progress>
+                    <button type="button" v-on:click="removeAttachment(index)" aria-label="Remove attachment">×</button>
+                </div>
+            </div>
+
+            <input type="file" id="compose-file-input" name="files[]" multiple class="mail-file-input">
+
+            <footer class="mail-compose-foot">
+                <button type="button" class="mail-primary" v-on:click="sendMail" :disabled="state.sending">
+                    <i class="fa-solid fa-paper-plane"></i><span>Send</span>
+                </button>
+                <button type="button" class="mail-ghost" v-on:click="saveDraft(true)">[[ t('drafts') ]]</button>
+                <span class="mail-autosave" v-if="state.autosavedAt">Saved [[ state.autosavedAt ]]</span>
+            </footer>
+        </div>
+    </section>
+</template>
+
+<template id="tpl-mail-attachment-previewer">
+    <div class="mail-lightbox" v-if="state.lightbox" role="dialog" aria-modal="true" aria-label="Attachment preview" v-on:click.self="closePreview">
+        <div class="mail-lightbox-inner">
+            <header>
+                <strong>[[ state.lightbox.name ]]</strong>
+                <a :href="state.lightbox.url" download class="mail-ghost"><i class="fa-solid fa-download"></i></a>
+                <button type="button" class="mail-ghost" v-on:click="closePreview" aria-label="Close">×</button>
+            </header>
+            <img v-if="state.lightbox.kind === 'image'" :src="state.lightbox.url" :alt="state.lightbox.name">
+            <video v-else-if="state.lightbox.kind === 'video'" :src="state.lightbox.url" controls></video>
+            <audio v-else-if="state.lightbox.kind === 'audio'" :src="state.lightbox.url" controls></audio>
+            <iframe v-else-if="state.lightbox.kind === 'pdf'" :src="state.lightbox.url" title="PDF preview"></iframe>
+            <div v-else class="mail-empty">
+                <p>No inline preview for this file.</p>
+                <a :href="state.lightbox.url" download class="mail-primary">Download</a>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/quill@2/dist/quill.js"></script>
+<script src="{{ asset('assets/js/mail-app.js') }}"></script>

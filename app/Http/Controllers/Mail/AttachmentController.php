@@ -82,7 +82,14 @@ class AttachmentController extends Controller
 
         BuildThreadZip::dispatch($thread);
 
-        return response()->json(['status' => 200, 'token' => $token]);
+        return response()->json([
+            'status' => 200,
+            'token' => $token,
+            'status_url' => URL::signedRoute($this->portal().'.mail.threads.zipStatus', [
+                'thread' => $thread->id,
+                'token' => $token,
+            ]),
+        ]);
     }
 
     public function zipStatus(MailThread $thread, string $token): JsonResponse

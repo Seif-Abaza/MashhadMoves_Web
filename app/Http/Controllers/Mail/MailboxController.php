@@ -26,6 +26,7 @@ use App\Services\MailUserResolver;
 use App\Support\MailUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 
 class MailboxController extends Controller
 {
@@ -253,6 +254,9 @@ class MailboxController extends Controller
                     'original_name' => $attachment->original_name,
                     'mime' => $attachment->mime,
                     'size' => (int) $attachment->size,
+                    'download_url' => URL::signedRoute($this->portal().'.mail.attachment.download', [
+                        'attachment' => $attachment->id,
+                    ]),
                 ])->values(),
                 'state' => $state ? [
                     'folder' => $state->folder,
