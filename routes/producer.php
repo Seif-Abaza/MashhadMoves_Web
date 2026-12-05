@@ -14,6 +14,7 @@
 use App\Http\Controllers\Producer\WithdrawalController;
 use App\Http\Controllers\Producer\MessageController;
 use App\Http\Controllers\Mail\MailboxController;
+use App\Http\Controllers\Mail\AttachmentController;
 use App\Http\Controllers\Producer\ChangePasswordController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Producer\LoginController;
@@ -58,6 +59,19 @@ Route::group(['middleware' => 'installation'], function () {
         // Internal Mail
         Route::get('mail', [MailboxController::class, 'index'])->name('mail.index');
         Route::get('mail/folders', [MailboxController::class, 'folders'])->name('mail.folders');
+        // Attachments and thread zips sit before `mail/threads/{thread}` so the
+        // model binding cannot swallow the nested paths.
+        Route::post('mail/attachments', [AttachmentController::class, 'store'])->name('mail.attachments.store');
+        Route::get('mail/attachments/{attachment}/download', [AttachmentController::class, 'download'])
+            ->middleware('signed')
+            ->name('mail.attachment.download');
+        Route::post('mail/threads/{thread}/zip', [AttachmentController::class, 'requestZip'])->name('mail.threads.zip');
+        Route::get('mail/threads/{thread}/zip-status/{token}', [AttachmentController::class, 'zipStatus'])
+            ->middleware('signed')
+            ->name('mail.threads.zipStatus');
+        Route::get('mail/threads/{thread}/zip/{token}', [AttachmentController::class, 'downloadZip'])
+            ->middleware('signed')
+            ->name('mail.threads.zipDownload');
         Route::get('mail/threads', [MailboxController::class, 'threads'])->name('mail.threads');
         Route::get('mail/threads/{thread}', [MailboxController::class, 'thread'])->name('mail.thread');
         Route::post('mail/bulk', [MailboxController::class, 'bulk'])->name('mail.bulk');
