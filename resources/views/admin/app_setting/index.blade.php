@@ -1157,6 +1157,7 @@
                 <div class="card custom-border-card">
                     <div class="card-header"><i class="fa-solid fa-globe mr-1"></i>{{__('label.landing_page_settings')}}</div>
                     <form id="landing_setting" enctype="multipart/form-data">
+                        <input type="hidden" name="_token" value="{{ csrf_token() }}">
                         @php
                             $landingSections = [
                                 'landing_general_seo' => ['seo_title','seo_description','seo_keywords','og_title','og_description','theme_color','footer_copyright'],

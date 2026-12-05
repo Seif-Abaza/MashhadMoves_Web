@@ -51,6 +51,6 @@ class LandingPageSettingController extends Controller
             return;
         }
 
-        Storage::disk('public')->delete('landing_page/'.$value);
+        Storage::disk('public')->delete('landing_page/'.basename($value));
     }
 }

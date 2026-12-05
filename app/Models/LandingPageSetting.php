@@ -10,7 +10,7 @@ class LandingPageSetting extends Model
     use HasFactory;
 
     protected $table = 'landing_page_settings';
-    protected $guarded = [];
+    protected $fillable = ['key', 'value'];
 
     protected $casts = [
         'id' => 'integer',

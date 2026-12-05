@@ -250,7 +250,7 @@ function landing_media_url(string $key, ?string $defaultPath = null): string
     $value = landing_setting($key);
 
     if ($value !== null && trim((string) $value) !== '') {
-        return \Illuminate\Support\Facades\Storage::disk('public')->url('landing_page/'.$value);
+        return \Illuminate\Support\Facades\Storage::disk('public')->url('landing_page/'.basename((string) $value));
     }
 
     return $defaultPath ? asset($defaultPath) : '';

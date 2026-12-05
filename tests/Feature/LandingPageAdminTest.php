@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Admin;
+use App\Models\LandingPageSetting;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
@@ -25,7 +26,6 @@ final class LandingPageAdminTest extends TestCase
 
         $this->admin = Admin::create([
             'user_name' => 'admin',
-            'full_name' => 'Admin',
             'email' => 'admin@admin.com',
             'role_id' => 0,
             'status' => 1,
@@ -84,5 +84,23 @@ final class LandingPageAdminTest extends TestCase
         $this->postUpdate(['seo_title' => 'New'])->assertOk();
 
         $this->assertFalse(Cache::has('landing_page_settings'));
+    }
+
+    public function test_clearing_a_text_field_falls_back_to_default(): void
+    {
+        LandingPageSetting::create(['key' => 'seo_title', 'value' => 'Custom']);
+        landing_cache_forget();
+        $this->assertSame('Custom', landing_setting('seo_title'));
+
+        $this->postUpdate(['seo_title' => ''])->assertOk();
+
+        $this->assertSame('Mashhadd | مشهد', landing_setting('seo_title'));
+    }
+
+    public function test_update_rejects_javascript_url_in_store_link(): void
+    {
+        $this->postUpdate(['store_ios_url' => 'javascript:alert(1)'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('store_ios_url');
     }
 }
