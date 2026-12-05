@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeviceAnalyticsController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\MessageController;
+use App\Http\Controllers\Mail\MailboxController;
 use App\Http\Controllers\Admin\TypeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\AvatarController;
@@ -70,6 +71,19 @@ Route::group(['middleware' => 'installation'], function () {
         Route::post('message/{conversation}/reply', [MessageController::class, 'reply'])->name('message.reply');
         Route::post('message/{conversation}/read', [MessageController::class, 'markRead'])->name('message.markRead');
         Route::get('message/{conversation}/poll', [MessageController::class, 'poll'])->name('message.poll');
+        // Internal Mail
+        Route::get('mail', [MailboxController::class, 'index'])->name('mail.index');
+        Route::get('mail/folders', [MailboxController::class, 'folders'])->name('mail.folders');
+        Route::get('mail/threads', [MailboxController::class, 'threads'])->name('mail.threads');
+        Route::get('mail/threads/{thread}', [MailboxController::class, 'thread'])->name('mail.thread');
+        Route::post('mail/bulk', [MailboxController::class, 'bulk'])->name('mail.bulk');
+        Route::get('mail/labels', [MailboxController::class, 'labels'])->name('mail.labels');
+        Route::post('mail/labels', [MailboxController::class, 'storeLabel'])->name('mail.labels.store');
+        Route::put('mail/labels/{label}', [MailboxController::class, 'updateLabel'])->name('mail.labels.update');
+        Route::delete('mail/labels/{label}', [MailboxController::class, 'destroyLabel'])->name('mail.labels.destroy');
+        Route::get('mail/settings', [MailboxController::class, 'settings'])->name('mail.settings');
+        Route::post('mail/settings', [MailboxController::class, 'updateSettings'])->name('mail.settings.update');
+        Route::get('mail/unread-count', [MailboxController::class, 'unreadCount'])->name('mail.unreadCount');
         // Device identity & pairing analytics
         Route::get('device-analytics', [DeviceAnalyticsController::class, 'index'])->name('device.analytics.index');
         // Profile

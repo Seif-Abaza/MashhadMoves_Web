@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use App\Http\Middleware\EnsureProducerActive;
 use App\Models\Notification;
 use App\Models\Producer;
@@ -45,6 +46,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         Paginator::useBootstrap();
+
+        // Mail participants are stored as short type strings ('admin',
+        // 'producer', 'user'); map them so MorphTo relations resolve.
+        Relation::morphMap([
+            'admin' => \App\Models\Admin::class,
+            'producer' => \App\Models\Producer::class,
+            'user' => \App\Models\User::class,
+        ]);
 
         // Producer upload API middleware + named throttles. Registered here so
         // the shared Kernel (which carries unrelated local changes) stays put.

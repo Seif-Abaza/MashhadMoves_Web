@@ -13,6 +13,7 @@
 
 use App\Http\Controllers\Producer\WithdrawalController;
 use App\Http\Controllers\Producer\MessageController;
+use App\Http\Controllers\Mail\MailboxController;
 use App\Http\Controllers\Producer\ChangePasswordController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Producer\LoginController;
@@ -54,6 +55,19 @@ Route::group(['middleware' => 'installation'], function () {
         Route::get('message/attachment/{attachment}/download', [MessageController::class, 'download'])
             ->middleware('signed')
             ->name('message.attachment.download');
+        // Internal Mail
+        Route::get('mail', [MailboxController::class, 'index'])->name('mail.index');
+        Route::get('mail/folders', [MailboxController::class, 'folders'])->name('mail.folders');
+        Route::get('mail/threads', [MailboxController::class, 'threads'])->name('mail.threads');
+        Route::get('mail/threads/{thread}', [MailboxController::class, 'thread'])->name('mail.thread');
+        Route::post('mail/bulk', [MailboxController::class, 'bulk'])->name('mail.bulk');
+        Route::get('mail/labels', [MailboxController::class, 'labels'])->name('mail.labels');
+        Route::post('mail/labels', [MailboxController::class, 'storeLabel'])->name('mail.labels.store');
+        Route::put('mail/labels/{label}', [MailboxController::class, 'updateLabel'])->name('mail.labels.update');
+        Route::delete('mail/labels/{label}', [MailboxController::class, 'destroyLabel'])->name('mail.labels.destroy');
+        Route::get('mail/settings', [MailboxController::class, 'settings'])->name('mail.settings');
+        Route::post('mail/settings', [MailboxController::class, 'updateSettings'])->name('mail.settings.update');
+        Route::get('mail/unread-count', [MailboxController::class, 'unreadCount'])->name('mail.unreadCount');
         // Profile
         Route::resource('profile', ProfileController::class)->only(['index', 'store']);
         // Change Password
