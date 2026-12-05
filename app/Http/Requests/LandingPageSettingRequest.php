@@ -8,7 +8,7 @@ class LandingPageSettingRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return \Illuminate\Support\Facades\Auth::guard('admin')->check();
     }
 
     protected function prepareForValidation(): void

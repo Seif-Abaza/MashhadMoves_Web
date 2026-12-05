@@ -15,6 +15,5 @@ class LandingPageSetting extends Model
     protected $casts = [
         'id' => 'integer',
         'key' => 'string',
-        'value' => 'string',
     ];
 }

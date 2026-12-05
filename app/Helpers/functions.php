@@ -235,14 +235,22 @@ function landing_setting(string $key, $default = null)
     $settings = landing_settings_all();
 
     if (isset($settings[$key]) && $settings[$key] !== null && trim((string) $settings[$key]) !== '') {
-        return $settings[$key];
-    }
-
-    if ($default !== null) {
+        $value = $settings[$key];
+    } elseif ($default !== null) {
         return $default;
+    } else {
+        $value = config("landing_page.defaults.{$key}");
     }
 
-    return config("landing_page.defaults.{$key}");
+    // Hardening: store links must be http(s) only — never javascript:/data:.
+    if (is_string($value) && str_starts_with($key, 'store_') && str_ends_with($key, '_url')) {
+        if (filter_var($value, FILTER_VALIDATE_URL) === false
+            || (! str_starts_with(strtolower($value), 'http://') && ! str_starts_with(strtolower($value), 'https://'))) {
+            return config("landing_page.defaults.{$key}");
+        }
+    }
+
+    return $value;
 }
 
 function landing_media_url(string $key, ?string $defaultPath = null): string
@@ -253,6 +261,7 @@ function landing_media_url(string $key, ?string $defaultPath = null): string
         return \Illuminate\Support\Facades\Storage::disk('public')->url('landing_page/'.basename((string) $value));
     }
 
+    // No value and no default asset: empty string (callers guard with @if).
     return $defaultPath ? asset($defaultPath) : '';
 }
 

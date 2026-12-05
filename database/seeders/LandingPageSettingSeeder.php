@@ -15,5 +15,7 @@ class LandingPageSettingSeeder extends Seeder
                 ['value' => $value],
             );
         }
+
+        landing_cache_forget();
     }
 }
