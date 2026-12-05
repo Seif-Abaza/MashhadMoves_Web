@@ -72,7 +72,7 @@ class ProducerApiAuthTest extends TestCase
         $record = PersonalAccessToken::findToken($response->json('token'));
         $this->assertNotNull($record, 'The returned token must be a stored Sanctum token.');
         $this->assertSame($producer->id, (int) $record->tokenable_id);
-        $this->assertSame(Producer::class, $record->tokenable_type);
+        $this->assertSame($producer->getMorphClass(), $record->tokenable_type);
         $this->assertSame(['producer:upload'], $record->abilities);
         $this->assertNotNull($record->expires_at);
         $this->assertTrue($record->expires_at->isFuture());

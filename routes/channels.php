@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Admin;
-use App\Models\Conversation;
 use App\Models\Mail;
 use App\Models\Producer;
 use Illuminate\Support\Facades\Broadcast;
@@ -21,22 +20,6 @@ use Illuminate\Support\Facades\Broadcast;
 Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
     return (int) $user->id === (int) $id;
 });
-
-Broadcast::channel('conversation.{id}', function ($user, $id) {
-    if ($user instanceof Admin) {
-        return ['id' => $user->id, 'name' => $user->user_name];
-    }
-
-    if ($user instanceof Producer) {
-        $conversation = Conversation::find((int) $id);
-
-        if ($conversation && (int) $conversation->producer_id === (int) $user->id) {
-            return ['id' => $user->id, 'name' => $user->full_name];
-        }
-    }
-
-    return false;
-}, ['guards' => ['admin', 'producer']]);
 
 // Internal Mail: one private channel per participant, keyed by type and id.
 Broadcast::channel('mail.{type}.{id}', function ($user, $type, $id) {

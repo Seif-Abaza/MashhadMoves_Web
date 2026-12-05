@@ -32,7 +32,6 @@
     <link href="{{ asset('assets/css/toastr.min.css') }}" rel="stylesheet" type="text/css">
     <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/themes.css') }}" rel="stylesheet">
-    <link href="{{ asset('assets/plugins/chatty/chat-style.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/plugins/fileinput/fileinput.css') }}" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" />
@@ -244,8 +243,6 @@
     </script>
 
     <script src="{{ asset('assets/js/theme-manager.js') }}"></script>
-    <script src="{{ asset('assets/js/velocity-shim.js') }}"></script>
-    <script src="{{ asset('assets/plugins/chatty/chatModule.js') }}"></script>
     <script src="{{ asset('assets/plugins/fileinput/fileinput.min.js') }}"></script>
     <!-- Laravel Echo + Pusher (Reverb-compatible) for real-time messaging -->
     <script src="https://cdn.jsdelivr.net/npm/pusher-js@8"></script>
@@ -261,7 +258,6 @@
             enabledTransports: ['ws', 'wss'],
         });
     </script>
-    <script src="{{ asset('assets/js/messaging.js') }}"></script>
     @yield('pagescript')
 </body>
 

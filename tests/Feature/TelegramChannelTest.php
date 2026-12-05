@@ -2,14 +2,14 @@
 
 namespace Tests\Feature;
 
-use App\Jobs\SendProducerTelegramAlert;
-use App\Models\Conversation;
-use App\Models\Message;
+use App\Jobs\SendProducerMailTelegramAlert;
+use App\Models\Mail;
+use App\Models\MailThread;
+use App\Models\Producer;
 use App\Services\Telegram\Contracts\TelegramDriver;
 use App\Services\Telegram\Exceptions\TelegramException;
 use App\Services\Telegram\TelegramChannel;
 use App\Services\Telegram\TelegramManager;
-use App\Services\Telegram\TelegramSettingService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\Crypt;
@@ -145,22 +145,32 @@ final class TelegramChannelTest extends TestCase
         DB::table('tbl_general_setting')->updateOrInsert(['key' => 'telegram_bot_token'], ['value' => 'raw-token']);
         DB::table('tbl_general_setting')->updateOrInsert(['key' => 'telegram_token_encrypted'], ['value' => '0']);
 
-        $conversation = Conversation::create(['admin_id' => 1, 'producer_id' => 1, 'status' => 1]);
-        $message = Message::create([
-            'conversation_id' => $conversation->id,
-            'sender_type' => 'admin',
-            'sender_id' => 1,
-            'body' => 'Please review the delivery.',
+        $thread = MailThread::create([
+            'subject' => 'Delivery review',
+            'created_by_type' => 'admin',
+            'created_by_id' => 1,
+            'last_message_at' => now(),
+            'message_count' => 1,
         ]);
 
-        (new SendProducerTelegramAlert($conversation, $message))
-            ->handle($manager, app(TelegramSettingService::class));
+        $mail = Mail::create([
+            'thread_id' => $thread->id,
+            'sender_type' => 'admin',
+            'sender_id' => 1,
+            'subject' => 'Delivery review',
+            'body_html' => '<p>Please review the delivery.</p>',
+            'body_text' => 'Please review the delivery.',
+            'priority' => 'normal',
+            'status' => 'sent',
+        ]);
+
+        (new SendProducerMailTelegramAlert($mail, Producer::findOrFail(1)))->handle();
 
         $this->assertCount(1, $calls);
         $this->assertSame('1743894073', $calls[0]['chat_id']);
         $this->assertStringNotContainsString('raw-token', $calls[0]['text']);
         $this->assertStringNotContainsString('1743894073', $calls[0]['text']);
-        $this->assertStringContainsString('Owner Name', $calls[0]['text']);
+        $this->assertStringContainsString('Please review the delivery.', $calls[0]['text']);
         $this->assertStringContainsString('Attachments: No', $calls[0]['text']);
     }
 }

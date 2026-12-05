@@ -16,7 +16,6 @@ use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeviceAnalyticsController;
 use App\Http\Controllers\Admin\ProfileController;
-use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Mail\MailboxController;
 use App\Http\Controllers\Mail\AttachmentController;
 use App\Http\Controllers\Mail\RealtimeController;
@@ -67,12 +66,6 @@ Route::group(['middleware' => 'installation'], function () {
 
         // Dashboard
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
-        // Messages & Ticketing
-        Route::get('message/unread-count', [MessageController::class, 'unreadCount'])->name('message.unreadCount');
-        Route::resource('message', MessageController::class)->only(['index', 'create', 'store', 'show'])->parameters(['message' => 'conversation']);
-        Route::post('message/{conversation}/reply', [MessageController::class, 'reply'])->name('message.reply');
-        Route::post('message/{conversation}/read', [MessageController::class, 'markRead'])->name('message.markRead');
-        Route::get('message/{conversation}/poll', [MessageController::class, 'poll'])->name('message.poll');
         // Internal Mail
         Route::get('mail', [MailboxController::class, 'index'])->name('mail.index');
         Route::get('mail/folders', [MailboxController::class, 'folders'])->name('mail.folders');
@@ -265,9 +258,6 @@ Route::group(['middleware' => 'installation'], function () {
 
         Route::group(['middleware' => 'checkadmin'], function () {
 
-            Route::get('message/attachment/{attachment}/download', [MessageController::class, 'download'])
-                ->middleware('signed')
-                ->name('message.attachment.download');
             // Type
             Route::resource('type', TypeController::class)->only(['destroy']);
             // Category

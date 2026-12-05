@@ -27,7 +27,6 @@ return [
 
     'modules' => [
         'dashboard'                 => ['can_view'],
-        'messages'                  => ['can_view', 'can_create', 'can_edit'],
         'mails'                     => ['can_view', 'can_create', 'can_edit'],
         'type'                      => ['can_view', 'can_create', 'can_edit', 'can_delete', 'can_status', 'can_sort'],
         'category'                  => ['can_view', 'can_create', 'can_edit', 'can_delete', 'can_status', 'can_sort'],
@@ -100,7 +99,6 @@ return [
         'admin.reviews'                     => 'review',
         'admin.review'                      => 'review',
         'admin.notification'                => 'notification',
-        'admin.message'                     => 'messages',
         'admin.mail'                        => 'mails',
         'admin.ppv'                         => 'ppv',
         'admin.role'                        => 'role',

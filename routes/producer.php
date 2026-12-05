@@ -12,7 +12,6 @@
 */
 
 use App\Http\Controllers\Producer\WithdrawalController;
-use App\Http\Controllers\Producer\MessageController;
 use App\Http\Controllers\Mail\MailboxController;
 use App\Http\Controllers\Mail\AttachmentController;
 use App\Http\Controllers\Mail\RealtimeController;
@@ -46,17 +45,6 @@ Route::group(['middleware' => 'installation'], function () {
         Route::get('notification', [NotificationController::class, 'index'])->name('notification.index');
         Route::post('notification/read/{id}', [NotificationController::class, 'read'])->name('notification.read');
         Route::post('notification/read-all', [NotificationController::class, 'readAll'])->name('notification.read-all');
-        // Messages
-        Route::get('message', [MessageController::class, 'index'])->name('message.index');
-        Route::get('message/unread-count', [MessageController::class, 'unreadCount'])->name('message.unreadCount');
-        Route::get('message/create', [MessageController::class, 'create'])->name('message.create');
-        Route::get('message/{conversation}/poll', [MessageController::class, 'poll'])->name('message.poll');
-        Route::get('message/{conversation}', [MessageController::class, 'show'])->name('message.show');
-        Route::post('message', [MessageController::class, 'store'])->name('message.store');
-        Route::post('message/{conversation}/read', [MessageController::class, 'markRead'])->name('message.markRead');
-        Route::get('message/attachment/{attachment}/download', [MessageController::class, 'download'])
-            ->middleware('signed')
-            ->name('message.attachment.download');
         // Internal Mail
         Route::get('mail', [MailboxController::class, 'index'])->name('mail.index');
         Route::get('mail/folders', [MailboxController::class, 'folders'])->name('mail.folders');
