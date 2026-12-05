@@ -11,6 +11,17 @@
     </div>
  
     <ul class="side-menu mt-3">
+        @php
+            $mailUnreadCount = 0;
+            try {
+                if (auth()->guard('producer')->check()) {
+                    $mailUnreadCount = app(\App\Services\MailFolderService::class)
+                        ->counts(app(\App\Services\MailUserResolver::class)->resolve())['unread'] ?? 0;
+                }
+            } catch (\Throwable $exception) {
+                $mailUnreadCount = 0;
+            }
+        @endphp
         <li class="side_line {{ request()->routeIs('producer.dashboard') ? 'active' : '' }}">
             <a href="{{ route('producer.dashboard')}}">
                 <i class="fa-solid fa-house fa-xl menu-icon"></i>
@@ -18,13 +29,11 @@
             </a>
         </li>
 
-        <li class="side_line {{ request()->routeIs('producer.notification*') ? 'active' : '' }} {{ request()->routeIs('producer.message*') ? 'active' : '' }}">
-            <a href="{{ route('producer.message.index') }}">
+        <li class="side_line {{ request()->routeIs('producer.mail*') ? 'active' : '' }}">
+            <a href="{{ route('producer.mail.index') }}">
                 <i class="fa-solid fa-envelope fa-xl menu-icon"></i>
-                <span>{{ __('label.inbox') }}</span>
-                @if(($producerUnreadMessages ?? 0) > 0)
-                    <span class="badge badge-warning text-dark ml-2" style="font-size:12px;">{{ $producerUnreadMessages }}</span>
-                @endif
+                <span>{{ __('label.internal_mail') }}</span>
+                <span class="badge badge-warning text-dark ml-2" data-message-unread style="font-size:12px;">{{ $mailUnreadCount > 0 ? $mailUnreadCount : '' }}</span>
             </a>
         </li>
 

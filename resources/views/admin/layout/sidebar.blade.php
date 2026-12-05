@@ -187,12 +187,18 @@
 
         <p class="partition"><span>{{__('label.engagement')}}</span></p>
 
-        <li class="dropdown {{ request()->routeIs('admin.notification.*') ? 'active' : '' }}{{ request()->routeIs('admin.reviews*') ? 'active' : '' }}{{ request()->routeIs('admin.refer-earn*') ? 'active' : '' }}">
+        <li class="dropdown {{ request()->routeIs('admin.notification.*') ? 'active' : '' }}{{ request()->routeIs('admin.reviews*') ? 'active' : '' }}{{ request()->routeIs('admin.refer-earn*') ? 'active' : '' }}{{ request()->routeIs('admin.mail*') ? 'active' : '' }}">
             <a href="javascript:void(0);" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 <i class="fa-solid fa-star fa-xl menu-icon"></i>
                 <span>{{__('label.user_engagement')}}</span>
             </a>
-            <ul class="dropdown-menu side-submenu {{ request()->routeIs('admin.notification.*') ? 'show' : '' }}{{ request()->routeIs('admin.reviews*') ? 'show' : '' }}{{ request()->routeIs('admin.refer-earn*') ? 'show' : '' }}">
+            <ul class="dropdown-menu side-submenu {{ request()->routeIs('admin.notification.*') ? 'show' : '' }}{{ request()->routeIs('admin.reviews*') ? 'show' : '' }}{{ request()->routeIs('admin.refer-earn*') ? 'show' : '' }}{{ request()->routeIs('admin.mail*') ? 'show' : '' }}">
+                <li class="side_line {{ request()->routeIs('admin.mail*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.mail.index') }}" class="dropdown-item">
+                        <i class="fa-solid fa-envelope fa-xl submenu-icon"></i>
+                        <span>{{__('label.internal_mail')}}</span>
+                    </a>
+                </li>
                 <li class="side_line {{ request()->routeIs('admin.notification.*') ? 'active' : '' }}">
                     <a href="{{ route('admin.notification.index') }}" class="dropdown-item">
                         <i class="fa-solid fa-bell fa-xl submenu-icon"></i>
@@ -213,23 +219,6 @@
                     <a href="{{ route('admin.refer-earn.index') }}" class="dropdown-item">
                         <i class="fa-solid fa-gift fa-xl submenu-icon"></i>
                         <span>{{__('label.refer_earn')}}</span>
-                    </a>
-                </li>
-            </ul>
-        </li>
-
-        <p class="partition"><span>{{__('label.messages_and_ticketing')}}</span></p>
-
-        <li class="dropdown {{ request()->routeIs('admin.message*') ? 'active' : '' }}">
-            <a href="javascript:void(0);" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <i class="fa-solid fa-envelope fa-xl menu-icon"></i>
-                <span>{{__('label.messages_and_ticketing')}}</span>
-            </a>
-            <ul class="dropdown-menu side-submenu {{ request()->routeIs('admin.message*') ? 'show' : '' }}">
-                <li class="side_line {{ request()->routeIs('admin.message.index') ? 'active' : '' }}">
-                    <a href="{{ route('admin.message.index') }}" class="dropdown-item">
-                        <i class="fa-solid fa-inbox fa-xl submenu-icon"></i>
-                        <span>{{__('label.module_messages')}}</span>
                     </a>
                 </li>
             </ul>
