@@ -1124,4 +1124,5 @@ return [
     'new_mail' => 'New mail',
     'you_have_new_mail' => 'You have a new message',
     'recipients' => 'Recipients',
+    'producer_portal' => 'Producer Portal',
 ];

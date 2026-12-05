@@ -12,7 +12,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Install\InstallController;
 
-Route::get('/', [InstallController::class, 'step0'])->name('step0');
+Route::get('/install', [InstallController::class, 'step0'])->name('step0');
 
 Route::get('step1', [InstallController::class, 'step1'])->name('step1');
 

@@ -17,6 +17,11 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
+// Public landing page (front door for all visitors).
+Route::get('/', function () {
+    return view('landing_page.landing');
+})->name('landing');
+
 // Artisan
 Route::get('clearcache', function () {
 
