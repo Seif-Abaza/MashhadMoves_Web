@@ -24,7 +24,7 @@ def login(email: str, password: str) -> Session:
         server_url = f"{api_base_url()}{API_PATHS['login']}"
         r = requests.post(
             server_url,
-            json={"email": email, "password": password},
+            json={"email": email, "password": password,"from": "studio"},
             headers={"Accept": "application/json"},
             timeout=15,
             verify=ca_bundle(),

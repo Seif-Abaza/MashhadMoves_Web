@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_locales/flutter_locales.dart';
 import 'package:provider/provider.dart';
+import 'package:video_player/video_player.dart';
 
 import '../pages/bottombar.dart';
 import '../pages/intro.dart';
@@ -16,7 +18,9 @@ import '../webpages/webhome.dart';
 import '../utils/color.dart';
 import '../utils/constant.dart';
 import '../utils/utils.dart';
-import '../widget/myimage.dart';
+import '../core/utils/intro_video.dart';
+import '../core/utils/responsive.dart';
+import '../core/widgets/golden_m_logo.dart';
 import '../widget/mytext.dart';
 import '../utils/sharedpre.dart';
 
@@ -40,6 +44,14 @@ class _SplashState extends State<Splash> with TickerProviderStateMixin {
   late ConnectivityProvider _conn;
   late HomeProvider _home;
   final SharedPre _prefs = SharedPre();
+
+  // ── Responsive intro video ────────────────────────────────────────────
+  VideoPlayerController? _introVideo;
+  bool _introVideoReady = false;
+  bool _introVideoEnded = false;
+  bool _videoUnavailable = false;
+  bool _minSplashElapsed = false;
+  bool _reduceMotion = false;
 
   // ── Background (starts at 0ms) ─────────────────────────────────────────
   late AnimationController _bgCtrl; // 600ms one-shot
@@ -120,12 +132,129 @@ class _SplashState extends State<Splash> with TickerProviderStateMixin {
     _conn = Provider.of<ConnectivityProvider>(context, listen: false);
 
     _createControllers();
-    _startSequence();
+    // The logo fallback only starts if the video fails, so the first frame is
+    // just the poster. The 3.5s gate stays independent of the animations.
+    _at(3500, _onMinSplashElapsed);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _readLogoGeometry();
       _fetchData();
+      _initIntroVideo();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Decode the poster before the first frame so the splash opens on the
+    // video artwork, never a blank black screen.
+    precacheImage(
+      AssetImage(
+        IntroVideo.posterFor(Responsive.profileOf(context), isWeb: kIsWeb),
+      ),
+      context,
+    );
+  }
+
+  Future<void> _initIntroVideo() async {
+    // Respect reduced-motion: keep the video's still poster, but do not play.
+    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+      _reduceMotion = true;
+      _videoUnavailable = true;
+      return;
+    }
+
+    // Do NOT wait for Constant.deviceInfoReady here: that also does device-id
+    // work and can take several seconds on a cold start, which used to let the
+    // fallback gate navigate before the clip ever initialized. The profile is
+    // only used to pick portrait vs landscape, and the wide clip is the safe
+    // fallback for every large/TV layout anyway.
+    final String asset = IntroVideo.assetFor(
+      Responsive.profileOf(context),
+      isWeb: kIsWeb,
+    );
+    printLog('IntroVideo: initializing $asset');
+    final VideoPlayerController controller = VideoPlayerController.asset(asset);
+    try {
+      await controller.initialize().timeout(const Duration(seconds: 6));
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      // The intro IS the splash: play it once, then continue. Browsers block
+      // autoplay with sound, so only native platforms get the soundtrack.
+      await controller.setLooping(false);
+      await controller.setVolume(0);
+      controller.addListener(_onIntroVideoValue);
+      await controller.play();
+      if (!mounted) {
+        controller.removeListener(_onIntroVideoValue);
+        await controller.dispose();
+        return;
+      }
+      printLog(
+        'IntroVideo: ready ${controller.value.size} '
+        '${controller.value.duration}',
+      );
+      setState(() {
+        _introVideo = controller;
+        _introVideoReady = true;
+      });
+      // Safety net: never let a stalled decoder hold the splash forever.
+      _at(controller.value.duration.inMilliseconds + 1500, _markSplashFinished);
+    } on Object catch (e) {
+      printLog('IntroVideo: failed $e');
+      controller.removeListener(_onIntroVideoValue);
+      await controller.dispose();
+      _videoUnavailable = true;
+      if (!mounted) return;
+      if (_minSplashElapsed) {
+        // Init took too long; release the splash immediately.
+        _markSplashFinished();
+      } else {
+        // Last-resort branded fallback for devices that cannot decode video.
+        _startSequence();
+        setState(() {});
+      }
+    }
+  }
+
+  void _onIntroVideoValue() {
+    final VideoPlayerValue? value = _introVideo?.value;
+    if (value == null) return;
+    if (value.hasError) {
+      _videoUnavailable = true;
+      _markSplashFinished();
+      return;
+    }
+    if (value.isCompleted && !_introVideoEnded) {
+      _introVideoEnded = true;
+      _markSplashFinished();
+    }
+  }
+
+  // Navigation is released by the video's completion when it is playing.
+  // The 3.5s gate is only a fallback for reduced-motion/init failure.
+  void _onMinSplashElapsed() {
+    _minSplashElapsed = true;
+    printLog(
+      'IntroVideo: gate ready=$_introVideoReady '
+      'unavailable=$_videoUnavailable',
+    );
+    if (_introVideoReady) return;
+    if (_videoUnavailable) {
+      _markSplashFinished();
+      return;
+    }
+    // Initialization is still in flight. Its own 6s timeout releases the
+    // fallback, so the intro is never cut off the moment it starts.
+  }
+
+  void _markSplashFinished() {
+    if (_animDone || !mounted) return;
+    printLog('IntroVideo: splash finished (videoReady=$_introVideoReady)');
+    _animDone = true;
+    _tryNavigate();
   }
 
   // Reads logo rect without setState — AnimatedBuilder picks it up on next tick
@@ -357,13 +486,6 @@ class _SplashState extends State<Splash> with TickerProviderStateMixin {
 
     // 2 000 ms — stripe + dots + bar
     _at(2000, _lateCtrl.forward);
-
-    // 3 500 ms — minimum splash duration, mark animation complete
-    // This guarantees ALL animations finish before navigation fires
-    _at(3500, () {
-      _animDone = true;
-      _tryNavigate();
-    });
   }
 
   void _at(int ms, VoidCallback fn) {
@@ -432,6 +554,8 @@ class _SplashState extends State<Splash> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _introVideo?.dispose();
+    _introVideo = null;
     _bgCtrl.dispose();
     _orbitCtrl.dispose();
     _pulse1.dispose();
@@ -464,6 +588,38 @@ class _SplashState extends State<Splash> with TickerProviderStateMixin {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     final size = MediaQuery.of(context).size;
 
+    // The intro video IS the splash — no logo/text overlay at any point.
+    final DeviceProfile profile = Responsive.profileOf(context);
+    final bool portraitClip =
+        IntroVideo.assetFor(profile, isWeb: kIsWeb) == IntroVideo.mobileAsset;
+    final BoxFit fit = _introVideoFit(portraitClip: portraitClip);
+    final String poster = IntroVideo.posterFor(profile, isWeb: kIsWeb);
+    final VideoPlayerController? video = _introVideo;
+    if (_introVideoReady && video != null) {
+      return Scaffold(
+        backgroundColor: appBgColor,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            // The clip's own first frame sits under the player, so the
+            // 250ms fade-in has no black flash.
+            _buildIntroPoster(poster, fit),
+            _buildIntroVideoSplash(video, fit),
+          ],
+        ),
+      );
+    }
+
+    // Initializing: show the clip's first frame immediately. Reduced-motion
+    // users keep this still poster and navigate on the 3.5s gate.
+    if (!_videoUnavailable || _reduceMotion) {
+      return Scaffold(
+        backgroundColor: appBgColor,
+        body: _buildIntroPoster(poster, fit),
+      );
+    }
+
+    // Video could not play: last-resort branded animation.
     return Scaffold(
       backgroundColor: appBgColor,
       body: AnimatedBuilder(
@@ -524,7 +680,7 @@ class _SplashState extends State<Splash> with TickerProviderStateMixin {
                 child: Opacity(
                   opacity: _lateFade.value.clamp(0, 1),
                   child: MyText(
-                    text: 'v1.0.0',
+                    text: Constant.appVersion,
                     color: titleTextColor.withValues(alpha: .16),
                     fontsizeNormal: 10,
                     fontsizeWeb: 11,
@@ -541,6 +697,47 @@ class _SplashState extends State<Splash> with TickerProviderStateMixin {
             ],
           );
         },
+      ),
+    );
+  }
+
+  /// Full-bleed when the clip and screen orientations match; otherwise
+  /// letterbox so a wide intro is never cropped to shreds on a portrait
+  /// tablet (and vice versa).
+  BoxFit _introVideoFit({required bool portraitClip}) {
+    final Size screen = MediaQuery.sizeOf(context);
+    final bool screenPortrait = screen.height >= screen.width;
+    return screenPortrait == portraitClip ? BoxFit.cover : BoxFit.contain;
+  }
+
+  // ── Intro poster — video's first frame ─────────────────────────────────
+  Widget _buildIntroPoster(String asset, BoxFit fit) => Image.asset(
+    asset,
+    fit: fit,
+    alignment: Alignment.center,
+    gaplessPlayback: true,
+    errorBuilder: (_, _, _) => const ColoredBox(color: appBgColor),
+  );
+
+  // ── Intro video — the only content on screen ───────────────────────────
+  Widget _buildIntroVideoSplash(VideoPlayerController controller, BoxFit fit) {
+    final Size videoSize = controller.value.size;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+      builder: (_, opacity, child) => Opacity(opacity: opacity, child: child),
+      child: SizedBox.expand(
+        child: FittedBox(
+          fit: fit,
+          alignment: Alignment.center,
+          clipBehavior: Clip.hardEdge,
+          child: SizedBox(
+            width: videoSize.width,
+            height: videoSize.height,
+            child: VideoPlayer(controller),
+          ),
+        ),
       ),
     );
   }
@@ -685,13 +882,7 @@ class _SplashState extends State<Splash> with TickerProviderStateMixin {
             child: SizedBox(
               key: _logoKey,
               width: logoW,
-              child: MyImage(
-                imagePath: (kIsWeb || Constant.isTV)
-                    ? 'appicon.png'
-                    : 'appicon.png',
-                width: logoW,
-                fit: BoxFit.contain,
-              ),
+              child: GoldenMLogo(size: logoW, glow: true),
             ),
           ),
         ),
@@ -794,7 +985,7 @@ class _SplashState extends State<Splash> with TickerProviderStateMixin {
         FadeTransition(
           opacity: _subOpacity,
           child: MyText(
-            text: 'Unlimited Entertainment Awaits',
+            text: Locales.string(context, 'unlimited_entertainment_awaits'),
             color: titleTextColor.withValues(alpha: .36),
             fontsizeNormal: 11,
             fontsizeWeb: 12,
@@ -821,8 +1012,16 @@ class _SplashState extends State<Splash> with TickerProviderStateMixin {
     final fs = size.width * .062;
     return Column(
       children: [
-        _tagLine('Stream ', 'Everything.', fs),
-        _tagLine('Miss ', 'Nothing.', fs),
+        _tagLine(
+          Locales.string(context, 'tagline_stream_plain'),
+          Locales.string(context, 'tagline_stream_grad'),
+          fs,
+        ),
+        _tagLine(
+          Locales.string(context, 'tagline_miss_plain'),
+          Locales.string(context, 'tagline_miss_grad'),
+          fs,
+        ),
       ],
     );
   }

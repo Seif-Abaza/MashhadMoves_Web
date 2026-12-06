@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_locales/flutter_locales.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_gradients.dart';
@@ -58,8 +59,8 @@ class TvDetailsScreen extends StatelessWidget {
                               color: AppColors.primaryGold,
                               size: TvTokens.px(context, 32)),
                           SizedBox(width: TvTokens.px(context, 8)),
-                          Text(
-                            'BACK',
+                          LocaleText(
+                            'back',
                             style: TextStyle(
                               color: AppColors.primaryGold,
                               fontSize: TvTokens.px(context, TvTokens.bodySize),
@@ -87,8 +88,9 @@ class TvDetailsScreen extends StatelessWidget {
                     Row(
                       children: <Widget>[
                         if (media.isPremium)
-                          _chip(context, 'PREMIUM'),
-                        if (media.isRent) _chip(context, 'RENT'),
+                          _chip(context, Locales.string(context, 'premium_access')),
+                        if (media.isRent)
+                          _chip(context, Locales.string(context, 'rent')),
                         if (media.isHls) _chip(context, 'HLS'),
                       ],
                     ),
@@ -127,8 +129,8 @@ class TvDetailsScreen extends StatelessWidget {
                                 color: AppColors.onGold,
                                 size: TvTokens.px(context, 34)),
                             SizedBox(width: TvTokens.px(context, 8)),
-                            Text(
-                              'PLAY',
+                            LocaleText(
+                              'play',
                               style: TextStyle(
                                 color: AppColors.onGold,
                                 fontSize: TvTokens.px(context, TvTokens.bodySize),

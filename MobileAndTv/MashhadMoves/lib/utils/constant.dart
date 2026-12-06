@@ -1,3 +1,6 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_locales/flutter_locales.dart';
+
 import '../model/qualitymodel.dart';
 import '../model/subtitlemodel.dart';
 
@@ -16,6 +19,11 @@ class Constant {
       "com.abazagroup.mashhadmoves"; // This is used for PIP channel
   static String appleAppId = ""; // This is used for Appstore iOS App redirect
   static String appVersion = "1.0.0";
+  static String createBy = "SphinXsoft LTD";
+
+  static String localizedCreatedBy([BuildContext? context]) => context == null
+      ? createBy
+      : Locales.string(context, 'created_by').replaceAll('{0}', createBy);
 
   /* DeepLink */
   static String deeplinkDomain = Uri.parse(baseUrl).host;
@@ -55,6 +63,22 @@ class Constant {
       "Let me recommend you this application\n\n$iosAppUrl";
   static String androidAppUrl = "";
   static String iosAppUrl = "";
+
+  static String localizedAndroidAppShareUrlDesc([BuildContext? context]) =>
+      context == null
+          ? androidAppShareUrlDesc
+          : Locales.string(
+              context,
+              'app_share_description',
+            ).replaceAll('{0}', androidAppUrl);
+
+  static String localizedIosAppShareUrlDesc([BuildContext? context]) =>
+      context == null
+          ? iosAppShareUrlDesc
+          : Locales.string(
+              context,
+              'app_share_description',
+            ).replaceAll('{0}', iosAppUrl);
 
   static List<QualityModel> resolutionsUrls = [];
   static List<SubTitleModel> subtitleUrls = [];
@@ -107,16 +131,16 @@ class Constant {
   /* ************ DO NOT TOUCH (Change it according to the backend) ************ */
   /* *************************************************************************** */
   /* Section config START */
-  /* 
-      Section Type : 
+  /*
+      Section Type :
       0-Dynamic, 1-Manually, 2-AI
    */
   static int dynamicContentType = 0;
   static int manualContentType = 1;
   static int aiContentType = 2;
-  /* 
-      Video Type : 
-      1- Movies, 2- TVShow, 3- Category, 4-Language, 5- Upcoming Content, 6- Channel Content, 7- Kids Content, 8- Shorts, 
+  /*
+      Video Type :
+      1- Movies, 2- TVShow, 3- Category, 4-Language, 5- Upcoming Content, 6- Channel Content, 7- Kids Content, 8- Shorts,
       101- Continue Watching, 102- Channel List, 103- Rent content
    */
   static int movieContentType = 1;
@@ -131,6 +155,9 @@ class Constant {
   static int channelType = 102;
   static int rentContentType = 103;
   /* Section config END */
+
+  /* Default icon size */
+  static double LogoSize = 120;
 
   /* Video Cipher URL Type Key */
   static String vdocipherPlayType = "vdocipher_id";

@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from urllib.parse import urlparse
 
-APP_NAME = "MashhadMoves Studio"
+APP_NAME = "MashhadMovies Studio"
 WORK_ROOT = Path(os.environ.get("VP_WORKDIR", Path.home() / ".videopipeline_studio"))
 
 SEGMENT_SECONDS = 4

@@ -1670,8 +1670,10 @@ class ContentVideoDetailsState extends State<ContentVideoDetails>
       } else {
         return _buildFeatureBtnItem(
           icon: 'ic_store.png',
-          title:
-              "${Constant.currencySymbol}${videoDetailsProvider.contentDetailModel.result?[0].price ?? 0} for Rent",
+          title: Locales.string(context, 'for_rent').replaceAll(
+            '{0}',
+            "${Constant.currencySymbol}${videoDetailsProvider.contentDetailModel.result?[0].price ?? 0}",
+          ),
           multilanguage: false,
           isRent: true,
           onClick: () async {

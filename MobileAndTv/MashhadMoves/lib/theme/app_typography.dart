@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-/// Typography scale: elegant headings, neutral body, compact captions.
-/// Arabic and Latin share the same metric-friendly stack (no decorative body font).
+import '../core/theme/app_typography.dart';
+export '../core/theme/app_typography.dart';
+
+/// Legacy typography API used by the older widgets and theme tests.
 abstract final class AppTypography {
   static const String fontFamily = 'Cairo';
   static const List<String> fontFamilyFallback = <String>[
@@ -12,94 +13,33 @@ abstract final class AppTypography {
     'Arial',
   ];
 
-  static TextStyle _style({
-    required double size,
-    required FontWeight weight,
-    required Color color,
-    double height = 1.25,
-    double letterSpacing = 0,
-  }) {
-    return GoogleFonts.cairo(
-      textStyle: TextStyle(
-        fontFamily: fontFamily,
-        fontFamilyFallback: fontFamilyFallback,
-        fontSize: size,
-        fontWeight: weight,
-        color: color,
-        height: height,
-        letterSpacing: letterSpacing,
-        locale: const Locale('ar'),
-      ),
-    );
-  }
-
   static TextTheme build({
     required Color primary,
     required Color secondary,
     required Color muted,
   }) {
     return TextTheme(
-      displayLarge: _style(
-        size: 40,
-        weight: FontWeight.w700,
-        color: primary,
-        height: 1.1,
-        letterSpacing: -0.5,
-      ),
-      displayMedium: _style(
-        size: 32,
-        weight: FontWeight.w700,
-        color: primary,
-        height: 1.12,
-      ),
-      displaySmall: _style(
-        size: 28,
-        weight: FontWeight.w600,
-        color: primary,
-        height: 1.15,
-      ),
-      headlineLarge: _style(
-        size: 26,
-        weight: FontWeight.w600,
-        color: primary,
-        height: 1.2,
-      ),
-      headlineMedium: _style(
-        size: 22,
-        weight: FontWeight.w600,
+      displayLarge: AppText.heroTitle(size: 40, color: primary),
+      displayMedium: AppText.heroTitle(size: 32, color: primary),
+      displaySmall: AppText.heroTitle(size: 28, color: primary),
+      headlineLarge: AppText.sectionTitle(size: 26).copyWith(color: primary),
+      headlineMedium: AppText.sectionTitle(size: 22).copyWith(color: primary),
+      headlineSmall: AppText.sectionTitle(size: 18).copyWith(color: primary),
+      titleLarge: AppText.sectionTitle(size: 20).copyWith(color: primary),
+      titleMedium: AppText.cardTitle(size: 16).copyWith(color: primary),
+      titleSmall: AppText.cardTitle(size: 14).copyWith(color: primary),
+      bodyLarge: TextStyle(
+        fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
+        fontSize: 16,
+        fontWeight: FontWeight.w400,
         color: primary,
       ),
-      headlineSmall: _style(
-        size: 18,
-        weight: FontWeight.w600,
-        color: primary,
-      ),
-      titleLarge: _style(
-        size: 20,
-        weight: FontWeight.w600,
-        color: primary,
-      ),
-      titleMedium: _style(
-        size: 16,
-        weight: FontWeight.w600,
-        color: primary,
-      ),
-      titleSmall: _style(
-        size: 14,
-        weight: FontWeight.w500,
-        color: primary,
-      ),
-      bodyLarge: _style(size: 16, weight: FontWeight.w400, color: primary),
-      bodyMedium: _style(size: 14, weight: FontWeight.w400, color: secondary),
-      bodySmall: _style(size: 12, weight: FontWeight.w400, color: muted),
-      labelLarge: _style(
-        size: 14,
-        weight: FontWeight.w600,
-        color: primary,
-        letterSpacing: 0.2,
-      ),
-      labelMedium: _style(size: 12, weight: FontWeight.w600, color: secondary),
-      labelSmall: _style(size: 11, weight: FontWeight.w500, color: muted),
+      bodyMedium: AppText.cardMeta(size: 14).copyWith(color: secondary),
+      bodySmall: AppText.cardMeta(size: 12).copyWith(color: muted),
+      labelLarge: AppText.buttonLabel(size: 14, color: primary),
+      labelMedium: AppText.cardMeta(size: 12).copyWith(color: secondary),
+      labelSmall: AppText.cardMeta(size: 11).copyWith(color: muted),
     );
   }
 }

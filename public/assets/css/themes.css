@@ -12,93 +12,94 @@
 :root,
 [data-theme="dark"] {
     /* Brand */
-    --mm-gold:          #D4AF37;
-    --mm-gold-dark:     #B8860B;
-    --mm-champagne:     #F1DFA8;
-    --mm-brand-black:   #0B0B0D;
+    --mm-gold: #d4af37;
+    --mm-gold-dark: #b8860b;
+    --mm-champagne: #f1dfa8;
+    --mm-brand-black: #0b0b0d;
 
     /* Surfaces — Dark / Premium Cinematic */
-    --mm-bg:            #0B0B0D;
-    --mm-sidebar:       #111113;
-    --mm-surface:       #141416;
-    --mm-elevated:      #1C1C20;
-    --mm-border:        #303034;
+    --mm-bg: #0b0b0d;
+    --mm-sidebar: #111113;
+    --mm-surface: #141416;
+    --mm-elevated: #1c1c20;
+    --mm-border: #343030;
 
     /* Text */
-    --mm-text:          #F5F3EE;
-    --mm-text-secondary:#B8B5AE;
-    --mm-text-muted:    #77746F;
+    --mm-text: #f5f3ee;
+    --mm-text-secondary: #b8b5ae;
+    --mm-text-muted: #77746f;
 
     /* Accent */
-    --mm-accent:        #2b2619;
-    --mm-accent-hover:  #b58f2e;
-    --mm-accent-text:   #111111;
-    --mm-accent-bg:     rgba(209, 168, 35, 0.438);
-    --mm-accent-ring:   rgba(212, 175, 55, 0.493);
-    --mm-accent-topbar:  #5d5d62;
+    --mm-accent: #2b2619;
+    --mm-accent-hover: #b58f2e;
+    --mm-accent-text: #111111;
+    --mm-accent-bg: rgba(209, 168, 35, 0.438);
+    --mm-accent-ring: rgba(212, 175, 55, 0.493);
+    --mm-accent-topbar: #5d5d62;
 
     /* States */
-    --mm-success:       #48BB78;
-    --mm-warning:       #D4AF37;
-    --mm-danger:        #FF5252;
-    --mm-info:          #7FB3D5;
+    --mm-success: #48bb78;
+    --mm-warning: #d4af37;
+    --mm-danger: #ff5252;
+    --mm-info: #7fb3d5;
 
     /* Data visualisation */
-    --mm-chart-text:    #B8B5AE;
-    --mm-chart-grid:    #303034;
-    --mm-chart-tooltip: #1C1C20;
+    --mm-chart-text: #b8b5ae;
+    --mm-chart-grid: #303034;
+    --mm-chart-tooltip: #1c1c20;
 
     /* Shape & motion */
-    --mm-radius:        12px;
-    --mm-radius-sm:     8px;
-    --mm-shadow:        0 8px 26px rgba(0, 0, 0, 0.35);
-    --mm-transition:    background-color .22s ease, color .22s ease,
-                        border-color .22s ease, box-shadow .22s ease;
+    --mm-radius: 12px;
+    --mm-radius-sm: 8px;
+    --mm-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+    --mm-transition:
+        background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease,
+        box-shadow 0.22s ease;
 
     /* Keep the legacy accent variables gold in dark mode */
-    --primary-color:    #D4AF37;
-    --primary-core:     212, 175, 55;
-    --primary-rgb:      212, 175, 55;
+    --primary-color: #d4af37;
+    --primary-core: 212, 175, 55;
+    --primary-rgb: 212, 175, 55;
 }
 
 [data-theme="light"] {
     /* Surfaces — Light / Clean Editorial */
-    --mm-bg:            #f5f5f2e7;
-    --mm-sidebar:       #FFFFFF;
-    --mm-surface:       #f5f5f2;
-    --mm-elevated:      #FAF9F6;
-    --mm-border:        #E5E2DA;
+    --mm-bg: #f5f5f2e7;
+    --mm-sidebar: #ffffff;
+    --mm-surface: #f5f5f2;
+    --mm-elevated: #faf9f6;
+    --mm-border: #e5e2da;
 
     /* Text */
-    --mm-text:          #242321;
-    --mm-text-secondary:#68665F;
-    --mm-text-muted:    #929087;
+    --mm-text: #242321;
+    --mm-text-secondary: #68665f;
+    --mm-text-muted: #929087;
 
     /* Accent */
-    --mm-accent:        #2b2619;
-    --mm-accent-hover:  #c7b892;
-    --mm-accent-text:   #242321;
-    --mm-accent-bg:     #F5EBD0;
-    --mm-accent-ring:   rgba(169, 130, 36, 0.25);
-    --mm-accent-topbar:  #000000;
+    --mm-accent: #2b2619;
+    --mm-accent-hover: #c7b892;
+    --mm-accent-text: #242321;
+    --mm-accent-bg: #f5ebd0;
+    --mm-accent-ring: rgba(169, 130, 36, 0.25);
+    --mm-accent-topbar: #000000;
 
     /* States */
-    --mm-success:       #2F855A;
-    --mm-warning:       #A98224;
-    --mm-danger:        #C0392B;
-    --mm-info:          #2B6CB0;
+    --mm-success: #2f855a;
+    --mm-warning: #a98224;
+    --mm-danger: #c0392b;
+    --mm-info: #2b6cb0;
 
     /* Data visualisation */
-    --mm-chart-text:    #68665F;
-    --mm-chart-grid:    #E5E2DA;
-    --mm-chart-tooltip: #FFFFFF;
+    --mm-chart-text: #68665f;
+    --mm-chart-grid: #e5e2da;
+    --mm-chart-tooltip: #ffffff;
 
-    --mm-shadow:        0 4px 18px rgba(36, 35, 33, 0.06);
+    --mm-shadow: 0 4px 18px rgba(36, 35, 33, 0.06);
 
     /* Legacy accent mapping */
-    --primary-color:    #A98224;
-    --primary-core:     169, 130, 36;
-    --primary-rgb:      169, 130, 36;
+    --primary-color: #a98224;
+    --primary-core: 169, 130, 36;
+    --primary-rgb: 169, 130, 36;
 }
 
 /* --------------------------------------------------------------------------
@@ -156,7 +157,9 @@ html[data-theme] .breadcrumb-item.active {
     color: var(--mm-text-secondary);
 }
 
-html[data-theme] .breadcrumb-item a { color: var(--mm-accent-topbar); }
+html[data-theme] .breadcrumb-item a {
+    color: var(--mm-accent-topbar);
+}
 
 /* --------------------------------------------------------------------------
    3. CARDS & CONTENT SECTIONS
@@ -277,10 +280,19 @@ html[data-theme] .custom-select:focus,
 html[data-theme] input:focus,
 html[data-theme] select:focus,
 html[data-theme] textarea:focus {
-    background-color: var(--mm-surface);
+    /* background-color: var(--mm-surface); */
     color: var(--mm-text);
     border-color: var(--mm-accent);
-    box-shadow: 0 0 0 3px var(--mm-accent-ring);
+    /* box-shadow: 0 0 0 3px var(--mm-accent-ring); */
+    box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.16),
+        0 3px 6px rgba(110, 80, 20, 0.4),
+        inset 0 -2px 5px 1px rgba(139, 66, 8, 1),
+        inset 0 -1px 1px 3px rgba(250, 227, 133, 1);
+    background-color: var(--mm-surface);
+    background-image: var(--mm-gold-gradient-soft);
+    background-size: 100% 100%;
+    border: 1px solid var(--mm-gold-border) !important;
     outline: none;
 }
 
@@ -290,7 +302,7 @@ html[data-theme] select:disabled,
 html[data-theme] textarea:disabled {
     background: var(--mm-elevated);
     color: var(--mm-text-muted);
-    opacity: .7;
+    opacity: 0.7;
     cursor: not-allowed;
 }
 
@@ -377,7 +389,7 @@ html[data-theme] .btn-default-white:focus {
 
 html[data-theme] .btn:disabled,
 html[data-theme] .btn.disabled {
-    opacity: .5;
+    opacity: 0.5;
     cursor: not-allowed;
 }
 
@@ -435,12 +447,18 @@ html[data-theme] .alert {
     color: var(--mm-text);
 }
 
-html[data-theme] .toast,
-html[data-theme] .toastr {
-    background: var(--mm-elevated) !important;
-    color: var(--mm-text) !important;
-    border: 1px solid var(--mm-border);
+/* Toasts keep toastr's semantic backgrounds (green / red / blue / orange).
+   Never apply a generic surface background here — it would override them. */
+html[data-theme] #toast-container > .toast {
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: var(--mm-shadow);
 }
+
+html[data-theme] #toast-container > .toast-success { background-color: #058f00 !important; }
+html[data-theme] #toast-container > .toast-error   { background-color: #e3000b !important; }
+html[data-theme] #toast-container > .toast-info    { background-color: #2f96b4 !important; }
+html[data-theme] #toast-container > .toast-warning { background-color: #f89406 !important; }
 
 /* --------------------------------------------------------------------------
    7. TOGGLES & MICRO-COMPONENTS
@@ -465,8 +483,12 @@ html[data-theme] .show-btn {
     color: var(--mm-text-secondary);
 }
 
-html[data-theme] .hide-btn { color: var(--mm-warning); }
-html[data-theme] .show-btn { color: var(--mm-success); }
+html[data-theme] .hide-btn {
+    color: var(--mm-warning);
+}
+html[data-theme] .show-btn {
+    color: var(--mm-success);
+}
 
 html[data-theme] .approval-reject-btn {
     color: var(--mm-text-secondary);
@@ -548,7 +570,7 @@ html[data-theme] .apexcharts-menu {
 }
 
 .theme-switcher button:hover {
-    color: var(--mm-text);
+    color: var(--mm-gold-ink);
     background: var(--mm-accent-bg);
 }
 
@@ -559,9 +581,13 @@ html[data-theme] .apexcharts-menu {
 
 .theme-switcher button.is-active,
 .theme-switcher button[aria-pressed="true"] {
-    background: var(--mm-gold-dark);
-    color: var(--mm-accent-text);
-    box-shadow: 0 2px 8px var(--mm-accent-ring);
+    background-image: var(--mm-gold-gradient);
+    background-size: 100% 100%;
+    background-position: center;
+    box-shadow: var(--mm-gold-shadow);
+    border: 1px solid var(--mm-gold-border);
+    color: var(--mm-gold-ink);
+    text-shadow: var(--mm-gold-text-shadow);
 }
 
 .theme-switcher .theme-icon {
@@ -569,7 +595,9 @@ html[data-theme] .apexcharts-menu {
     line-height: 1;
 }
 
-.theme-switcher .theme-label { white-space: nowrap; }
+.theme-switcher .theme-label {
+    white-space: nowrap;
+}
 
 /* --------------------------------------------------------------------------
    10. TRANSITIONS (subtle) & REDUCED MOTION
@@ -602,19 +630,35 @@ html[data-theme] .apexcharts-canvas {
    11. RESPONSIVE
    -------------------------------------------------------------------------- */
 @media (max-width: 991px) {
-    .theme-switcher .theme-label { display: none; }
-    .theme-switcher button { padding: 6px 9px; }
+    .theme-switcher .theme-label {
+        display: none;
+    }
+    .theme-switcher button {
+        padding: 6px 9px;
+    }
 }
 
 @media (max-width: 575px) {
-    .theme-switcher { gap: 0; padding: 2px; }
-    .theme-switcher button { min-height: 30px; padding: 5px 8px; }
-    .theme-switcher .theme-icon { font-size: 13px; }
+    .theme-switcher {
+        gap: 0;
+        padding: 2px;
+    }
+    .theme-switcher button {
+        min-height: 30px;
+        padding: 5px 8px;
+    }
+    .theme-switcher .theme-icon {
+        font-size: 13px;
+    }
 }
 
 /* RTL: keep switcher alignment natural within the header control cluster */
-html[dir="rtl"] .theme-switcher { flex-direction: row-reverse; }
-html[dir="rtl"] .theme-switcher .theme-icon { margin-left: 0; }
+html[dir="rtl"] .theme-switcher {
+    flex-direction: row-reverse;
+}
+html[dir="rtl"] .theme-switcher .theme-icon {
+    margin-left: 0;
+}
 
 /* --------------------------------------------------------------------------
    11b. DASHBOARD-SPECIFIC COMPONENTS (stat cards, chart cards, partitions)
@@ -693,8 +737,14 @@ html[data-theme] .select2-search--dropdown .select2-search__field {
     border-radius: var(--mm-radius-sm) !important;
 }
 
-html[data-theme] .select2-container--default .select2-selection--single .select2-selection__rendered,
-html[data-theme] .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+html[data-theme]
+    .select2-container--default
+    .select2-selection--single
+    .select2-selection__rendered,
+html[data-theme]
+    .select2-container--default
+    .select2-selection--multiple
+    .select2-selection__rendered {
     color: var(--mm-text) !important;
 }
 
@@ -708,7 +758,9 @@ html[data-theme] .select2-results__option {
 }
 
 html[data-theme] .select2-results__option--highlighted,
-html[data-theme] .select2-container--default .select2-results__option--highlighted[aria-selected] {
+html[data-theme]
+    .select2-container--default
+    .select2-results__option--highlighted[aria-selected] {
     background: var(--mm-accent) !important;
     color: var(--mm-accent-text) !important;
 }
@@ -775,11 +827,21 @@ html[data-theme] .pagination {
    -------------------------------------------------------------------------- */
 /* Producer profile header — replace the hardcoded dark gradient per theme */
 html[data-theme="dark"] .pc-producer-header {
-    background: linear-gradient(120deg, var(--mm-brand-black) 0%, var(--mm-sidebar) 50%, var(--mm-elevated) 100%);
+    background: linear-gradient(
+        120deg,
+        var(--mm-brand-black) 0%,
+        var(--mm-sidebar) 50%,
+        var(--mm-elevated) 100%
+    );
     border-color: var(--mm-border);
 }
 html[data-theme="light"] .pc-producer-header {
-    background: linear-gradient(120deg, var(--mm-elevated) 0%, var(--mm-surface) 50%, var(--mm-accent-bg) 100%);
+    background: linear-gradient(
+        120deg,
+        var(--mm-elevated) 0%,
+        var(--mm-surface) 50%,
+        var(--mm-accent-bg) 100%
+    );
     border-color: var(--mm-border);
 }
 
@@ -863,19 +925,171 @@ html[data-theme] .pc-pagination .active .page-link {
 }
 
 /* --------------------------------------------------------------------------
+   11e. GOLDEN TREATMENT — one shared recipe for every gold surface
+   Mirrors the .dl-btn design: warm gradient, layered inner/outer shadow,
+   champagne text-shadow and dark-brown ink for contrast.
+   -------------------------------------------------------------------------- */
+:root {
+    --mm-gold-gradient: linear-gradient(
+        160deg, #a54e07, #b47e11, #fef1a2, #bc881b, #a54e07
+    );
+    --mm-gold-gradient-soft: linear-gradient(
+        160deg,
+        rgba(165, 78, 7, 0.30), rgba(180, 126, 17, 0.30),
+        rgba(254, 241, 162, 0.30), rgba(188, 136, 27, 0.30),
+        rgba(165, 78, 7, 0.30)
+    );
+    --mm-gold-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.16),
+        0 3px 6px rgba(110, 80, 20, 0.4),
+        inset 0 -2px 5px 1px rgba(139, 66, 8, 1),
+        inset 0 -1px 1px 3px rgba(250, 227, 133, 1);
+    --mm-gold-shadow-hover:
+        0 10px 20px rgba(0, 0, 0, 0.19),
+        0 6px 6px rgba(0, 0, 0, 0.23),
+        inset 0 -2px 5px 1px #b17d10,
+        inset 0 -1px 1px 3px rgba(250, 227, 133, 1);
+    --mm-gold-border: #a55d07;
+    --mm-gold-ink: #783205;
+    --mm-gold-text-shadow: 0 2px 2px rgba(250, 227, 133, 1);
+}
+
+/* Shared recipe: apply to a gold surface element. */
+html[data-theme] .btn-default,
+html[data-theme] .btn-default-white,
+html[data-theme] .btn-icon,
+html[data-theme] .btn-install,
+html[data-theme] .upload-btn,
+html[data-theme] .lpp-btn,
+html[data-theme] .table thead th,
+html[data-theme] .pagination .active .page-link,
+html[data-theme] .custom-tabs .nav-link.active,
+html[data-theme] .db-filter-btn.active,
+html[data-theme] .badge-primary,
+html[data-theme] .badge-warning,
+html[data-theme] .vi-badge-premium,
+html[data-theme] .vi-td-type .vi-badge-premium,
+html[data-theme] .bn-item-type,
+html[data-theme] .sc-badge,
+html[data-theme] .pc-tab.active .pc-tab-count,
+html[data-theme] .sidebar .side-menu .side_line.active > a,
+html[data-theme] .sidebar .side-menu .side-submenu .active,
+html[data-theme] .sidebar .side-menu .side-submenu .active > a,
+html[data-theme] .radio-group .custom-control-input:checked + .custom-control-label,
+html[data-theme] .bn-type-radio:checked + .bn-type-label,
+html[data-theme] .demo-mode-box,
+html[data-theme] .db-tab-link.active {
+    background-image: var(--mm-gold-gradient);
+    background-size: 100% 100%;
+    background-position: center;
+    background-color: transparent !important;
+    box-shadow: var(--mm-gold-shadow);
+    border: 1px solid var(--mm-gold-border);
+    color: var(--mm-gold-ink) !important;
+    text-shadow: var(--mm-gold-text-shadow);
+}
+
+/* Hover / focus: enlarge gradient and lift shadow, as .dl-btn does. */
+html[data-theme] .btn-default:hover,
+html[data-theme] .btn-default:focus,
+html[data-theme] .btn-default-white:hover,
+html[data-theme] .btn-default-white:focus,
+html[data-theme] .btn-icon:hover,
+html[data-theme] .btn-install:hover,
+html[data-theme] .upload-btn:hover,
+html[data-theme] .lpp-btn:hover,
+html[data-theme] .db-filter-btn:hover,
+html[data-theme] .pc-tab.active:hover {
+    background-size: 150% 150%;
+    box-shadow: var(--mm-gold-shadow-hover);
+    border-color: rgba(165, 93, 7, 0.6);
+    color: rgba(120, 50, 5, 0.8) !important;
+}
+
+/* Pressed state returns to the resting golden treatment. */
+html[data-theme] .btn-default:active,
+html[data-theme] .btn-default-white:active,
+html[data-theme] .btn-icon:active,
+html[data-theme] .btn-install:active,
+html[data-theme] .upload-btn:active,
+html[data-theme] .lpp-btn:active {
+    background-size: 100% 100%;
+    box-shadow: var(--mm-gold-shadow);
+}
+
+/* Focus feedback for every interactive control uses the same layered gold. */
+html[data-theme] .btn:focus-visible,
+html[data-theme] .show-btn:focus,
+html[data-theme] .hide-btn:focus,
+html[data-theme] .info-btn:focus,
+html[data-theme] .delete-btn:focus,
+html[data-theme] .edit-delete-btn:focus,
+html[data-theme] .approval-reject-btn:focus,
+html[data-theme] .theme-switcher button:focus-visible {
+    outline: 2px solid var(--mm-gold-border);
+    outline-offset: 2px;
+    box-shadow: var(--mm-gold-shadow);
+}
+
+/* Small gold accents that should keep a flat, low-weight fill. */
+html[data-theme] .db-stat-icon,
+html[data-theme] .vi-stat-rating,
+html[data-theme] .vi-stat-rating i,
+html[data-theme] .db-content-views i,
+html[data-theme] .db-chart-title i,
+html[data-theme] .db-content-type,
+html[data-theme] .pc-badge,
+html[data-theme] .sc-badge,
+html[data-theme] .pc-tab-count {
+    color: var(--mm-gold-ink);
+}
+
+/* Rent badge sits on a translucent dark fill — keep light ink for contrast. */
+html[data-theme] .vi-badge-rent {
+    color: #fff;
+}
+
+/* Gold-icon stat cards: keep the neutral surface, accent the border. */
+html[data-theme] .stat-card-primary {
+    border-left-color: var(--mm-gold-border);
+}
+html[data-theme] .stat-card-primary .stat-card-icon {
+    background: var(--mm-gold-gradient-soft);
+    color: var(--mm-gold-ink);
+    border-color: var(--mm-gold-border);
+}
+
+/* Buttons that must remain semantic (success / danger) keep their hue but
+   inherit the shared layered shadow structure. */
+html[data-theme] .show-btn,
+html[data-theme] .hide-btn,
+html[data-theme] .delete-btn {
+    box-shadow: var(--mm-gold-shadow);
+}
+html[data-theme] .show-btn:hover,
+html[data-theme] .hide-btn:hover,
+html[data-theme] .delete-btn:hover {
+    box-shadow: var(--mm-gold-shadow-hover);
+}
+
+/* --------------------------------------------------------------------------
    12. PRINT — always use the editorial (light) palette
    -------------------------------------------------------------------------- */
 @media print {
-    :root, [data-theme="dark"], [data-theme="light"] {
-        --mm-bg: #FFFFFF;
-        --mm-surface: #FFFFFF;
-        --mm-elevated: #FFFFFF;
+    :root,
+    [data-theme="dark"],
+    [data-theme="light"] {
+        --mm-bg: #ffffff;
+        --mm-surface: #ffffff;
+        --mm-elevated: #ffffff;
         --mm-text: #242321;
-        --mm-text-secondary: #68665F;
-        --mm-border: #E5E2DA;
-        --mm-accent: #A98224;
+        --mm-text-secondary: #68665f;
+        --mm-border: #e5e2da;
+        --mm-accent: #a98224;
         --mm-accent-text: #242321;
         --mm-shadow: none;
     }
-    .theme-switcher { display: none !important; }
+    .theme-switcher {
+        display: none !important;
+    }
 }

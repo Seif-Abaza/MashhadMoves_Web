@@ -26,11 +26,23 @@ PlaybackSource resolvePlaybackSource(
 }) {
   final String clean = (url ?? '').trim();
   final String lower = clean.toLowerCase();
-  final bool byExtension = (videoExtension ?? '').toLowerCase() == 'm3u8';
-  final bool byUrl = lower.endsWith('.m3u8') ||
+  final String extension = (videoExtension ?? '').toLowerCase().trim();
+  final bool byExtension = extension == 'm3u8';
+  // An explicit progressive extension wins over the pipeline hint: a
+  // VideoPipeline asset may itself be a plain MP4 served by the gateway.
+  final bool explicitProgressive = <String>[
+    'mp4',
+    'mov',
+    'm4v',
+    'webm',
+  ].contains(extension);
+  final bool byUrl =
+      lower.endsWith('.m3u8') ||
       lower.contains('.m3u8?') ||
       lower.contains('/ipfs/');
-  final bool isHls = clean.isNotEmpty &&
+  final bool isHls =
+      clean.isNotEmpty &&
+      !explicitProgressive &&
       (byExtension || byUrl || vpAssetId != null);
 
   return PlaybackSource(

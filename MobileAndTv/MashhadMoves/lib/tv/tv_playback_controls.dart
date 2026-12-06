@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_locales/flutter_locales.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
@@ -84,8 +85,8 @@ class TvPlaybackControls extends StatelessWidget {
             ),
           ),
           SizedBox(width: TvTokens.px(context, 16)),
-          Text(
-            'OK play/pause · ◀▶ seek · ESC back',
+          LocaleText(
+            'tv_playback_hint',
             style: TextStyle(
               color: AppColors.mutedText,
               fontSize: TvTokens.px(context, TvTokens.captionSize - 4),

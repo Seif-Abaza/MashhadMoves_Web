@@ -27,7 +27,9 @@ import '../tv/tv_playback_controls.dart';
 import '../tv/tv_player_keys.dart';
 import '../utils/color.dart';
 import '../utils/constant.dart';
+import '../utils/playbackmonitor.dart';
 import '../utils/playbacksource.dart';
+import '../utils/seekhelper.dart';
 import '../utils/utils.dart';
 import '../widget/myfileimage.dart'; // [TASK-3]
 import '../widget/myimage.dart';
@@ -84,6 +86,7 @@ class _PlayerVideoState extends State<PlayerVideo>
   Timer? _doubleTapTimer;
 
   int _lastListenerPositionMs = -1;
+  final PlaybackMonitor _playbackMonitor = PlaybackMonitor();
   bool _isQualitySwitching = false;
 
   // Controls show/hide animation
@@ -415,8 +418,7 @@ class _PlayerVideoState extends State<PlayerVideo>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       // Step 1: Force landscape first, wait for system to apply it
       if (!kIsWeb) {
-        OrientationManager.forceLandscape();
-        await Future.delayed(const Duration(milliseconds: 80));
+        await OrientationManager.forceLandscape();
       }
       // Step 2: [FIX] Await controller init BEFORE anything else touches it
       await _setVideoURL();
@@ -602,7 +604,9 @@ class _PlayerVideoState extends State<PlayerVideo>
         );
         _isHlsSource = source.isHls;
         _hasPlaybackError = false;
-        printLog("Playback source mode: ${source.mode.name}, url: ${source.url}");
+        printLog(
+          "Playback source mode: ${source.mode.name}, url: ${source.url}",
+        );
         _videoPlayerController = VideoPlayerController.networkUrl(
           Uri.parse(source.url),
           videoPlayerOptions: VideoPlayerOptions(
@@ -697,18 +701,24 @@ class _PlayerVideoState extends State<PlayerVideo>
     if (!mounted) return;
     if (_videoPlayerController.value.hasError) {
       if (!_hasPlaybackError) {
-        final String? detail =
-            _videoPlayerController.value.errorDescription;
+        final String? detail = _videoPlayerController.value.errorDescription;
         setState(() {
           _hasPlaybackError = true;
           _playbackError = detail;
         });
-        printLog("Playback error (${_isHlsSource ? 'HLS' : 'current'}): $detail");
+        printLog(
+          "Playback error (${_isHlsSource ? 'HLS' : 'current'}): $detail",
+        );
       }
       return;
     }
     final posMs = _videoPlayerController.value.position.inMilliseconds;
     final durMs = _videoPlayerController.value.duration.inMilliseconds;
+    final int stallsBefore = _playbackMonitor.stallEvents;
+    _playbackMonitor.record(Duration(milliseconds: posMs));
+    if (_playbackMonitor.stallEvents > stallsBefore) {
+      printLog('Playback stall detected near ${posMs}ms');
+    }
     playerCPosition = posMs;
     videoTotalDuration = durMs;
     // Throttle: run expensive checks only every 500ms of playback change
@@ -1047,7 +1057,12 @@ class _PlayerVideoState extends State<PlayerVideo>
                     ),
                     title: MyText(
                       color: isCurrent ? colorAccent : white, // [IMP-4]
-                      text: ep.name ?? ep.description ?? "Episode ${i + 1}",
+                      text: ep.name ??
+                          ep.description ??
+                          Locales.string(
+                            context,
+                            'episode_number',
+                          ).replaceAll('{0}', '${i + 1}'),
                       multilanguage: false,
                       textalign: TextAlign.start,
                       fontsizeNormal: 13,
@@ -1105,21 +1120,28 @@ class _PlayerVideoState extends State<PlayerVideo>
   }
 
   Future<void> _handleDoubleTap(bool isForward) async {
+    if (!_isControllerReady) return;
+    final Duration position = _videoPlayerController.value.position;
+    final Duration duration = _videoPlayerController.value.duration;
+    final int seconds;
     if (isForward) {
       _doubleTapCountForward++;
-      final seconds = 10 * _doubleTapCountForward;
-      _videoPlayerController.seekTo(
-        _videoPlayerController.value.position + Duration(seconds: seconds),
-      );
-      await playerProvider.showSeekPopupTexts("+$seconds", isForward);
+      seconds = 10 * _doubleTapCountForward;
     } else {
       _doubleTapCountBackward++;
-      final seconds = 10 * _doubleTapCountBackward;
-      _videoPlayerController.seekTo(
-        _videoPlayerController.value.position - Duration(seconds: seconds),
-      );
-      await playerProvider.showSeekPopupTexts("-$seconds", isForward);
+      seconds = 10 * _doubleTapCountBackward;
     }
+    final Duration target = SeekHelper.clamp(
+      position: position,
+      delta: Duration(seconds: isForward ? seconds : -seconds),
+      duration: duration,
+    );
+    await _videoPlayerController.seekTo(target);
+    _playbackMonitor.record(target, seeking: true);
+    await playerProvider.showSeekPopupTexts(
+      isForward ? '+$seconds' : '-$seconds',
+      isForward,
+    );
 
     _doubleTapTimer?.cancel();
     _doubleTapTimer = Timer(Duration(seconds: 1), () {
@@ -1330,10 +1352,26 @@ class _PlayerVideoState extends State<PlayerVideo>
         allowBackgroundPlayback: false,
       ),
     );
-    await newController.initialize();
-    await newController.seekTo(Duration(milliseconds: playerCPosition ?? 0));
+    try {
+      await newController.initialize();
+      await newController.seekTo(Duration(milliseconds: playerCPosition ?? 0));
+    } catch (error) {
+      await newController.dispose();
+      if (mounted) {
+        setState(() {
+          _isQualitySwitching = false;
+          _hasPlaybackError = true;
+          _playbackError = error.toString();
+        });
+      }
+      printLog('Quality switch failed: $error');
+      return;
+    }
 
-    if (!mounted) return;
+    if (!mounted) {
+      await newController.dispose();
+      return;
+    }
     await _videoPlayerController.pause();
     _videoPlayerController.removeListener(
       _onVideoListener,
@@ -1344,6 +1382,10 @@ class _PlayerVideoState extends State<PlayerVideo>
     _videoPlayerController.addListener(
       _onVideoListener,
     ); // [OPT] re-attach named listener
+    _playbackMonitor.record(
+      Duration(milliseconds: playerCPosition ?? 0),
+      seeking: true,
+    );
 
     if (wasPlaying) {
       await _videoPlayerController.play();
@@ -1352,7 +1394,13 @@ class _PlayerVideoState extends State<PlayerVideo>
     }
 
     playerProvider.setCurrentQuality(qualityName);
-    if (mounted) setState(() => _isQualitySwitching = false);
+    if (mounted) {
+      setState(() {
+        _isQualitySwitching = false;
+        _hasPlaybackError = false;
+        _playbackError = null;
+      });
+    }
     playerProvider.notifyProvider();
   }
   /* ************************************ Quality END */
@@ -1422,15 +1470,15 @@ class _PlayerVideoState extends State<PlayerVideo>
           child: Focus(
             // Web and TV both need remote/keyboard control of playback.
             autofocus: kIsWeb || Constant.isTV,
-            onKeyEvent:
-                kIsWeb || Constant.isTV
+            onKeyEvent: kIsWeb || Constant.isTV
                 ? (node, event) {
                     if (event is! KeyDownEvent) return KeyEventResult.ignored;
 
                     // TV remotes: OK toggles playback, arrows seek, back exits.
                     if (Constant.isTV) {
-                      final TvPlayerAction? action =
-                          tvPlayerActionFor(event.logicalKey);
+                      final TvPlayerAction? action = tvPlayerActionFor(
+                        event.logicalKey,
+                      );
                       if (action == null) return KeyEventResult.ignored;
                       if (action == TvPlayerAction.back) {
                         onBackPressed(false);
@@ -1699,7 +1747,7 @@ class _PlayerVideoState extends State<PlayerVideo>
                                       ElevatedButton.icon(
                                         onPressed: retryPlayback,
                                         icon: const Icon(Icons.refresh),
-                                        label: const Text('إعادة المحاولة'),
+                                        label: LocaleText('retry'),
                                       ),
                                     ],
                                   ),
@@ -1718,9 +1766,12 @@ class _PlayerVideoState extends State<PlayerVideo>
                               bottom: 96,
                               child: Center(
                                 child: TvPlaybackControls(
-                                  isPlaying: _videoPlayerController.value.isPlaying,
-                                  position: _videoPlayerController.value.position,
-                                  duration: _videoPlayerController.value.duration,
+                                  isPlaying:
+                                      _videoPlayerController.value.isPlaying,
+                                  position:
+                                      _videoPlayerController.value.position,
+                                  duration:
+                                      _videoPlayerController.value.duration,
                                   onTogglePlay: () => playPausePlayer(
                                     !_videoPlayerController.value.isPlaying,
                                   ),
@@ -1946,7 +1997,7 @@ class _PlayerVideoState extends State<PlayerVideo>
                   MyText(
                     // [TASK-2]
                     color: white,
-                    text: "2× Speed",
+                    text: '2× ${Locales.string(context, 'playback_speed')}',
                     multilanguage: false,
                     fontsizeNormal: 13,
                     fontsizeWeb: 14,
@@ -2175,7 +2226,7 @@ class _PlayerVideoState extends State<PlayerVideo>
                 size: 20,
               ),
               onPressed: () => onBackPressed(false),
-              tooltip: 'Back',
+              tooltip: Locales.string(context, 'back'),
             ),
             Expanded(
               child: Row(
@@ -2226,7 +2277,7 @@ class _PlayerVideoState extends State<PlayerVideo>
             if (widget.playerModel.playType == "Show" &&
                 (widget.playerModel.episodeList?.length ?? 0) > 1)
               Tooltip(
-                message: 'Episodes',
+                message: Locales.string(context, 'episodes'),
                 child: IconButton(
                   icon: Icon(
                     Icons.playlist_play_rounded,
@@ -2238,7 +2289,10 @@ class _PlayerVideoState extends State<PlayerVideo>
               ),
             // [NEW] FEATURE-2: Lock screen button
             Tooltip(
-              message: _isScreenLocked ? 'Unlock' : 'Lock screen',
+              message: Locales.string(
+                context,
+                _isScreenLocked ? 'unlock' : 'lock_screen',
+              ),
               child: IconButton(
                 icon: Icon(
                   _isScreenLocked
@@ -2460,7 +2514,7 @@ class _PlayerVideoState extends State<PlayerVideo>
                       _showControlsAnimated();
                     }
                   },
-                  tooltip: 'Play/Pause',
+                  tooltip: Locales.string(context, 'play_pause'),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
@@ -2517,12 +2571,14 @@ class _PlayerVideoState extends State<PlayerVideo>
 
                 // Fit toggle
                 Tooltip(
-                  message:
-                      kIsWeb // [WEB-3]
-                      ? (playerProvider.currentFit == BoxFit.contain
-                            ? 'Zoom to Fill'
-                            : 'Fit to Screen')
-                      : 'Change Fit',
+                  message: Locales.string(
+                    context,
+                    kIsWeb // [WEB-3]
+                        ? (playerProvider.currentFit == BoxFit.contain
+                            ? 'zoom_to_fill'
+                            : 'fit_to_screen')
+                        : 'change_fit',
+                  ),
                   child: IconButton(
                     icon: Icon(
                       kIsWeb
@@ -2568,16 +2624,17 @@ class _PlayerVideoState extends State<PlayerVideo>
                 // Speed button
                 if (widget.playerModel.isLive == false)
                   Tooltip(
-                    message: 'Playback Speed',
+                    message: Locales.string(context, 'playback_speed'),
                     child: _buildSpeedButton(),
                   ),
 
                 // [WEB-2] Web-only fullscreen toggle button
                 if (kIsWeb)
                   Tooltip(
-                    message: _isWebFullscreen
-                        ? 'Exit Fullscreen'
-                        : 'Fullscreen',
+                    message: Locales.string(
+                      context,
+                      _isWebFullscreen ? 'exit_fullscreen' : 'fullscreen',
+                    ),
                     child: IconButton(
                       icon: Icon(
                         _isWebFullscreen
@@ -2707,7 +2764,7 @@ class _PlayerVideoState extends State<PlayerVideo>
       return const SizedBox();
     }
     return Tooltip(
-      message: 'Subtitles ON/OFF',
+      message: Locales.string(context, 'subtitles_on_off'),
       child: GestureDetector(
         onTap: _subtitleToggle,
         child: Container(
@@ -2858,7 +2915,7 @@ class _PlayerVideoState extends State<PlayerVideo>
               const SizedBox(height: 16),
               MyText(
                 color: white.withValues(alpha: 0.70), // [IMP-1] [IMP-4]
-                text: "Preparing video...",
+                text: Locales.string(context, 'preparing_video'),
                 textalign: TextAlign.center,
                 fontsizeNormal: 13,
                 fontweight: FontWeight.w500,
@@ -2912,7 +2969,7 @@ class _PlayerVideoState extends State<PlayerVideo>
             MyText(
               // [TASK-2]
               color: white.withValues(alpha: 0.54),
-              text: "NEXT EPISODE",
+              text: Locales.string(context, 'next_episode'),
               multilanguage: false,
               fontsizeNormal: 10,
               fontsizeWeb: 11,
@@ -2966,7 +3023,10 @@ class _PlayerVideoState extends State<PlayerVideo>
               children: [
                 MyText(
                   color: white.withValues(alpha: 0.60),
-                  text: Locales.string(context, 'playing_in_sec').replaceAll('{0}', '$_countdownSeconds'),
+                  text: Locales.string(
+                    context,
+                    'playing_in_sec',
+                  ).replaceAll('{0}', '$_countdownSeconds'),
                   multilanguage: false,
                   fontsizeNormal: 11,
                   fontsizeWeb: 11,
@@ -3060,7 +3120,7 @@ class _PlayerVideoState extends State<PlayerVideo>
         qualityDialog();
       },
       iconData: Icons.video_collection_rounded,
-      title: 'Quality',
+      title: Locales.string(context, 'quality'),
     );
     OptionItem subtitlesItem = OptionItem(
       onTap: (context) {
@@ -3068,7 +3128,7 @@ class _PlayerVideoState extends State<PlayerVideo>
         subtitleDialog();
       },
       iconData: Icons.video_collection_rounded,
-      title: 'Subtitles',
+      title: Locales.string(context, 'subtitle'),
     );
 
     if (Constant.resolutionsUrls.isNotEmpty) options.add(qualityItem);
@@ -3082,7 +3142,7 @@ class _PlayerVideoState extends State<PlayerVideo>
           semanticsDismissible: true,
           builder: (context) => CupertinoOptionsDialog(
             options: options,
-            cancelButtonText: "Cancel",
+            cancelButtonText: Locales.string(context, 'cancel'),
           ),
         );
         if (_videoPlayerController.value.isPlaying) {
@@ -3090,7 +3150,7 @@ class _PlayerVideoState extends State<PlayerVideo>
         }
       },
       child: Tooltip(
-        message: 'Quality/Subtitles change',
+        message: Locales.string(context, 'quality_subtitles_change'),
         child: Container(
           height: 47.0,
           color: transparent, // [IMP-4]
@@ -3141,7 +3201,7 @@ class _PlayerVideoState extends State<PlayerVideo>
             onPressed: () => Utils.exitDialog(context),
             isDestructiveAction: true,
             child: Text(
-              "Cancel",
+              Locales.string(context, 'cancel'),
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
               maxLines: 1,
@@ -3202,7 +3262,7 @@ class _PlayerVideoState extends State<PlayerVideo>
             onPressed: () => Utils.exitDialog(context),
             isDestructiveAction: true,
             child: Text(
-              "Cancel",
+              Locales.string(context, 'cancel'),
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
               maxLines: 1,
@@ -3376,7 +3436,9 @@ class _CupertinoOptionsDialogState extends State<CupertinoOptionsDialog> {
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Utils.exitDialog(context),
           isDestructiveAction: true,
-          child: Text(widget.cancelButtonText ?? 'Cancel'),
+          child: Text(
+            widget.cancelButtonText ?? Locales.string(context, 'cancel'),
+          ),
         ),
       ),
     );

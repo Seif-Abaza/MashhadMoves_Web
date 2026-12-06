@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_locales/flutter_locales.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
@@ -67,7 +68,7 @@ class _TvSearchScreenState extends State<TvSearchScreen> {
                     fontSize: TvTokens.px(context, TvTokens.subtitleSize),
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Search films, series, genres…',
+                    hintText: Locales.string(context, 'search_here'),
                     hintStyle: TextStyle(color: AppColors.mutedText),
                     prefixIcon: const Icon(Icons.search, color: AppColors.primaryGold),
                     border: OutlineInputBorder(borderRadius: AppRadius.medium),
@@ -82,7 +83,7 @@ class _TvSearchScreenState extends State<TvSearchScreen> {
                 ),
                 SizedBox(height: TvTokens.px(context, 24)),
                 Text(
-                  '${results.length} results',
+                  '${results.length} ${Locales.string(context, 'results_count')}',
                   style: AppTypography.build(
                     primary: AppColors.secondaryText,
                     secondary: AppColors.secondaryText,
@@ -92,7 +93,9 @@ class _TvSearchScreenState extends State<TvSearchScreen> {
                 SizedBox(height: TvTokens.px(context, 16)),
                 Expanded(
                   child: results.isEmpty
-                      ? const TvEmptyState(message: 'No films found')
+                      ? TvEmptyState(
+                          message: Locales.string(context, 'no_data_found'),
+                        )
                       : GridView.builder(
                           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 5,

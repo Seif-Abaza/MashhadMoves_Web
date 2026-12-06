@@ -2,3 +2,6 @@ PySide6>=6.6
 python-vlc>=3.0.20
 requests>=2.31
 Pillow>=10.0
+# Optional GPLv3 widget framework (internal use — see THIRD_PARTY_LICENSES.md).
+# Omit it and set STUDIO_USE_CUSTOM_WIDGETS=0 for a proprietary distribution.
+QT-PyQt-PySide-Custom-Widgets==2.6.1

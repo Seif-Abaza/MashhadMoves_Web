@@ -1,46 +1,68 @@
+import html
 import time
+from dataclasses import asdict
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
+    QApplication,
+    QComboBox,
     QFileDialog,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QMainWindow,
+    QMenu,
     QMessageBox,
     QPlainTextEdit,
     QProgressBar,
     QSplitter,
-    QStyle,
     QTabWidget,
     QToolButton,
     QVBoxLayout,
     QWidget,
 )
 
+from ..branding import icon, logo_pixmap
 from ..config import APP_NAME, DEMO_MAX_SECONDS, LADDER, SUBTITLE_FORMAT, WORK_ROOT
 from ..core import api, auth
+from ..core.i18n import SUPPORTED, language
 from ..core.pipeline import PartialUpload, upload_and_build, write_playlists
 from ..core.playlist import build_master, prepare_playlist_files
 from ..core.probe import ProbeError, probe
 from ..core.project import Project, ProjectError
+from ..core.session_store import SessionStore
 from ..core.subtitles import generate_subtitle
 from ..core.transcode import Cancelled, TranscodeError, transcode
+from ..theme.theme_manager import ThemeManager
 from ..workers import FuncWorker
+from .components.badges import StatusBadge
+from .components.buttons import tool_button
+from .components.framework import toast
 from .info_panel import InfoPanel
-from .login_dialog import LoginDialog
 from .mode_panel import ModePanel, TrailerTab
 from .player_widget import VlcPlayer
 from .publish_form import PublishForm
 from .upload_status import UploadStatus
+from .video_fx_panel import VideoFxPanel
 
 AUTOSAVE_MS = 20_000
+VERSION = "1.0.0"
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, session: auth.Session):
+    """Operational dashboard: original workflow with a cinematic UI shell."""
+
+    logoutRequested = Signal()
+    loginRequested = Signal()
+
+    def __init__(
+        self, session: auth.Session, theme_manager: ThemeManager | None = None
+    ):
         super().__init__()
         self.session = session
+        self.theme_manager = theme_manager
+        self._session_store = SessionStore()
         self.project: Project | None = None
         self.src: str | None = None
         self.info: dict | None = None
@@ -57,19 +79,23 @@ class MainWindow(QMainWindow):
         self._upload_failed = False
         self._upload_title: str | None = None
         self._upload_exclude = frozenset()
-        self.resize(1300, 860)
-        self.setLayoutDirection(Qt.RightToLeft)
+        self._upload_target = ""          # "main" | "trailer" — for failure routing
+        self._trailer_upload_started = False
+        self._trailer_uploaded = False
+        self.resize(1440, 900)
+        self.setMinimumSize(1120, 720)
+        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
 
         self.player = VlcPlayer()
         self.mode_panel = ModePanel()
         self.panel = InfoPanel()
-        self.upload_status = UploadStatus()
+        self.upload_status = UploadStatus(theme_manager)
         self.form = PublishForm()
         self.trailer_tab = TrailerTab()
+        self.fx_panel = VideoFxPanel(self, log=self.log, runner=self._run)
 
         self.form.generate_requested.connect(self.make_subtitle)
         self.form.refresh_requested.connect(self.load_lookups)
-        self.trailer_tab.btn_convert.clicked.connect(self._request_trailer_convert)
         self.trailer_tab.source_selected.connect(self._trailer_source_selected)
 
         self.tabsmain = QTabWidget()
@@ -80,41 +106,115 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.panel, "بيانات الفيديو")
         self.tabs.addTab(self.upload_status, "حالة الرفع")
         self.tabs.addTab(self.form, "بيانات النشر")
+        self.tabs.addTab(self.fx_panel, "معالجة الفيديو")
 
         self.bar = QProgressBar()
+        self.bar.setObjectName("overallProgress")
         self.bar.setFormat("%p% — جاهز")
         self.logbox = QPlainTextEdit(readOnly=True)
+        self.logbox.setObjectName("consoleLog")
         self.logbox.setMaximumBlockCount(5000)
         self.mode = QLabel()
 
-        st = self.style()
-        self.b_new = self._btn(
-            "مشروع جديد", st.standardIcon(QStyle.SP_FileIcon), self._toggle_new_save
-        )
-        self.b_openp = self._btn(
-            "فتح مشروع", st.standardIcon(QStyle.SP_DialogOpenButton), self.open_project
-        )
-        self.b_open = self._btn(
-            "فتح فيديو", st.standardIcon(QStyle.SP_DirOpenIcon), self.open_file
-        )
-        self.b_proc = self._btn(
-            "تحويل ورفع", st.standardIcon(QStyle.SP_BrowserReload), self.process
-        )
-        self.b_retry = self._btn(
-            "إعادة محاولة الفاشل", st.standardIcon(QStyle.SP_BrowserStop), self.upload
-        )
-        self.b_pub = self._btn(
-            "نشر للخادم", st.standardIcon(QStyle.SP_DialogApplyButton), self.publish
-        )
-        self.b_login = self._btn(
-            "تسجيل الدخول", st.standardIcon(QStyle.SP_DialogYesButton), self.do_login
-        )
-        self.b_cancel = self._btn(
-            "إلغاء", st.standardIcon(QStyle.SP_DialogCancelButton), self.cancel
-        )
+        # ---- branded header ----
+        self.header = QFrame(self)
+        header = self.header
+        header.setObjectName("appHeader")
+        hl = QHBoxLayout(header)
+        hl.setContentsMargins(16, 8, 16, 8)
+        hl.setSpacing(12)
+        mark = QLabel(header)
+        brand_mark = logo_pixmap(46, 46)
+        if brand_mark is not None:
+            mark.setPixmap(brand_mark)
+        brand_box = QVBoxLayout()
+        brand_box.setSpacing(0)
+        self.brand_name = QLabel("MashhadMovies Studio", header)
+        brand_name = self.brand_name
+        brand_name.setObjectName("headerBrand")
+        self.brand_tag = QLabel("Cinematic Production & Distribution", header)
+        brand_tag = self.brand_tag
+        brand_tag.setObjectName("headerTagline")
+        brand_box.addWidget(brand_name)
+        brand_box.addWidget(brand_tag)
+        hl.addWidget(mark)
+        hl.addLayout(brand_box)
+        hl.addStretch(1)
+        self.account = QLabel(header)
+        self.account.setObjectName("headerAccount")
+        self.connection = StatusBadge("وضع Demo", "warning", header)
+        self.connection.setObjectName("headerStatus")
+        self.version_label = QLabel(f"الإصدار {VERSION}", header)
+        version = self.version_label
+        version.setObjectName("headerVersion")
+        hl.addWidget(self.account)
+        hl.addWidget(self.connection)
+        hl.addWidget(version)
+        self.lang_label = QLabel("اللغة:", header)
+        hl.addWidget(self.lang_label)
+        self.lang_combo = QComboBox(header)
+        self.lang_combo.setObjectName("languageCombo")
+        for code, label in SUPPORTED.items():
+            self.lang_combo.addItem(label, code)
+        index = self.lang_combo.findData(language().current)
+        if index >= 0:
+            self.lang_combo.setCurrentIndex(index)
+        self.lang_combo.activated.connect(self._choose_language)
+        hl.addWidget(self.lang_combo)
+        self.theme_label = QLabel("الثيم:", header)
+        hl.addWidget(self.theme_label)
+        self.theme_combo = QComboBox(header)
+        self.theme_combo.setObjectName("themeCombo")
+        self._theme_labels: list[str] = []
+        if self.theme_manager is not None:
+            for theme in self.theme_manager.available_themes():
+                label = theme["label_ar"] or theme["label"]
+                self._theme_labels.append(label)
+                self.theme_combo.addItem(label, theme["name"])
+            index = self.theme_combo.findData(self.theme_manager.current)
+            if index >= 0:
+                self.theme_combo.setCurrentIndex(index)
+            self.theme_combo.activated.connect(self._choose_theme)
+            self.theme_manager.themeChanged.connect(self._theme_applied)
+        else:
+            self.theme_combo.setEnabled(False)
+        hl.addWidget(self.theme_combo)
+        self.b_logout = QToolButton(header)
+        self.b_logout.setText("تسجيل الخروج")
+        self.b_logout.setIcon(icon("logout"))
+        self.b_logout.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.b_logout.setProperty("role", "ghost")
+        self.b_logout.clicked.connect(self.logout)
+        hl.addWidget(self.b_logout)
 
-        tools = QHBoxLayout()
-        for b in (
+        # ---- toolbar ----
+        def action(text: str, glyph: str, role: str, slot) -> QToolButton:
+            button = tool_button(text, glyph, self, role)
+            button.clicked.connect(lambda _checked=False, s=slot: s())
+            return button
+
+        self.b_new = action("مشروع جديد", "new", "secondary", self._toggle_new_save)
+        self.b_openp = action("فتح مشروع", "open", "secondary", self.open_project)
+        self.b_open = action("فتح فيديو", "video", "secondary", self.open_file)
+        self.b_open.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.open_menu = QMenu(self)
+        self.act_main_video = self.open_menu.addAction(icon("video"), "الفيديو الرئيسي")
+        self.act_trailer = self.open_menu.addAction(icon("video"), "فيديو التريلر")
+        self.act_main_video.triggered.connect(self.open_file)
+        self.act_trailer.triggered.connect(self._choose_trailer)
+        self.b_open.setMenu(self.open_menu)
+        self.b_proc = action("تحويل ورفع", "convert", "primary", self.process)
+        self.b_retry = action("إعادة محاولة الفاشل", "retry", "warning", self.upload)
+        self.b_pub = action("نشر للخادم", "publish", "primary", self.publish)
+        self.b_login = action("تسجيل الدخول", "login", "secondary", self.do_login)
+        self.b_cancel = action("إلغاء", "cancel", "danger", self.cancel)
+
+        toolbar = QFrame(self)
+        toolbar.setObjectName("toolbar")
+        tools = QHBoxLayout(toolbar)
+        tools.setContentsMargins(12, 6, 12, 6)
+        tools.setSpacing(6)
+        for button in (
             self.b_new,
             self.b_openp,
             self.b_open,
@@ -124,27 +224,61 @@ class MainWindow(QMainWindow):
             self.b_login,
             self.b_cancel,
         ):
-            tools.addWidget(b)
+            tools.addWidget(button)
         tools.addStretch(1)
         tools.addWidget(self.mode)
 
         left = QWidget()
+        left.setObjectName("workspace")
         ll = QVBoxLayout(left)
         ll.setContentsMargins(0, 0, 0, 0)
         ll.addWidget(self.tabsmain, 1)
         ll.addWidget(self.mode_panel)
-        split = QSplitter()
+        split = QSplitter(Qt.Orientation.Horizontal)
         split.addWidget(left)
         split.addWidget(self.tabs)
-        split.setSizes([560, 680])
+        split.setSizes([640, 760])
+        split.setStretchFactor(0, 3)
+        split.setStretchFactor(1, 2)
+        split.setChildrenCollapsible(False)
+
+        # ---- activity console ----
+        console = QFrame(self)
+        console.setObjectName("consolePanel")
+        console.setProperty("role", "card")
+        console_lay = QVBoxLayout(console)
+        console_lay.setContentsMargins(10, 6, 10, 8)
+        console_lay.setSpacing(4)
+        console_head = QHBoxLayout()
+        self.console_title = QLabel("وحدة النشاط — Activity Console", console)
+        console_title = self.console_title
+        console_title.setObjectName("consoleTitle")
+        self.transcode_badge = StatusBadge("التحويل: جاهز", "info", console)
+        self.upload_badge = StatusBadge("الرفع: جاهز", "info", console)
+        console_head.addWidget(console_title)
+        console_head.addStretch(1)
+        console_head.addWidget(self.transcode_badge)
+        console_head.addWidget(self.upload_badge)
+        console_lay.addLayout(console_head)
+        console_lay.addWidget(self.logbox, 1)
+
+        content = QSplitter(Qt.Orientation.Vertical)
+        content.addWidget(split)
+        content.addWidget(console)
+        content.setSizes([700, 180])
+        content.setStretchFactor(0, 4)
+        content.setStretchFactor(1, 1)
+        content.setChildrenCollapsible(False)
 
         root = QWidget()
+        root.setObjectName("centralWidget")
         lay = QVBoxLayout(root)
-        lay.addLayout(tools)
-        lay.addWidget(split, 1)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(0)
+        lay.addWidget(header)
+        lay.addWidget(toolbar)
+        lay.addWidget(content, 1)
         lay.addWidget(self.bar)
-        lay.addWidget(self.logbox, 0)
-        self.logbox.setFixedHeight(130)
         self.setCentralWidget(root)
         self.setWindowTitle(APP_NAME)
 
@@ -165,20 +299,84 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(0, self.load_lookups)
 
     # ---------- مساعدات ----------
-    def _btn(self, text, icon, slot) -> QToolButton:
-        b = QToolButton()
-        b.setText(text)
-        b.setIcon(icon)
-        b.setIconSize(b.iconSize() * 1.6)
-        b.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
-        b.setMinimumWidth(96)
-        b.clicked.connect(
-            lambda _checked=False, s=slot: s()
-        )  # لا نمرّر قيمة checked للدالة
-        return b
+    def _choose_language(self, index: int) -> None:
+        """Persist and apply the selected UI language at runtime."""
+        code = self.lang_combo.itemData(index)
+        if isinstance(code, str):
+            language().set_language(code)
 
-    def log(self, msg: str) -> None:
-        self.logbox.appendPlainText(f"[{time.strftime('%H:%M:%S')}] {msg}")
+    def retranslate(self) -> None:
+        """Re-apply all language-sensitive text after a language change."""
+        tr = language().tr
+        app = QApplication.instance()
+        if app is not None:
+            self.setLayoutDirection(app.layoutDirection())
+        self.brand_tag.setText(tr("Cinematic Production & Distribution"))
+        self.version_label.setText(f"{tr('الإصدار')} {VERSION}")
+        self.lang_label.setText(tr("اللغة:"))
+        self.theme_label.setText(tr("الثيم:"))
+        for index, label in enumerate(self._theme_labels):
+            self.theme_combo.setItemText(index, tr(label))
+        self.b_logout.setText(tr("تسجيل الخروج"))
+        self.tabsmain.setTabText(0, tr("الفيلم"))
+        self.tabsmain.setTabText(1, tr("التريلر"))
+        for index, text in enumerate(
+            ("بيانات الفيديو", "حالة الرفع", "بيانات النشر", "معالجة الفيديو")
+        ):
+            self.tabs.setTabText(index, tr(text))
+        self.console_title.setText(tr("وحدة النشاط — Activity Console"))
+        self.act_main_video.setText(tr("الفيديو الرئيسي"))
+        self.act_trailer.setText(tr("فيديو التريلر"))
+        self.b_openp.setText(tr("فتح مشروع"))
+        self.b_open.setText(tr("فتح فيديو"))
+        self.b_proc.setText(tr("تحويل ورفع"))
+        self.b_retry.setText(tr("إعادة محاولة الفاشل"))
+        self.b_pub.setText(tr("نشر للخادم"))
+        self.b_login.setText(tr("تسجيل الدخول"))
+        self.b_cancel.setText(tr("إلغاء"))
+        self._refresh()
+
+    def _choose_theme(self, index: int) -> None:
+        """Apply the selected theme at runtime (no restart required)."""
+        if self.theme_manager is None:
+            return
+        name = self.theme_combo.itemData(index)
+        if not isinstance(name, str):
+            return
+        if not self.theme_manager.apply(name):
+            toast(self, "تعذّر تحميل الثيم — تم الرجوع إلى الثيم الافتراضي.", "warning")
+
+    def _theme_applied(self, name: str) -> None:
+        """Keep the selector and status badges in sync after a theme change."""
+        index = self.theme_combo.findData(name)
+        if index >= 0 and self.theme_combo.currentIndex() != index:
+            self.theme_combo.setCurrentIndex(index)
+        self.log(f"تم تطبيق الثيم: {name}")
+
+    def logout(self) -> None:
+        """Forget the remembered session and return to the login screen."""
+        if self._busy():
+            QMessageBox.information(
+                self, APP_NAME, "لا يمكن تسجيل الخروج أثناء عملية جارية."
+            )
+            return
+        self._session_store.clear()
+        self.logoutRequested.emit()
+
+    def log(self, msg: str, level: str = "info") -> None:
+        """Append a timestamped, colour-coded entry to the activity console."""
+        colors = {
+            "info": self.theme_manager.color("secondary_text") if self.theme_manager else "#B8B5AE",
+            "success": self.theme_manager.color("success") if self.theme_manager else "#3FA77A",
+            "warning": self.theme_manager.color("warning") if self.theme_manager else "#D9A441",
+            "error": self.theme_manager.color("error") if self.theme_manager else "#CF5C55",
+        }
+        stamp = html.escape(time.strftime("%H:%M:%S"))
+        text = html.escape(msg)
+        self.logbox.appendHtml(
+            f"<span style='color:#85817A'>[{stamp}]</span> "
+            f"<span style='color:{colors.get(level, colors['info'])}'>{text}</span>"
+        )
 
     def _busy(self) -> bool:
         return self.worker is not None and self.worker.isRunning()
@@ -187,21 +385,38 @@ class MainWindow(QMainWindow):
         return float(DEMO_MAX_SECONDS) if self.session.demo else None
 
     def _refresh(self) -> None:
-        st = self.style()
         busy = self._busy()
         full = not self.session.demo
         self.mode.setText(
-            "<b style='color:#e67e22'>وضع Demo</b>"
-            if self.session.demo
-            else f"<b style='color:#27ae60'>{self.session.email}</b>"
+            language().tr("وضع Demo") if self.session.demo else self.session.email
+        )
+        self.mode.setProperty("role", "mode")
+        self.mode.setProperty(
+            "level", "warning" if self.session.demo else "success"
+        )
+        self.mode.style().unpolish(self.mode)
+        self.mode.style().polish(self.mode)
+        self.connection.set_status(
+            language().tr("وضع Demo") if self.session.demo else language().tr("متصل بالخادم"),
+            "warning" if self.session.demo else "success",
+        )
+        self.account.setText(self.session.email or language().tr("حساب تجريبي"))
+        tr = language().tr
+        self.transcode_badge.set_status(
+            tr("التحويل: مكتمل") if self.result else tr("التحويل: جاهز"),
+            "success" if self.result else "info",
+        )
+        self.upload_badge.set_status(
+            tr("الرفع: فاشل") if self._upload_failed else (
+                tr("الرفع: مكتمل") if self.playlists else tr("الرفع: جاهز")
+            ),
+            "error" if self._upload_failed else ("success" if self.playlists else "info"),
         )
         self.b_new.setEnabled(not busy)
-        self.b_new.setText("حفظ مشروع" if self.project else "مشروع جديد")
-        self.b_new.setIcon(
-            st.standardIcon(
-                QStyle.SP_DialogSaveButton if self.project else QStyle.SP_FileIcon
-            )
+        self.b_new.setText(
+            language().tr("حفظ مشروع") if self.project else language().tr("مشروع جديد")
         )
+        self.b_new.setIcon(icon("open" if self.project else "new"))
         self.b_openp.setEnabled(not busy)
         self.b_open.setEnabled(not busy)
         self.b_proc.setEnabled(not busy and self.info is not None)
@@ -279,6 +494,9 @@ class MainWindow(QMainWindow):
             ):
                 excl = frozenset(p.failed_rungs)
                 QTimer.singleShot(300, lambda: self.upload(excl))
+        # A failed/stopped main upload must never strand the trailer upload.
+        if self._upload_target == "main":
+            QTimer.singleShot(0, self._start_trailer_upload)
         self._refresh()
 
     def cancel(self) -> None:
@@ -297,11 +515,14 @@ class MainWindow(QMainWindow):
             self.trailer_playlists
         ) = None
         self._upload_failed, self._partial = False, None
+        self._upload_target = ""
+        self._trailer_upload_started = self._trailer_uploaded = False
         self.upload_status.reset()
         self.panel.clear()
         self.mode_panel.clear()
         self.form.reset()
         self.trailer_tab.clear()
+        self.fx_panel.clear_source()
         self.bar.setValue(0)
         self.bar.setFormat("%p% — جاهز")
 
@@ -338,6 +559,7 @@ class MainWindow(QMainWindow):
             "result": res,
             "playlists": pl,
             "upload_failed": self._upload_failed,
+            "fx": asdict(self.fx_panel.get_state()),
             "form": self.form.get_state(rel=lambda p, sub: proj.localize(p, sub)),
         }
 
@@ -443,22 +665,27 @@ class MainWindow(QMainWindow):
                     self.trailer_tab.set_source(tsrc, self.trailer_info)
                 except ProbeError:
                     self.trailer_src = None
+        self.fx_panel.set_state(st.get("fx") or {})
         self.log(f"✓ تم فتح المشروع: {proj.root}")
         self._refresh()
 
     # ---------- الدخول والقوائم ----------
     def do_login(self) -> None:
-        dlg = LoginDialog(self)
-        if dlg.exec() == LoginDialog.Accepted:
-            self.session = dlg.session
-            self.log(f"تم تسجيل الدخول: {self.session.email}")
-            if self.info:
-                keep = self.mode_panel.get_state()
-                self.mode_panel.set_source(self.info, self._limit())
-                self.mode_panel.apply_state(keep)
-            self._refresh()
-            self.load_lookups()
+        """Ask the application controller to present the cinematic login screen."""
+        if self._busy():
+            return
+        self.loginRequested.emit()
+
+    def apply_session(self, session: auth.Session) -> None:
+        """Adopt a newly authenticated session and refresh dependent controls."""
+        self.session = session
+        self.log(f"تم تسجيل الدخول: {session.email}", "success")
+        if self.info:
+            keep = self.mode_panel.get_state()
+            self.mode_panel.set_source(self.info, self._limit())
+            self.mode_panel.apply_state(keep)
         self._refresh()
+        self.load_lookups()
 
     def load_lookups(self) -> None:
         if self.session.demo or self._busy():
@@ -550,6 +777,7 @@ class MainWindow(QMainWindow):
         if restore_mode:
             self.mode_panel.apply_state(restore_mode)
         self.player.load(path)
+        self.fx_panel.set_source(info, path)
         if not self.form.title():
             self.form.set_title(Path(path).stem)
         if not restore_mode:
@@ -566,10 +794,11 @@ class MainWindow(QMainWindow):
         self._save_project()
         self.log(f"تم اختيار التريلر: {path}")
 
-    def _request_trailer_convert(self) -> None:
-        if self._busy() or not self.trailer_src:
+    def _choose_trailer(self) -> None:
+        """Open the trailer picker from the split "Open Video" menu."""
+        if self._busy():
             return
-        self._transcode_trailer()
+        self.trailer_tab.choose_source()
 
     # ---------- تحويل + رفع (خطوة واحدة) ----------
     def process(self) -> None:
@@ -583,6 +812,8 @@ class MainWindow(QMainWindow):
         limit, full = self._limit(), not self.session.demo
         if not full:
             self.log(f"وضع Demo: تحويل أول {DEMO_MAX_SECONDS} ثوانٍ فقط، بدون رفع.")
+        if self.trailer_src:
+            self.log("سيُحوَّل التريلر تلقائياً بعد اكتمال الفيلم الرئيسي.")
         self._save_project()
         out_dir, src, info = self.project.hls_dir, self.src, self.info
 
@@ -598,6 +829,7 @@ class MainWindow(QMainWindow):
                     w.progress.emit,
                     w.log.emit,
                     lambda: w.cancelled,
+                    fx=self.fx_panel.get_state(),
                 )
             except Cancelled:
                 raise InterruptedError("أُلغي التحويل")
@@ -686,6 +918,9 @@ class MainWindow(QMainWindow):
             return
         if not self.result and not self.trailer_result:
             return
+        # Retry must re-attempt the trailer too if it has not been pinned yet.
+        if self.trailer_result is not None and not self._trailer_uploaded:
+            self._trailer_upload_started = False
         title = self._title_or_default()
         self.tabs.setCurrentWidget(self.upload_status)
         self._upload_title = title
@@ -693,9 +928,20 @@ class MainWindow(QMainWindow):
         if self.result:
             self._do_upload(self.result, is_trailer=False)
         else:
-            self._do_upload(self.trailer_result, is_trailer=True)
+            self._start_trailer_upload()
+
+    def _start_trailer_upload(self) -> None:
+        """Upload the trailer m3u8 exactly once, independently of the main upload."""
+        if self._trailer_upload_started or self._trailer_uploaded:
+            return
+        if self.session.demo or self.trailer_result is None:
+            return
+        self._trailer_upload_started = True
+        self._do_upload(self.trailer_result, is_trailer=True)
 
     def _do_upload(self, result: dict, is_trailer: bool) -> None:
+        self._upload_target = "trailer" if is_trailer else "main"
+
         def job(w):
             try:
                 return upload_and_build(
@@ -730,14 +976,14 @@ class MainWindow(QMainWindow):
         self.log(f"✓ تم تثبيت كل الأجزاء. CID الرئيسي: {built['master_cid']}")
         self.log(f"✓ حُفظت القوائم في المشروع: {self.project.playlists_dir}")
         self._save_project()
-        if self.trailer_result:
-            self._do_upload(self.trailer_result, is_trailer=True)
+        self._start_trailer_upload()
 
     def _uploaded_trailer(self, built: dict) -> None:
         d = self.project.assets_dir / "trailer"
         self.trailer_playlists = write_playlists(
             Path(self.trailer_result["out_dir"]), d, self._upload_title, built
         )
+        self._trailer_uploaded = True
         self._upload_failed = False
         self.form.trailer_m3u8.set_path(self.trailer_playlists["master"])
         self.log(f"✓ تريلر مرفوع: {self.trailer_playlists['master']}")
@@ -808,4 +1054,5 @@ class MainWindow(QMainWindow):
             self.worker.wait(5000)
         self._save_project()
         self.player.shutdown()
+        self.trailer_tab.player.shutdown()
         super().closeEvent(e)

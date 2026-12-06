@@ -26,10 +26,10 @@ double _contrast(Color a, Color b) {
 void main() {
   group('Design tokens', () {
     test('brand palette is metallic gold on deep matte black', () {
-      expect(AppColors.primaryGold, const Color(0xFFD4AF37));
-      expect(AppColors.deepBlack, const Color(0xFF0B0B0D));
-      expect(AppColors.surfaceBlack, const Color(0xFF141416));
-      expect(AppColors.elevatedSurface, const Color(0xFF1C1C20));
+      expect(AppColors.primaryGold, const Color(0xFFE2A93C));
+      expect(AppColors.deepBlack, const Color(0xFF060606));
+      expect(AppColors.surfaceBlack, const Color(0xFF0C0C0B));
+      expect(AppColors.elevatedSurface, const Color(0xFF161310));
     });
 
     test('primary text and gold-on-dark meet WCAG AA contrast', () {

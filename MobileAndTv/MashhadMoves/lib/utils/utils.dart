@@ -41,6 +41,7 @@ import '../model/sharemodel.dart';
 import '../model/subtitlemodel.dart';
 import '../pages/bottombar.dart';
 import '../pages/loginsocial.dart';
+import '../pages/notification_detail.dart';
 import '../pages/contentvideodetails.dart';
 import '../players/player_vdocipher.dart';
 import '../players/player_video.dart';
@@ -55,6 +56,7 @@ import '../provider/showdetailsprovider.dart';
 import '../provider/subscriptionprovider.dart';
 import '../provider/videodetailsprovider.dart';
 import '../provider/videodownloadprovider.dart';
+import '../pushservice/notification_history.dart';
 import '../routes/routes_constant.dart';
 import '../subscription/allpayment.dart';
 import '../subscription/mypurchaselist.dart';
@@ -67,6 +69,7 @@ import '../utils/constant.dart';
 import '../web_js/js_helper.dart';
 import '../webpages/webprofileedit.dart';
 import '../webservice/apiservices.dart';
+import '../webservice/dioclient.dart';
 import '../webwidget/webdialogs.dart';
 import '../widget/myimage.dart';
 import '../widget/mytext.dart';
@@ -108,33 +111,154 @@ class Utils {
     return jsonDecode(jsonString);
   }
 
+  static bool _oneSignalInitialized = false;
+
   static Future<void> initializeOneSignal() async {
-    if (!kIsWeb) {
-      SharedPre sharedPre = SharedPre();
-      String? oneSignalAppId = await sharedPre.read(Constant.onesignalAppIdKey);
-      printLog("initializeOneSignal AppId ==> $oneSignalAppId");
-      if (oneSignalAppId != null && oneSignalAppId != "") {
-        OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
-        // Initialize OneSignal
-        OneSignal.initialize(oneSignalAppId);
-        OneSignal.Notifications.requestPermission(true);
-        OneSignal.Notifications.addPermissionObserver((state) {
-          printLog("Has permission ==> $state");
-        });
-        OneSignal.User.pushSubscription.addObserver((state) {
-          printLog(
-            "pushSubscription state ==> ${state.current.jsonRepresentation()}",
-          );
-        });
-        OneSignal.Notifications.addForegroundWillDisplayListener((event) {
-          /// preventDefault to not display the notification
-          event.preventDefault();
-          // Do async work
-          /// notification.display() to display after preventing default
-          event.notification.display();
-        });
-      }
+    if (kIsWeb || _oneSignalInitialized) return;
+    SharedPre sharedPre = SharedPre();
+    String? oneSignalAppId = await sharedPre.read(Constant.onesignalAppIdKey);
+    printLog("initializeOneSignal AppId ==> $oneSignalAppId");
+    if (oneSignalAppId == null || oneSignalAppId.isEmpty) return;
+
+    _oneSignalInitialized = true;
+    OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
+    OneSignal.initialize(oneSignalAppId);
+    OneSignal.Notifications.requestPermission(true);
+    OneSignal.Notifications.addPermissionObserver((state) {
+      printLog("Has permission ==> $state");
+    });
+    OneSignal.User.pushSubscription.addObserver((state) {
+      printLog(
+        "pushSubscription state ==> ${state.current.jsonRepresentation()}",
+      );
+    });
+    OneSignal.Notifications.addForegroundWillDisplayListener((event) {
+      final OSNotification notification = event.notification;
+      // Keep a local copy before displaying so the history sheet has it even
+      // when the notification is never tapped.
+      NotificationHistoryService.instance.addEntry(
+        entryFromOneSignal(notification),
+      );
+      event.preventDefault();
+      event.notification.display();
+    });
+  }
+
+  /// Builds a history entry from a OneSignal notification payload.
+  static NotificationHistoryEntry entryFromOneSignal(
+    OSNotification notification, {
+    bool opened = false,
+  }) {
+    final Map<String, dynamic> data = <String, dynamic>{
+      ...?notification.additionalData,
+    };
+    final String? link =
+        notification.launchUrl ??
+        data['url']?.toString() ??
+        data['link']?.toString();
+    if (link != null && link.isNotEmpty) data.putIfAbsent('url', () => link);
+    final String? image =
+        notification.bigPicture ??
+        data['image']?.toString() ??
+        data['imageUrl']?.toString();
+
+    return NotificationHistoryEntry(
+      id: notification.notificationId,
+      title: notification.title ?? '',
+      body: notification.body ?? '',
+      timestamp: DateTime.now(),
+      data: NotificationHistoryEntry.stringifyData(data),
+      imageUrl: (image == null || image.isEmpty) ? null : image,
+      linkUrl: (link == null || link.isEmpty) ? null : link,
+      isRead: opened,
+      wasOpened: opened,
+    );
+  }
+
+  /// Builds a history entry from an FCM notification payload.
+  static NotificationHistoryEntry entryFromFcm(
+    RemoteMessage message, {
+    bool opened = false,
+  }) {
+    final Map<String, dynamic> data = <String, dynamic>{...message.data};
+    final String? link =
+        message.notification?.android?.link ?? data['url']?.toString();
+    if (link != null && link.isNotEmpty) data.putIfAbsent('url', () => link);
+    final String? image =
+        message.notification?.android?.imageUrl ??
+        message.notification?.apple?.imageUrl ??
+        data['image']?.toString() ??
+        data['imageUrl']?.toString();
+
+    return NotificationHistoryEntry(
+      id: message.messageId ??
+          '${message.sentTime?.microsecondsSinceEpoch ?? DateTime.now().microsecondsSinceEpoch}',
+      title: message.notification?.title ?? '',
+      body: message.notification?.body ?? '',
+      timestamp: message.sentTime ?? DateTime.now(),
+      data: NotificationHistoryEntry.stringifyData(data),
+      imageUrl: (image == null || image.isEmpty) ? null : image,
+      linkUrl: (link == null || link.isEmpty) ? null : link,
+      isRead: opened,
+      wasOpened: opened,
+    );
+  }
+
+  /// Records and opens a notification entry on its full detail page.
+  static Future<void> recordAndOpen(
+    BuildContext context,
+    NotificationHistoryEntry entry,
+  ) async {
+    await NotificationHistoryService.instance.addEntry(entry);
+    if (!context.mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) =>
+            NotificationDetailPage(entry: entry),
+      ),
+    );
+  }
+
+  /// Records a notification that the user opened from the shade.
+  static Future<void> recordOpenedNotification(OSNotification notification) {
+    return NotificationHistoryService.instance.addEntry(
+      entryFromOneSignal(notification, opened: true),
+    );
+  }
+
+  /// Opens the video details referenced by a notification payload.
+  ///
+  /// Shared by the OneSignal click handler and the in-app history sheet so a
+  /// tap behaves the same whether it came from the shade or from history.
+  static Future<void> openNotificationData(
+    BuildContext context,
+    Map<String, dynamic>? data,
+  ) async {
+    if (data == null) return;
+    final int? videoId = int.tryParse(data['id']?.toString() ?? '');
+    final int? subVideoType = int.tryParse(
+      data['sub_video_type']?.toString() ?? '',
+    );
+    final int? videoType = int.tryParse(data['video_type']?.toString() ?? '');
+    final int? typeId = int.tryParse(data['type_id']?.toString() ?? '');
+    if (videoId == null ||
+        subVideoType == null ||
+        videoType == null ||
+        typeId == null) {
+      return;
     }
+    await openDetails(
+      context: context,
+      videoId: videoId,
+      subVideoType: subVideoType,
+      videoType: videoType,
+      typeId: typeId,
+      newPage: videoType == Constant.shortsContentType
+          ? RoutesConstant.clipsEpisodesPage
+          : RoutesConstant.contentDetailsPage,
+      oldPage: '',
+      reqText: '',
+    );
   }
 
   static Future<VdoCipherModel?>? getVdoCipherOTP({
@@ -512,6 +636,14 @@ class Utils {
 
     printLog("contentLink ======> $contentLink");
 
+    final String shareWatchText = Locales.string(
+      context,
+      'share_watch_message',
+    )
+        .replaceAll('{title}', shareModel.videoTitle ?? '')
+        .replaceAll('{appName}', Constant.appName)
+        .replaceAll('{link}', contentLink);
+
     /* Share Dialog */
     if (!kIsWeb) {
       showModalBottomSheet(
@@ -551,7 +683,7 @@ class Utils {
                       onTap: () {
                         exitDialog(context);
                         Utils.redirectToUrl(
-                          'sms:&body=${Uri.encodeComponent("Hey! I'm watching ${shareModel.videoTitle}. Check it out now on ${Constant.appName}! \n\n$contentLink")}',
+                          'sms:&body=${Uri.encodeComponent(shareWatchText)}',
                         );
                       },
                       child: buildDialogItems(
@@ -568,8 +700,7 @@ class Utils {
                         exitDialog(context);
                         Clipboard.setData(
                           ClipboardData(
-                            text:
-                                "Hey! I'm watching ${shareModel.videoTitle}. Check it out now on ${Constant.appName}! \n\n$contentLink",
+                            text: shareWatchText,
                           ),
                         ).then((value) {
                           if (context.mounted) {
@@ -594,9 +725,7 @@ class Utils {
                       borderRadius: BorderRadius.circular(5),
                       onTap: () {
                         exitDialog(context);
-                        Utils.shareApp(
-                          "Hey! I'm watching ${shareModel.videoTitle}. Check it out now on ${Constant.appName}! \n\n$contentLink",
-                        );
+                        Utils.shareApp(shareWatchText);
                       },
                       child: buildDialogItems(
                         icon: "ic_dots_h.png",
@@ -1310,6 +1439,7 @@ class Utils {
           "logout",
           deviceToken,
           deviceType,
+          context,
         );
       } else {
         if (kIsWeb) {
@@ -1968,6 +2098,7 @@ class Utils {
     required userType,
     required deviceType,
     required deviceToken,
+    String? accessToken,
   }) async {
     SharedPre sharedPref = SharedPre();
     if (userID != null) {
@@ -1981,6 +2112,11 @@ class Utils {
       await sharedPref.save("usertype", userType);
       await sharedPref.save("devicetype", deviceType);
       await sharedPref.save("devicetoken", deviceToken);
+      if (accessToken != null && accessToken.isNotEmpty) {
+        await sharedPref.save("access_token", accessToken);
+        Constant.accessToken = accessToken;
+        DioClient().setAuthToken(accessToken);
+      }
     } else {
       await sharedPref.remove("userid");
       await sharedPref.remove("username");
@@ -1993,6 +2129,9 @@ class Utils {
       await sharedPref.remove("devicetype");
       await sharedPref.remove("devicetoken");
       await sharedPref.remove("useriskid");
+      await sharedPref.remove("access_token");
+      Constant.accessToken = null;
+      DioClient().setAuthToken(null);
     }
     Constant.userID = await sharedPref.read("userid");
     printLog('setUserId userID ==> ${Constant.userID}');
@@ -2104,13 +2243,18 @@ class Utils {
 
   static Future<String> getPrivacyTandCText(
     String privacyUrl,
-    String termsConditionUrl,
-  ) async {
+    String termsConditionUrl, [
+    BuildContext? context,
+  ]) async {
     printLog('privacyUrl ==> $privacyUrl');
     printLog('T&C Url =====> $termsConditionUrl');
 
-    String strPrivacyAndTNC =
-        "<p style=color:white; > By continuing , I understand and agree with <a href=$privacyUrl>Privacy Policy</a> and <a href=$termsConditionUrl>Terms and Conditions</a> of ${Constant.appName}. </p>";
+    String strPrivacyAndTNC = context != null
+        ? Locales.string(context, 'privacy_terms_notice')
+            .replaceAll('{privacyUrl}', privacyUrl)
+            .replaceAll('{termsUrl}', termsConditionUrl)
+            .replaceAll('{appName}', Constant.appName)
+        : "<p style=color:white; > By continuing , I understand and agree with <a href=$privacyUrl>Privacy Policy</a> and <a href=$termsConditionUrl>Terms and Conditions</a> of ${Constant.appName}. </p>";
 
     printLog('strPrivacyAndTNC =====> $strPrivacyAndTNC');
     return strPrivacyAndTNC;
@@ -2510,7 +2654,7 @@ class Utils {
             ),
             child: MyText(
               color: titleTextColor,
-              text: "Premium",
+              text: Locales.string(context, 'premium'),
               textalign: TextAlign.center,
               fontsizeNormal: 8,
               fontsizeWeb: 12,
@@ -2544,7 +2688,13 @@ class Utils {
             ),
             child: MyText(
               color: titleTextColor,
-              text: "Rent : ${Constant.currencySymbol}$rentPrice",
+              text: Locales.string(
+                context,
+                'rent_price_label',
+              ).replaceAll(
+                '{0}',
+                "${Constant.currencySymbol}$rentPrice",
+              ),
               textalign: TextAlign.center,
               fontsizeNormal: 8,
               fontsizeWeb: 12,
@@ -2581,8 +2731,11 @@ class Utils {
         child: MyText(
           color: titleTextColor,
           text: (isRent == 1)
-              ? "Rent : ${Constant.currencySymbol}$rentPrice"
-              : "Premium",
+              ? Locales.string(
+                  context,
+                  'rent_price_label',
+                ).replaceAll('{0}', "${Constant.currencySymbol}$rentPrice")
+              : Locales.string(context, 'premium'),
           textalign: TextAlign.center,
           fontsizeNormal: 8,
           fontsizeWeb: 12,
@@ -2868,16 +3021,22 @@ class Utils {
       ..showSnackBar(snackBar);
   }
 
-  static String withSuffix(int number) {
+  static String withSuffix(int number, [BuildContext? context]) {
+    final String suffixK =
+        context != null ? Locales.string(context, 'unit_k') : 'K';
+    final String suffixM =
+        context != null ? Locales.string(context, 'unit_m') : 'M';
+    final String suffixB =
+        context != null ? Locales.string(context, 'unit_b') : 'B';
     var shortForm = "";
     if (number < 1000) {
       shortForm = number.toString();
     } else if (number >= 1000 && number < 1000000) {
-      shortForm = "${(number / 1000).toStringAsFixed(1)}K";
+      shortForm = "${(number / 1000).toStringAsFixed(1)}$suffixK";
     } else if (number >= 1000000 && number < 1000000000) {
-      shortForm = "${(number / 1000000).toStringAsFixed(1)}M";
+      shortForm = "${(number / 1000000).toStringAsFixed(1)}$suffixM";
     } else if (number >= 1000000000 && number < 1000000000000) {
-      shortForm = "${(number / 1000000000).toStringAsFixed(1)}B";
+      shortForm = "${(number / 1000000000).toStringAsFixed(1)}$suffixB";
     }
     return shortForm;
   }
@@ -2886,7 +3045,13 @@ class Utils {
     return strText.replaceAll(',', ' |');
   }
 
-  static String convertToColonText(int timeInMilli) {
+  static String convertToColonText(int timeInMilli, [BuildContext? context]) {
+    final String unitHr =
+        context != null ? Locales.string(context, 'unit_hr') : 'hr';
+    final String unitMin =
+        context != null ? Locales.string(context, 'unit_min') : 'min';
+    final String unitSec =
+        context != null ? Locales.string(context, 'unit_sec') : 'sec';
     String convTime = "";
 
     try {
@@ -2897,22 +3062,22 @@ class Utils {
 
         if (hours >= 1) {
           if (minutes > 0 && seconds > 0) {
-            convTime = "$hours : $minutes : $seconds hr";
+            convTime = "$hours : $minutes : $seconds $unitHr";
           } else if (minutes > 0 && seconds == 0) {
-            convTime = "$hours : $minutes : 00 hr";
+            convTime = "$hours : $minutes : 00 $unitHr";
           } else if (minutes == 0 && seconds > 0) {
-            convTime = "$hours : 00 : $seconds hr";
+            convTime = "$hours : 00 : $seconds $unitHr";
           } else if (minutes == 0 && seconds == 0) {
-            convTime = "$hours : 00 hr";
+            convTime = "$hours : 00 $unitHr";
           }
         } else if (minutes > 0) {
           if (seconds > 0) {
-            convTime = "$minutes : $seconds min";
+            convTime = "$minutes : $seconds $unitMin";
           } else if (minutes > 0 && seconds == 0) {
-            convTime = "$minutes : 00 min";
+            convTime = "$minutes : 00 $unitMin";
           }
         } else if (seconds > 0) {
-          convTime = "00 : $seconds sec";
+          convTime = "00 : $seconds $unitSec";
         }
       } else {
         convTime = "0";
@@ -2923,7 +3088,13 @@ class Utils {
     return convTime;
   }
 
-  static String convertTimeToText(int timeInMilli) {
+  static String convertTimeToText(int timeInMilli, [BuildContext? context]) {
+    final String unitHr =
+        context != null ? Locales.string(context, 'unit_hr') : 'hr';
+    final String unitMin =
+        context != null ? Locales.string(context, 'unit_min') : 'min';
+    final String unitSec =
+        context != null ? Locales.string(context, 'unit_sec') : 'sec';
     String convTime = "";
 
     try {
@@ -2935,22 +3106,23 @@ class Utils {
         if (hours >= 1) {
           if (minutes > 0 && seconds > 0) {
             convTime =
-                "${hours.toInt()} hr ${minutes.toInt()} min ${seconds.toInt()} sec";
+                "${hours.toInt()} $unitHr ${minutes.toInt()} $unitMin ${seconds.toInt()} $unitSec";
           } else if (minutes > 0 && seconds == 0) {
-            convTime = "${hours.toInt()} hr ${minutes.toInt()} min";
+            convTime = "${hours.toInt()} $unitHr ${minutes.toInt()} $unitMin";
           } else if (minutes == 0 && seconds > 0) {
-            convTime = "${hours.toInt()} hr ${seconds.toInt()} sec";
+            convTime = "${hours.toInt()} $unitHr ${seconds.toInt()} $unitSec";
           } else if (minutes == 0 && seconds == 0) {
-            convTime = "${hours.toInt()} hr";
+            convTime = "${hours.toInt()} $unitHr";
           }
         } else if (minutes > 0) {
           if (seconds > 0) {
-            convTime = "${minutes.toInt()} min ${seconds.toInt()} sec";
+            convTime =
+                "${minutes.toInt()} $unitMin ${seconds.toInt()} $unitSec";
           } else if (minutes > 0 && seconds == 0) {
-            convTime = "${minutes.toInt()} min";
+            convTime = "${minutes.toInt()} $unitMin";
           }
         } else if (seconds > 0) {
-          convTime = "${seconds.toInt()} sec";
+          convTime = "${seconds.toInt()} $unitSec";
         }
       } else {
         convTime = "0";
@@ -2961,7 +3133,13 @@ class Utils {
     return convTime;
   }
 
-  static String remainTimeInMin(int remainWatch) {
+  static String remainTimeInMin(int remainWatch, [BuildContext? context]) {
+    final String unitHr =
+        context != null ? Locales.string(context, 'unit_hr') : 'hr';
+    final String unitMin =
+        context != null ? Locales.string(context, 'unit_min') : 'min';
+    final String unitSec =
+        context != null ? Locales.string(context, 'unit_sec') : 'sec';
     String convTime = "";
 
     try {
@@ -2974,22 +3152,23 @@ class Utils {
         if (hours >= 1) {
           if (minutes > 0 && seconds > 0) {
             convTime =
-                "${hours.toInt()} hr ${minutes.toInt()} min ${seconds.toInt()} sec";
+                "${hours.toInt()} $unitHr ${minutes.toInt()} $unitMin ${seconds.toInt()} $unitSec";
           } else if (minutes > 0 && seconds == 0) {
-            convTime = "${hours.toInt()} hr ${minutes.toInt()} min";
+            convTime = "${hours.toInt()} $unitHr ${minutes.toInt()} $unitMin";
           } else if (minutes == 0 && seconds > 0) {
-            convTime = "${hours.toInt()} hr ${seconds.toInt()} sec";
+            convTime = "${hours.toInt()} $unitHr ${seconds.toInt()} $unitSec";
           } else if (minutes == 0 && seconds == 0) {
-            convTime = "${hours.toInt()} hr";
+            convTime = "${hours.toInt()} $unitHr";
           }
         } else if (minutes > 0) {
           if (seconds > 0) {
-            convTime = "${minutes.toInt()} min ${seconds.toInt()} sec";
+            convTime =
+                "${minutes.toInt()} $unitMin ${seconds.toInt()} $unitSec";
           } else if (minutes > 0 && seconds == 0) {
-            convTime = "${minutes.toInt()} min";
+            convTime = "${minutes.toInt()} $unitMin";
           }
         } else if (seconds > 0) {
-          convTime = "${seconds.toInt()} sec";
+          convTime = "${seconds.toInt()} $unitSec";
         }
       } else {
         convTime = "0";
@@ -3207,23 +3386,34 @@ class Utils {
           ? (Platform.isAndroid ? Constant.androidAppUrl : Constant.iosAppUrl)
           : "";
 
-      String hook = "Unlock premium movies and shows on ${Constant.appName}!";
+      String hook = Locales.string(
+        context,
+        'referral_share_hook',
+      ).replaceAll('{appName}', Constant.appName);
       String steps = kIsWeb
-          ? "Step 1️⃣: Use my Referral Code: $referralCode"
-          : "Step 1️⃣: Download the app: $appStoreLink\nStep 2️⃣: Use my Referral Code: $referralCode";
+          ? Locales.string(
+              context,
+              'referral_step_code',
+            ).replaceAll('{code}', referralCode)
+          : Locales.string(
+              context,
+              'referral_steps_download_code',
+            )
+              .replaceAll('{link}', appStoreLink)
+              .replaceAll('{code}', referralCode);
 
       final shareMessage =
           '''
 🎬 *$hook*
 
-Don't miss out! Use my invite to get:
-🎁 *Invite your friend to install the app using given link below*
-🍿 *They sign up using your referral code.*
-🔥 *Earn reward for each successful registration.*
+${Locales.string(context, 'referral_share_intro')}
+${Locales.string(context, 'referral_share_bullet1')}
+${Locales.string(context, 'referral_share_bullet2')}
+${Locales.string(context, 'referral_share_bullet3')}
 
 $steps
 
-Let's watch together! 🍿✨
+${Locales.string(context, 'referral_share_outro')}
 ''';
 
       // 4. Using SharePlus with standardized parameters
@@ -3237,7 +3427,10 @@ Let's watch together! 🍿✨
         SharePlus.instance.share(
           ShareParams(
             text: shareMessage,
-            subject: "Watch movies with me on ${Constant.appName}",
+            subject: Locales.string(
+              context,
+              'share_subject',
+            ).replaceAll('{appName}', Constant.appName),
           ),
         );
       }
@@ -3683,7 +3876,7 @@ Let's watch together! 🍿✨
             producerId: '',
             itemId: 'wallet',
             price: amount,
-            itemTitle: 'Wallet Topup',
+            itemTitle: Locales.string(context, 'wallet_topup'),
             typeId: '',
             videoType: '',
             subVideoType: '',
@@ -3705,10 +3898,10 @@ Let's watch together! 🍿✨
     return (parts.first[0] + parts.last[0]).toUpperCase();
   }
 
-  static String formatReviewDate(String isoDate) {
+  static String formatReviewDate(String isoDate, [BuildContext? context]) {
     try {
       final dt = DateTime.parse(isoDate).toLocal();
-      const months = [
+      const fallbackMonths = [
         'Jan',
         'Feb',
         'Mar',
@@ -3722,11 +3915,29 @@ Let's watch together! 🍿✨
         'Nov',
         'Dec',
       ];
-      return '${dt.day.toString().padLeft(2, '0')} ${months[dt.month - 1]} ${dt.year}';
+      final String month = context != null
+          ? Locales.string(context, 'month_${_monthKeys[dt.month - 1]}')
+          : fallbackMonths[dt.month - 1];
+      return '${dt.day.toString().padLeft(2, '0')} $month ${dt.year}';
     } catch (_) {
       return '';
     }
   }
+
+  static const List<String> _monthKeys = [
+    'jan',
+    'feb',
+    'mar',
+    'apr',
+    'may',
+    'jun',
+    'jul',
+    'aug',
+    'sep',
+    'oct',
+    'nov',
+    'dec',
+  ];
 
   static String getStarLabel(int rating, BuildContext context) {
     switch (rating) {

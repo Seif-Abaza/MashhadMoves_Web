@@ -355,6 +355,50 @@ class WindowFlowTest(unittest.TestCase):
         self.assertEqual(self.Fake.uploads, [], "Demo لا يرفع")
         self.assertLessEqual(w.result["duration"], 10.0)
 
+    def test_main_and_trailer_m3u8_both_uploaded(self):
+        """Both the film and the trailer must be pinned in one process() call."""
+        from app.core.probe import probe
+
+        self.Fake.uploads, self.Fake.fail_names = [], set()
+        w = self.window()
+        self.new_project(w, "proj_both")
+        w.open_video(str(self.src))
+        self.wait(lambda: w.info is not None)
+
+        trailer_info = probe(str(self.small))
+        w.trailer_src = str(self.small)
+        w.trailer_info = trailer_info
+        w.trailer_tab.set_source(str(self.small), trailer_info)
+
+        w.process()
+        self.wait(
+            lambda: (
+                w.playlists is not None
+                and w.trailer_playlists is not None
+                and not w._busy()
+            )
+        )
+        uploads = list(self.Fake.uploads)
+        self.assertTrue(
+            any(u.startswith("trailer/") for u in uploads),
+            f"trailer m3u8 segments were not uploaded: {uploads}",
+        )
+        self.assertTrue(
+            any(not u.startswith("trailer/") for u in uploads),
+            f"main m3u8 segments were not uploaded: {uploads}",
+        )
+        self.assertTrue(w._trailer_uploaded)
+
+    def test_trailer_upload_continues_after_main_upload_failure(self):
+        w = self.window()
+        w.trailer_result = {"out_dir": "unused"}
+        called: list[bool] = []
+        w._start_trailer_upload = lambda: called.append(True)  # type: ignore[method-assign]
+        w._upload_target = "main"
+        w._failed("_main upload failed_")
+        self.wait(lambda: bool(called))
+        self.assertTrue(called, "trailer upload must be attempted even if main upload fails")
+
     def test_bad_project_folder_and_nonempty_new(self):
         w = self.window()
         type(self).next_dir = self.tmp / "ext"  # مجلد عادي (ليس مشروعاً)

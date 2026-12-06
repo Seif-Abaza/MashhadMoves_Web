@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_locales/flutter_locales.dart';
 
 import '../theme/app_colors.dart';
 import 'tv_focus.dart';
@@ -29,8 +30,8 @@ class TvProfilePicker extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  'Who is watching?',
+                LocaleText(
+                  'who_is_watching',
                   style: TextStyle(
                     color: AppColors.primaryText,
                     fontSize: TvTokens.px(context, TvTokens.titleSize),

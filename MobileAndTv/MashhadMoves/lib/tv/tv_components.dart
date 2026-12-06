@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_locales/flutter_locales.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_branding.dart';
@@ -146,8 +147,8 @@ class TvNavigationSidebar extends StatelessWidget {
                   ),
                 ),
               SizedBox(height: TvTokens.px(context, 20)),
-              Text(
-                'Use ▲ ▼ to browse · OK to select',
+              LocaleText(
+                'tv_nav_hint',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.mutedText,
@@ -465,8 +466,8 @@ class TvPosterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final double width = TvTokens.px(context, TvTokens.cardWidth);
     final String? meta = media.isPremium
-        ? 'PREMIUM'
-        : (media.isRent ? 'RENT' : null);
+        ? Locales.string(context, 'premium_access')
+        : (media.isRent ? Locales.string(context, 'rent') : null);
     return TvFocusable(
       autofocus: autofocus,
       selected: selected,
@@ -477,7 +478,9 @@ class TvPosterCard extends StatelessWidget {
         imageUrl: media.imageUrl,
         title: media.name,
         subtitle: meta,
-        tag: media.isShort ? 'فيلم قصير' : null,
+        tag: media.isShort
+            ? Locales.string(context, 'category_short_film')
+            : null,
         isTV: true,
         onTap: onSelect,
       ),

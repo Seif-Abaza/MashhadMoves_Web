@@ -24,7 +24,8 @@ import 'package:universal_html/html.dart' as html;
 import 'package:uuid/uuid.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
-import '../theme/app_theme.dart';
+import '../core/theme/app_theme.dart';
+import '../core/utils/orientation_policy.dart';
 import '../utils/adhelper.dart';
 import '../firebase_options.dart';
 import '../model/download_item.dart';
@@ -60,6 +61,7 @@ import '../provider/walletprovider.dart';
 import '../provider/viewallprovider.dart';
 import '../provider/reviewprovider.dart';
 import '../provider/watchlistprovider.dart';
+import '../pushservice/notification_history.dart';
 import '../pushservice/pushnotificationservice.dart';
 import '../routes/routes_config.dart';
 import '../utils/sharedpre.dart';
@@ -142,22 +144,7 @@ Future<void> main() async {
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   /* Push Notification Set-up */
 
-  await Locales.init([
-    'en',
-    'af',
-    'ar',
-    'de',
-    'es',
-    'fr',
-    'gu',
-    'hi',
-    'id',
-    'nl',
-    'pt',
-    'sq',
-    'tr',
-    'vi',
-  ]);
+  await Locales.init(['en', 'ar']);
 
   runApp(
     MultiProvider(
@@ -196,7 +183,7 @@ Future<void> main() async {
       child: const MyApp(),
     ),
   );
-  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  await OrientationPolicy.initialize();
 }
 
 final RouteObserver<ModalRoute<void>> routeObserver =
@@ -232,6 +219,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     );
 
     /* Push Notification Set-up */
+    NotificationHistoryService.instance.load();
     PushNotificationService().setupInteractedMessage(context);
     FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
       alert: true,
@@ -506,6 +494,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     printLog('didChangeAppLifecycleState state =====> ${state.name}');
     switch (state) {
       case AppLifecycleState.resumed:
+        // OneSignal can receive a push while the app is in the background;
+        // refresh local history so the badge and sheet stay in sync.
+        await NotificationHistoryService.instance.reload();
         if (!mounted) return;
         break;
       case AppLifecycleState.paused:
@@ -532,8 +523,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       routerConfig: _router,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark.copyWith(
+      theme: buildMashhadTheme(),
+      darkTheme: buildMashhadTheme().copyWith(
         pageTransitionsTheme: PageTransitionsTheme(
           builders: kIsWeb
               ? {
@@ -583,8 +574,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
       navigatorObservers: [routeObserver], //HERE
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: buildMashhadTheme(),
+      darkTheme: buildMashhadTheme(),
       themeMode: ThemeMode.dark,
       title: Constant.appName,
       localizationsDelegates: Locales.delegates,
@@ -688,10 +679,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         );
         printLog("_getDeviceInfo isTV ==============> ${Constant.isTV}");
         if (Constant.isTV) {
-          await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
-            DeviceOrientation.landscapeLeft,
-            DeviceOrientation.landscapeRight,
-          ]);
+          await OrientationPolicy.landscape();
         }
         printLog('_getDeviceInfo Running on : ${androidInfo.product}');
         Constant.deviceName = "${androidInfo.brand} ${androidInfo.product}";
